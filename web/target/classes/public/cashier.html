@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cashier Screen</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><h1>Cashier Screen</h1><a href="/">← Portal</a></header>
+  <main class="cashier-layout">
+    <section>
+      <div id="menu"><p class="empty">Loading menu…</p></div>
+    </section>
+
+    <aside class="stack">
+      <div class="card" id="customize" hidden>
+        <h2 id="customize-title"></h2>
+        <div class="option-group"><h4>Sweetness</h4><div class="chips" id="sweetness"></div></div>
+        <div class="option-group"><h4>Ice</h4><div class="chips" id="ice"></div></div>
+        <div class="option-group"><h4>Toppings</h4><div class="chips" id="toppings"></div></div>
+        <button class="primary" id="add-to-order">Add to order</button>
+        <button id="cancel-customize">Cancel</button>
+      </div>
+
+      <div class="card">
+        <h2>Current order</h2>
+        <ul class="cart-list" id="cart"></ul>
+        <p class="empty" id="cart-empty">No drinks yet. Pick one from the menu.</p>
+        <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+        <label for="employee">Cashier</label>
+        <select id="employee"></select>
+        <p></p>
+        <button class="primary" id="checkout" disabled>Checkout</button>
+        <p class="status" id="status"></p>
+      </div>
+    </aside>
+  </main>
+  <script src="/cashier.js"></script>
+</body>
+</html>

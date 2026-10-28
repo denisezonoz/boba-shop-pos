@@ -1,0 +1,132 @@
+/* Shared styles for every view. */
+:root {
+  /* Pastel palette: pink, peach, butter yellow */
+  --bg: #fff8f1;
+  --surface: #ffffff;
+  --text: #4a3239;
+  --muted: #94767e;
+  --pink: #f9b8cf;
+  --pink-strong: #f49ab9;
+  --peach: #ffd3b0;
+  --yellow: #ffeaa0;
+  --accent: #fff1bf;
+  --border: #f7dccf;
+  --success: #2f7d4f;
+  --error: #c0392b;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: linear-gradient(90deg, var(--pink), var(--peach), var(--yellow));
+  color: var(--text);
+}
+header h1 { margin: 0; font-size: 1.3rem; }
+header a { color: var(--text); text-decoration: none; opacity: 0.9; }
+header a:hover { opacity: 1; text-decoration: underline; }
+
+main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+h2 { margin: 0 0 12px; font-size: 1.1rem; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+button:hover { border-color: var(--pink-strong); }
+button.primary { background: var(--pink); border-color: var(--pink); color: var(--text); font-weight: 600; }
+button.primary:hover { background: var(--pink-strong); border-color: var(--pink-strong); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--border); width: 100%; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* Portal Hub: four tiles centered in the page */
+.portal {
+  min-height: calc(100vh - 60px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.portal h2 { font-size: 1.4rem; margin-bottom: 24px; }
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 720px;
+}
+@media (max-width: 600px) { .portal-grid { grid-template-columns: 1fr; } }
+.portal-grid a {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  padding: 40px 24px;
+  border-width: 2px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.portal-grid a:nth-child(1) { background: #ffe4ee; border-color: var(--pink); }
+.portal-grid a:nth-child(2) { background: #ffeedd; border-color: var(--peach); }
+.portal-grid a:nth-child(3) { background: #fff6d6; border-color: var(--yellow); }
+.portal-grid a:nth-child(4) { background: #ffe9e0; border-color: #ffc7b8; }
+.portal-grid a:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(244, 154, 185, 0.25); }
+.portal-grid strong { display: block; font-size: 1.25rem; margin-bottom: 8px; }
+.portal-grid span { color: var(--muted); font-size: 0.95rem; }
+
+/* Cashier Screen */
+.cashier-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) { .cashier-layout { grid-template-columns: 1fr; } }
+
+.category { margin-bottom: 20px; }
+.category h3 { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.menu-grid button { text-align: left; min-height: 72px; }
+.menu-grid button small { display: block; color: var(--muted); margin-top: 4px; }
+
+.option-group { margin-bottom: 14px; }
+.option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 6px 12px; }
+.chips button.selected { background: var(--yellow); border-color: #f5c96b; font-weight: 600; }
+
+.cart-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.cart-list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.cart-list small { color: var(--muted); display: block; }
+.cart-list button { padding: 2px 8px; }
+.total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin: 12px 0; }
+.stack > * + * { margin-top: 10px; }
+
+.status { min-height: 1.4em; font-weight: 600; }
+.status.ok { color: var(--success); }
+.status.error { color: var(--error); }
+.empty { color: var(--muted); }
