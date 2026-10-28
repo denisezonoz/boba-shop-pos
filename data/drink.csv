@@ -1,0 +1,27 @@
+drink_id,name,category,price
+1,Classic Pearl Milk Tea,Milk Tea,5.50
+2,Honey Pearl Milk Tea,Milk Tea,5.75
+3,Coffee Creama,Milk Tea,6.00
+4,Coffee Milk Tea w/ Coffee Jelly,Milk Tea,6.00
+5,Hokkaido Pearl Milk Tea,Milk Tea,6.00
+6,Taro Pearl Milk Tea,Milk Tea,6.00
+7,Mango Green Milk Tea,Milk Tea,5.75
+8,Golden Retriever,Milk Tea,6.25
+9,Coconut Pearl Milk Tea,Milk Tea,5.75
+10,Mango Green Tea,Fruit Tea,5.25
+11,Passion Chess,Fruit Tea,5.75
+12,Berry Lychee Burst,Fruit Tea,6.00
+13,Honey Lemonade,Fruit Tea,5.00
+14,Matcha Pearl Milk Tea,Matcha Tea,6.25
+15,Matcha Fresh Milk,Matcha Tea,6.00
+16,Strawberry Matcha Fresh Milk,Matcha Tea,6.75
+17,Mango Matcha Fresh Milk,Matcha Tea,6.75
+18,Matcha Ice Blended,Matcha Tea,6.50
+19,Oreo w/ Pearl,Blended,6.50
+20,Taro w/ Pudding,Blended,6.50
+21,Thai Tea w/ Pearl,Blended,6.25
+22,Coffee w/ Ice Cream,Blended,6.75
+23,Mango w/ Ice Cream,Blended,6.75
+24,Strawberry w/ Lychee Jelly & Ice Cream,Blended,7.00
+25,Peach Tea w/ Lychee Jelly,Blended,6.25
+26,Lava Flow,Blended,7.00

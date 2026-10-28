@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane styleClass="app-root" stylesheets="@cashier_style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="database_controller">
+   <top>
+      <HBox alignment="CENTER_LEFT" spacing="12" styleClass="topbar">
+         <Label styleClass="brand-mark" text="B" />
+         <VBox spacing="2">
+            <Label styleClass="brand-title" text="Boba Shop" />
+            <Label styleClass="eyebrow" text="POINT OF SALE" />
+         </VBox>
+      </HBox>
+   </top>
+   <center>
+      <VBox alignment="CENTER" spacing="28" styleClass="launcher-content">
+         <VBox alignment="CENTER" spacing="8">
+                <Label styleClass="eyebrow" text="TEAM 31 / STORE TERMINAL" />
+            <Label styleClass="launcher-title" text="Choose a workspace" />
+            <Label styleClass="muted-copy" text="Select a view to continue." />
+         </VBox>
+         <HBox alignment="CENTER" spacing="18" styleClass="role-grid">
+            <Button maxHeight="220" maxWidth="340" minHeight="220" minWidth="300" onAction="#openCashier" styleClass="role-card">
+               <graphic>
+                  <VBox alignment="CENTER_LEFT" prefWidth="270" spacing="16">
+                     <Label styleClass="role-number" text="01 / SALES" />
+                     <Label styleClass="role-title" text="Cashier" />
+                     <Label styleClass="role-description" text="Build and customize customer orders." wrapText="true" />
+                            <Label styleClass="role-arrow" text="Open cashier  &gt;" />
+                  </VBox>
+               </graphic>
+            </Button>
+            <Button maxHeight="220" maxWidth="340" minHeight="220" minWidth="300" onAction="#openManager" styleClass="role-card role-card-secondary">
+               <graphic>
+                  <VBox alignment="CENTER_LEFT" prefWidth="270" spacing="16">
+                     <Label styleClass="role-number" text="02 / OPERATIONS" />
+                     <Label styleClass="role-title" text="Manager" />
+                     <Label styleClass="role-description" text="View the current drink menu." wrapText="true" />
+                            <Label styleClass="role-arrow" text="Open manager  &gt;" />
+                  </VBox>
+               </graphic>
+            </Button>
+         </HBox>
+      </VBox>
+   </center>
+   <padding>
+      <Insets bottom="22" left="22" right="22" top="0" />
+   </padding>
+</BorderPane>

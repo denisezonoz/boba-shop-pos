@@ -1,0 +1,484 @@
+.root {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: #242824;
+}
+
+.app-root {
+    -fx-background-color: #f1f2ef;
+}
+
+.topbar {
+    -fx-padding: 13px 22px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent transparent #d9dcd7 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.brand-mark {
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-alignment: center;
+    -fx-background-color: #252a26;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.brand-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.eyebrow {
+    -fx-text-fill: #737970;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.launcher-content {
+    -fx-padding: 54px 24px 60px 24px;
+}
+
+.launcher-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.report-page-title {
+    -fx-text-fill: #202720;
+}
+
+.report-description {
+    -fx-text-fill: #343b35;
+}
+
+.muted-copy {
+    -fx-text-fill: #72776f;
+}
+
+.role-grid {
+    -fx-padding: 12px 0 0 0;
+}
+
+.role-card {
+    -fx-alignment: center-left;
+    -fx-padding: 25px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8px;
+    -fx-border-color: #d2d6d0;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.role-card:hover {
+    -fx-border-color: #3f6554;
+    -fx-background-color: #f9fbf8;
+}
+
+.role-number {
+    -fx-text-fill: #52715f;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.role-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+}
+
+.role-description {
+    -fx-text-fill: #72776f;
+    -fx-font-size: 13px;
+}
+
+.role-arrow {
+    -fx-text-fill: #355c49;
+    -fx-font-weight: bold;
+}
+
+.secondary-button,
+.tool-button,
+.primary-button,
+.category-button,
+.option-radio,
+.remove-button {
+    -fx-cursor: hand;
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+}
+
+.secondary-button {
+    -fx-padding: 8px 13px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cdd1cb;
+    -fx-text-fill: #242824;
+}
+
+.primary-button {
+    -fx-padding: 13px 16px;
+    -fx-background-color: #252a26;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.primary-button:hover {
+    -fx-background-color: #3e5f4d;
+}
+
+.search-field {
+    -fx-padding: 9px 12px;
+    -fx-background-color: #f7f8f6;
+    -fx-border-color: #d4d8d2;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.category-sidebar {
+    -fx-padding: 10px 0;
+}
+
+.category-button {
+    -fx-padding: 11px 10px;
+    -fx-background-color: transparent;
+    -fx-text-fill: #41463f;
+    -fx-font-weight: bold;
+}
+
+.category-button:hover {
+    -fx-background-color: #e4e8e2;
+}
+
+.selected-category {
+    -fx-background-color: #252a26;
+    -fx-text-fill: #ffffff;
+}
+
+.products-scroll,
+.order-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.products-scroll > .viewport,
+.order-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.product-card {
+    -fx-padding: 12px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 7px;
+    -fx-border-color: #d3d7d1;
+    -fx-border-radius: 7px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+
+.product-card:hover {
+    -fx-border-color: #557561;
+    -fx-background-color: #fbfcfa;
+}
+
+.product-category {
+    -fx-text-fill: #667369;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.product-art {
+    -fx-background-color: #e4e9e3;
+    -fx-background-radius: 5px;
+}
+
+.product-mark {
+    -fx-min-width: 42px;
+    -fx-min-height: 42px;
+    -fx-alignment: center;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 5px;
+    -fx-padding: 4px;
+    -fx-text-fill: #748276;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.product-name {
+    -fx-text-fill: #242824;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.product-price {
+    -fx-text-fill: #242824;
+    -fx-font-weight: bold;
+}
+
+.order-item-name,
+.order-item-price,
+.summary-drink-name,
+.panel-title,
+.total-value,
+.total-title,
+.total-value-large {
+    -fx-text-fill: #242824;
+}
+
+.order-item-price {
+    -fx-font-weight: bold;
+}
+
+.order-panel,
+.summary-panel {
+    -fx-padding: 16px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 7px;
+    -fx-border-color: #d3d7d1;
+    -fx-border-radius: 7px;
+}
+
+.panel-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.tool-button,
+.remove-button {
+    -fx-padding: 6px 9px;
+    -fx-background-color: #f0f2ef;
+    -fx-text-fill: #41463f;
+    -fx-font-size: 11px;
+}
+
+.order-item {
+    -fx-padding: 0 0 11px 0;
+    -fx-border-color: transparent transparent #e1e3df transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.order-item-name {
+    -fx-font-weight: bold;
+}
+
+.order-item-options {
+    -fx-text-fill: #767b73;
+    -fx-font-size: 11px;
+}
+
+.empty-order {
+    -fx-padding: 18px 5px;
+    -fx-text-fill: #7a8078;
+}
+
+.order-totals {
+    -fx-padding: 5px 0 0 0;
+}
+
+.total-value {
+    -fx-font-weight: bold;
+}
+
+.customization-column {
+    -fx-padding: 2px 0;
+}
+
+.selected-drink-card,
+.option-panel {
+    -fx-padding: 15px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 7px;
+    -fx-border-color: #d3d7d1;
+    -fx-border-radius: 7px;
+}
+
+.selected-drink-number {
+    -fx-min-width: 48px;
+    -fx-min-height: 48px;
+    -fx-alignment: center;
+    -fx-background-color: #e4e9e3;
+    -fx-background-radius: 5px;
+    -fx-text-fill: #496452;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.option-radio {
+    -fx-padding: 8px 10px;
+    -fx-background-color: #f7f8f6;
+    -fx-border-color: #d4d8d2;
+    -fx-text-fill: #303630;
+    -fx-font-weight: bold;
+    -fx-opacity: 1;
+}
+
+.option-radio:selected {
+    -fx-background-color: #252a26;
+    -fx-text-fill: #ffffff;
+}
+
+.topping-choice {
+    -fx-text-fill: #303630;
+    -fx-font-weight: bold;
+    -fx-opacity: 1;
+}
+
+.topping-row {
+    -fx-padding: 9px 10px;
+    -fx-background-color: #f7f8f6;
+    -fx-background-radius: 4px;
+}
+
+.summary-drink-name {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.summary-line {
+    -fx-text-fill: #555b54;
+}
+
+.total-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.total-value-large {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.menu-table {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d3d7d1;
+    -fx-border-radius: 6px;
+}
+
+.report-card,
+.report-metric-card {
+    -fx-padding: 16px;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 7px;
+    -fx-border-color: #d3d7d1;
+    -fx-border-radius: 7px;
+    -fx-min-width: 0;
+}
+
+.report-card .label,
+.report-metric-card .label {
+    -fx-text-fill: #343b35;
+}
+
+.report-metric-card {
+    -fx-min-height: 76px;
+}
+
+.report-value {
+    -fx-text-fill: #242824;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.report-detail,
+.report-controls .label {
+    -fx-text-fill: #343b35;
+}
+
+.week-selector {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #aeb8ae;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-text-fill: #242824;
+    -fx-text-inner-color: #242824;
+    -fx-prompt-text-fill: #737970;
+    -fx-padding: 8px 10px;
+}
+
+.week-selector:focused {
+    -fx-border-color: #52715f;
+    -fx-border-width: 1.5px;
+}
+
+.sales-chart {
+    -fx-background-color: transparent;
+}
+
+.sales-chart .chart-title {
+    -fx-text-fill: #242824;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.sales-chart .chart-plot-background {
+    -fx-background-color: #fbfcfa;
+}
+
+.sales-chart .chart-vertical-grid-lines,
+.sales-chart .chart-horizontal-grid-lines {
+    -fx-stroke: #e6e9e4;
+}
+
+.sales-chart .default-color0.chart-bar {
+    -fx-bar-fill: #597cb5;
+}
+
+.sales-chart .default-color0.chart-series-line {
+    -fx-stroke: #597cb5;
+    -fx-stroke-width: 3px;
+}
+
+.sales-chart .default-color0.chart-line-symbol {
+    -fx-background-color: #ffffff, #597cb5;
+    -fx-background-radius: 9px;
+    -fx-padding: 5px;
+}
+
+.axis-label,
+.axis-tick-mark {
+    -fx-text-fill: #687168;
+}
+
+.sales-chart .axis .tick-label {
+    -fx-text-fill: #000000;
+}
+
+.sales-chart .axis {
+    -fx-tick-label-fill: #000000;
+}
+
+.sales-chart .axis .axis-label {
+    -fx-text-fill: #000000;
+    -fx-font-weight: bold;
+}
+
+.sales-chart .chart-title,
+.sales-chart .axis .tick-label,
+.sales-chart .axis .axis-label {
+    -fx-text-fill: #000000;
+}
+
+.reports-page .label {
+    -fx-text-fill: #242824;
+}
+
+.reports-page .muted-copy,
+.reports-page .eyebrow {
+    -fx-text-fill: #555b54;
+}
+
+.reports-page .brand-mark {
+    -fx-text-fill: #ffffff;
+}
+
+.reports-page .table-view .table-cell,
+.reports-page .table-view .column-header .label {
+    -fx-text-fill: #242824;
+}

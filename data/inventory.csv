@@ -1,0 +1,38 @@
+item_id,name,stock,min_stock
+1,Black Tea,420,100
+2,Green Tea,380,100
+3,Oolong Tea,150,50
+4,Thai Tea,120,50
+5,Coffee,200,60
+6,Whole Milk,300,80
+7,Non-Dairy Creamer,500,120
+8,Condensed Milk,90,30
+9,Matcha Powder,260,70
+10,Taro Powder,180,50
+11,Oreo Crumbs,70,75
+12,Honey,160,40
+13,Hokkaido Syrup,110,30
+14,Sugar Syrup,900,200
+15,Mango Puree,210,60
+16,Strawberry Puree,170,50
+17,Passion Fruit Puree,95,30
+18,Lychee Syrup,85,30
+19,Peach Syrup,75,30
+20,Pineapple Puree,12,30
+21,Coconut Milk,100,30
+22,Lemon Juice,80,25
+23,Pearls,450,150
+24,Lychee Jelly,140,40
+25,Coffee Jelly,90,30
+26,Crystal Boba,110,30
+27,Honey Jelly,8,30
+28,Pudding,130,40
+29,Mango Popping Boba,60,20
+30,Strawberry Popping Boba,55,20
+31,Ice Cream,150,40
+32,Crema,100,30
+33,Ice,1500,400
+34,Cup,1800,500
+35,Sealing Film,1600,500
+36,Boba Straw,2000,500
+37,Napkin,4000,1000

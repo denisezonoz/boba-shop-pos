@@ -1,0 +1,15 @@
+Credentials are entered at application startup and are not stored in source files.
+database-view.fxml - launcher view controlled by database_controller
+database_app.java - launches the application and opens the views
+database_controller.java - controls the cashier, manager, customization, and order views
+database.java - opens the JDBC connection, loads menu/customization/cashier data, and saves checkout sales
+db_setup.java - stores the runtime credentials supplied to the application
+menu_items.java - menu item model populated from the drink table
+
+JavaFX setup
+------------
+VS Code is configured to use the JavaFX 25.0.2 SDK installed at
+Desktop/JavaFiles/JavaFXFiles/openjfx-25.0.2_windows-x64_bin-sdk/javafx-sdk-25.0.2.
+Open this folder in VS Code and select "Launch database_app" in Run and Debug.
+If the SDK is moved, update the JavaFX path in .vscode/settings.json and
+.vscode/launch.json.

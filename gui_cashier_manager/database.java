@@ -1,0 +1,1968 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.math.BigDecimal;
+
+/**
+ * Opens the PostgreSQL connection, manages records, and retrieves sales reports.
+ *
+ * @author Elisa Bibb
+ * @author Will Wittman
+ * @author Andy Chen
+ * @author Alan Conde
+ * @author Denise Zonoz
+ */
+public final class database implements AutoCloseable {
+    /**
+     * PostgreSQL connection URL.
+     */
+    private static final String DB_URL = "jdbc:postgresql://csce-315-db.engr.tamu.edu/squad_31_db";
+
+    /**
+     * Connection.
+     */
+    private final Connection connection;
+
+    /**
+     * Opens a database connection using the supplied credentials.
+     *
+     * @param credentials database connection credentials
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if credentials are null
+     */
+    public database(db_setup credentials) throws SQLException {
+        if (credentials == null) {
+            throw new IllegalArgumentException("Database credentials are required.");
+        }
+
+        connection = DriverManager.getConnection(DB_URL, credentials.getUser(), credentials.getPswd());
+    }
+
+    /**
+     * Retrieves drinks ordered by drink id.
+     *
+     * @return menu items
+     * @throws SQLException if the database operation fails
+     */
+    public List<menu_items> getMenuItems() throws SQLException {
+        List<menu_items> menuItems = new ArrayList<>();
+
+        String query = "SELECT drink_id, name, category, price FROM drink ORDER BY drink_id";
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                menuItems.add(new menu_items(
+                        results.getInt("drink_id"),
+                        results.getString("name"),
+                        results.getString("category"),
+                        results.getBigDecimal("price")));
+            }
+        }
+
+        return menuItems;
+    }
+
+    /**
+     * Retrieves sweetness options ordered by percentage.
+     *
+     * @return sweetness options
+     * @throws SQLException if the database operation fails
+     */
+    public List<SweetnessOption> getSweetnessOptions() throws SQLException {
+        List<SweetnessOption> options = new ArrayList<>();
+        String query = "SELECT sweetness_id, percent FROM sweetness ORDER BY percent";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                options.add(new SweetnessOption(
+                        results.getInt("sweetness_id"),
+                        results.getInt("percent")));
+            }
+        }
+
+        return options;
+    }
+
+    /**
+     * Retrieves ice levels ordered by id.
+     *
+     * @return ice levels
+     * @throws SQLException if the database operation fails
+     */
+    public List<IceLevelOption> getIceLevels() throws SQLException {
+        List<IceLevelOption> options = new ArrayList<>();
+        String query = "SELECT ice_level_id, name FROM ice_level ORDER BY ice_level_id";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                options.add(new IceLevelOption(
+                        results.getInt("ice_level_id"),
+                        results.getString("name")));
+            }
+        }
+
+        return options;
+    }
+
+    /**
+     * Retrieves topping options ordered by topping id.
+     *
+     * @return toppings
+     * @throws SQLException if the database operation fails
+     */
+    public List<ToppingOption> getToppings() throws SQLException {
+        List<ToppingOption> options = new ArrayList<>();
+        String query = "SELECT topping_id, name, price FROM topping ORDER BY topping_id";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                options.add(new ToppingOption(
+                        results.getInt("topping_id"),
+                        results.getString("name"),
+                        results.getBigDecimal("price")));
+            }
+        }
+
+        return options;
+    }
+
+    // Employee Start
+    /**
+     * Retrieves employee records.
+     *
+     * @return employees
+     * @throws SQLException if the database operation fails
+     */
+    public List<employee> getEmployees() throws SQLException {
+        List<employee> employees = new ArrayList<>();
+
+        String query = "SELECT employee_id, name, position FROM employees ORDER BY employee_id";
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                employees.add(new employee(
+                        results.getInt("employee_id"),
+                        results.getString("name"),
+                        results.getString("position")));
+            }
+        }
+
+        return employees;
+    }
+
+    /**
+     * Retrieves employee choices for cashier selection.
+     *
+     * @return employee options
+     * @throws SQLException if the database operation fails
+     */
+    public List<EmployeeOption> getEmployeeOptions() throws SQLException {
+        List<EmployeeOption> employees = new ArrayList<>();
+        String query = "SELECT employee_id, name FROM employees ORDER BY employee_id";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                employees.add(new EmployeeOption(
+                        results.getInt("employee_id"),
+                        results.getString("name")));
+            }
+        }
+
+        return employees;
+    }
+
+    /**
+     * Adds an employee record.
+     *
+     * @param name display name
+     * @param position employee position
+     * @throws SQLException if the database operation fails
+     */
+    public void addEmployee(String name, String position) throws SQLException {
+        String query = "INSERT INTO employees (name, position) VALUES (?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setString(2, position);
+            statement.executeUpdate();
+        }
+    }
+ 
+    /**
+     * Updates an employee name and position.
+     *
+     * @param id record id
+     * @param name display name
+     * @param position employee position
+     * @throws SQLException if the database operation fails
+     */
+    public void updateEmployee(int id, String name, String position) throws SQLException {
+        String query = "UPDATE employees SET name = ?, position = ? WHERE employee_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setString(2, position);
+            statement.setInt(3, id);
+            statement.executeUpdate();
+        }
+    }
+ 
+    /**
+     * Removes an employee record.
+     *
+     * @param id record id
+     * @throws SQLException if the database operation fails
+     */
+    public void deleteEmployee(int id) throws SQLException {
+        String query = "DELETE FROM employees WHERE employee_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, id);
+            statement.executeUpdate();
+        }
+    }
+    // Employee End
+
+    // Inventory Start
+    /**
+     * Retrieves inventory records.
+     *
+     * @return inventory
+     * @throws SQLException if the database operation fails
+     */
+    public List<inventory_item> getInventory() throws SQLException {
+        List<inventory_item> inventory = new ArrayList<>();
+
+        String query = "SELECT item_id, name, stock FROM inventory ORDER BY item_id";
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                inventory.add(new inventory_item(
+                        results.getInt("item_id"),
+                        results.getString("name"),
+                        results.getInt("stock")));
+            }
+        }
+
+        return inventory;
+    }
+
+    /**
+     * Adds an inventory item.
+     *
+     * @param name display name
+     * @param stock stock quantity
+     * @throws SQLException if the database operation fails
+     */
+    public void insertInventoryItem(String name, int stock) throws SQLException {
+        String query = "INSERT INTO inventory (name, stock) VALUES (?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setInt(2, stock);
+            statement.executeUpdate();
+        }
+    }
+
+    /**
+     * Updates the stock quantity for an inventory item.
+     *
+     * @param id record id
+     * @param newStock replacement stock quantity
+     * @throws SQLException if the database operation fails
+     */
+    public void updateInventoryStock(int id, int newStock) throws SQLException {
+        String query = "UPDATE inventory SET stock = ? WHERE item_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, newStock);
+            statement.setInt(2, id);
+            statement.executeUpdate();
+        }
+    }
+
+    /**
+     * Removes an inventory item.
+     *
+     * @param id record id
+     * @throws SQLException if the database operation fails
+     */
+    public void deleteInventoryItem(int id) throws SQLException {
+        String query = "DELETE FROM inventory WHERE item_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, id);
+            statement.executeUpdate();
+        }
+    }
+    // Inventory End
+
+    // Add, edit, and delete drinks and item methods
+
+    /**
+     * Adds a drink to the menu and returns its generated id.
+     *
+     * @param name display name
+     * @param category drink category
+     * @param price drink price
+     * @return generated drink id
+     * @throws SQLException if the database operation fails
+     */
+    public int insertDrink(String name, String category, BigDecimal price) throws SQLException {
+        String query = "INSERT INTO drink (name, category, price) VALUES (?, ?, ?) RETURNING drink_id";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setString(2, category);
+            statement.setBigDecimal(3, price);
+
+            try (ResultSet results = statement.executeQuery()) {
+                if (results.next()) {
+                    return results.getInt("drink_id");
+                }
+                throw new SQLException("Failed to retrieve new drink ID.");
+            }
+        }
+    }
+
+    /**
+     * Updates a drink name, category, and price.
+     *
+     * @param id record id
+     * @param name display name
+     * @param category drink category
+     * @param price drink price
+     * @throws SQLException if the database operation fails
+     */
+    public void updateDrink(int id, String name, String category, BigDecimal price) throws SQLException {
+        String query = "UPDATE drink SET name = ?, category = ?, price = ? WHERE drink_id = ?";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setString(2, category);
+            statement.setBigDecimal(3, price);
+            statement.setInt(4, id);
+            statement.executeUpdate();
+        }
+    }
+
+    // Add corresponding ingredients with new drink item
+
+    /**
+     * Links an inventory ingredient to a drink.
+     *
+     * @param drinkId drink id
+     * @param itemId inventory ingredient id
+     * @throws SQLException if the ingredient link cannot be saved
+     */
+    public void insertDrinkIngredient(int drinkId, int itemId) throws SQLException {
+        String sql = "INSERT INTO drink_ingredient (drink_id, item_id) VALUES (?, ?)";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, drinkId);
+            stmt.setInt(2, itemId);
+            stmt.executeUpdate();
+        }
+    }
+
+    /**
+     * Creates a drink and its ingredient links in one transaction.
+     * If any insertion fails, all changes are rolled back.
+     *
+     * @param name drink name
+     * @param category drink category
+     * @param price drink price
+     * @param itemIds inventory ingredient ids
+     * @return generated drink id
+     * @throws SQLException if a database operation fails
+     * @throws IllegalArgumentException if no ingredients are selected
+     */
+    public int insertDrinkWithIngredients(
+            String name,
+            String category,
+            BigDecimal price,
+            List<Integer> itemIds) throws SQLException {
+
+        if (itemIds == null || itemIds.isEmpty()) {
+            throw new IllegalArgumentException("Select at least one ingredient.");
+        }
+
+        boolean originalAutoCommit = connection.getAutoCommit();
+
+        try {
+            connection.setAutoCommit(false);
+
+            int drinkId = insertDrink(name, category, price);
+
+            for (int itemId : itemIds) {
+                insertDrinkIngredient(drinkId, itemId);
+            }
+
+            connection.commit();
+            return drinkId;
+
+        } catch (SQLException | RuntimeException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+            }
+            throw e;
+
+        } finally {
+            connection.setAutoCommit(originalAutoCommit);
+        }
+    }
+
+    // Add, edit, and delete drinks and item methods end
+
+    /**
+     * Retrieves order count and sales total within the past hour.
+     *
+     * @return sales within past hour
+     * @throws SQLException if the database operation fails
+     */
+    public SalesSummary getSalesWithinPastHour() throws SQLException {
+        String query = "SELECT COUNT(DISTINCT order_id) AS order_count, "
+                + "COALESCE(SUM(total_price), 0) AS sales_total "
+                + "FROM sales_history "
+                + "WHERE sale_date >= LOCALTIMESTAMP - INTERVAL '1 hour'";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            results.next();
+            return new SalesSummary(results.getInt("order_count"), results.getBigDecimal("sales_total"));
+        }
+    }
+
+    /**
+     * Retrieves hourly sales and tips for store hours on the selected date.
+     *
+     * @param date report date
+     * @return hourly sales
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if the report date is null
+     */
+    public List<HourlySales> getHourlySales(LocalDate date) throws SQLException {
+        if (date == null) {
+            throw new IllegalArgumentException("A report date is required.");
+        }
+
+        String query = "SELECT hour.hour, COUNT(DISTINCT sale.order_id) AS order_count, "
+                + "COALESCE(SUM(sale.total_price), 0) AS sales_total, "
+                + "COALESCE(SUM(sale.tip_amount), 0) AS tips_total "
+                + "FROM generate_series(11, 22) AS hour(hour) "
+                + "LEFT JOIN sales_history AS sale "
+                + "ON sale.sale_date >= ?::date "
+                + "AND sale.sale_date < ?::date + INTERVAL '1 day' "
+                + "AND EXTRACT(HOUR FROM sale.sale_date)::int = hour.hour "
+                + "GROUP BY hour.hour ORDER BY hour.hour";
+
+        List<HourlySales> hourlySales = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setObject(1, date);
+            statement.setObject(2, date);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    hourlySales.add(new HourlySales(
+                            results.getInt("hour"),
+                            results.getInt("order_count"),
+                            results.getBigDecimal("sales_total"),
+                            results.getBigDecimal("tips_total")));
+                }
+            }
+        }
+        return hourlySales;
+    }
+
+    /**
+     * Estimates inventory usage over an inclusive date range, counting one unit per linked ingredient per sale.
+     *
+     * @param start inclusive start date
+     * @param end inclusive end date
+     * @return inventory usage
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if either date is null or the start date is after the end date
+     */
+    public List<ProductUsage> getInventoryUsage(LocalDate start, LocalDate end) throws SQLException {
+        if (start == null || end == null) {
+            throw new IllegalArgumentException("A start and end date are required.");
+        }
+        if (start.isAfter(end)) {
+            throw new IllegalArgumentException("The start date must not be after the end date.");
+        }
+
+        String query = "SELECT inventory.item_id, inventory.name, COUNT(*) AS units_used "
+                + "FROM sales_history AS sale "
+                + "JOIN drink_ingredient ON drink_ingredient.drink_id = sale.drink_id "
+                + "JOIN inventory ON inventory.item_id = drink_ingredient.item_id "
+                + "WHERE sale.sale_date >= ?::date "
+                + "AND sale.sale_date < ?::date + INTERVAL '1 day' "
+                + "GROUP BY inventory.item_id, inventory.name "
+                + "ORDER BY units_used DESC, inventory.name";
+
+        List<ProductUsage> usage = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setObject(1, start);
+            statement.setObject(2, end);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    usage.add(new ProductUsage(
+                            results.getInt("item_id"),
+                            results.getString("name"),
+                            results.getInt("units_used")));
+                }
+            }
+        }
+        return usage;
+    }
+
+    /**
+     * Retrieves sales for a dataset week numbered from the earliest sale date.
+     *
+     * @param weekNumber dataset week number from 1 to 52
+     * @return weekly sales
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if the week number is outside 1 to 52
+     */
+    public WeeklySales getWeeklySales(int weekNumber) throws SQLException {
+        if (weekNumber < 1 || weekNumber > 52) {
+            throw new IllegalArgumentException("Week number must be between 1 and 52.");
+        }
+
+        String query = "WITH bounds AS ("
+                + "SELECT MIN(sale_date::date) AS first_date, MAX(sale_date::date) AS last_date "
+                + "FROM sales_history"
+                + "), selected AS ("
+                + "SELECT ?::int AS week_number"
+                + "), week_bounds AS ("
+                + "SELECT bounds.first_date, bounds.last_date, selected.week_number, "
+                + "bounds.first_date + ((selected.week_number - 1) * 7) AS week_start, "
+                + "CASE WHEN selected.week_number = 52 THEN bounds.last_date "
+                + "ELSE LEAST(bounds.first_date + (selected.week_number * 7) - 1, bounds.last_date) "
+                + "END AS week_end "
+                + "FROM bounds CROSS JOIN selected"
+                + ") "
+                + "SELECT week_bounds.week_number, week_bounds.week_start, week_bounds.week_end, "
+                + "COUNT(DISTINCT sale.order_id) AS order_count, "
+                + "COALESCE(SUM(sale.total_price), 0) AS sales_total "
+                + "FROM week_bounds LEFT JOIN sales_history AS sale "
+                + "ON week_bounds.week_start <= week_bounds.week_end "
+                + "AND sale.sale_date::date BETWEEN week_bounds.week_start AND week_bounds.week_end "
+                + "GROUP BY week_bounds.week_number, week_bounds.week_start, week_bounds.week_end";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, weekNumber);
+            try (ResultSet results = statement.executeQuery()) {
+                results.next();
+                java.sql.Date weekStart = results.getDate("week_start");
+                java.sql.Date weekEnd = results.getDate("week_end");
+                return new WeeklySales(
+                        weekNumber,
+                        weekStart == null ? null : weekStart.toLocalDate(),
+                        weekEnd == null ? null : weekEnd.toLocalDate(),
+                        results.getInt("order_count"),
+                        results.getBigDecimal("sales_total"));
+            }
+        }
+    }
+
+    /**
+     * Retrieves the latest available dataset weeks of sales.
+     *
+     * @param numberOfWeeks number of weeks from 1 to 52
+     * @return recent weekly sales
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if the number of weeks is outside 1 to 52
+     */
+    public List<WeeklySales> getRecentWeeklySales(int numberOfWeeks) throws SQLException {
+        if (numberOfWeeks < 1 || numberOfWeeks > 52) {
+            throw new IllegalArgumentException("Number of weeks must be between 1 and 52.");
+        }
+
+        SalesHistorySummary summary = getSalesHistorySummary();
+        int lastWeek = Math.min(summary.getWeeksOfHistory(), 52);
+        return getWeeklySalesFrom(Math.max(1, lastWeek - numberOfWeeks + 1), numberOfWeeks);
+    }
+
+    /**
+     * Retrieves dataset weeks starting at the requested week.
+     *
+     * @param startWeek first dataset week number from 1 to 52
+     * @param numberOfWeeks number of weeks from 1 to 52
+     * @return weekly sales starting at the requested week
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if the starting week or number of weeks is outside 1 to 52
+     */
+    public List<WeeklySales> getWeeklySalesFrom(int startWeek, int numberOfWeeks) throws SQLException {
+        if (startWeek < 1 || startWeek > 52) {
+            throw new IllegalArgumentException("Starting week must be between 1 and 52.");
+        }
+        if (numberOfWeeks < 1 || numberOfWeeks > 52) {
+            throw new IllegalArgumentException("Number of weeks must be between 1 and 52.");
+        }
+
+        List<WeeklySales> weeks = new ArrayList<>();
+        String query = "WITH bounds AS ("
+                + "SELECT MIN(sale_date::date) AS first_date, MAX(sale_date::date) AS last_date "
+                + "FROM sales_history"
+                + "), weekly AS ("
+                + "SELECT LEAST(((sale.sale_date::date - bounds.first_date) / 7) + 1, 52) AS week_number, "
+                + "COUNT(DISTINCT sale.order_id) AS order_count, SUM(sale.total_price) AS sales_total "
+                + "FROM sales_history AS sale CROSS JOIN bounds "
+                + "GROUP BY LEAST(((sale.sale_date::date - bounds.first_date) / 7) + 1, 52)"
+                + "), recent_weeks AS ("
+                + "SELECT series.week_number, bounds.first_date, bounds.last_date, weekly.order_count, "
+                + "weekly.sales_total "
+                + "FROM bounds CROSS JOIN generate_series(1, 52) AS series(week_number) "
+                + "LEFT JOIN weekly ON weekly.week_number = series.week_number "
+                + "WHERE bounds.first_date IS NOT NULL "
+                + "AND series.week_number >= ? "
+                + "AND bounds.first_date + ((series.week_number - 1) * 7) <= bounds.last_date "
+                + "ORDER BY series.week_number LIMIT ?"
+                + ") "
+                + "SELECT week_number, "
+                + "first_date + ((week_number - 1) * 7) AS week_start, "
+                + "CASE WHEN week_number = 52 THEN last_date "
+                + "ELSE LEAST(first_date + (week_number * 7) - 1, last_date) END AS week_end, "
+                + "COALESCE(order_count, 0) AS order_count, "
+                + "COALESCE(sales_total, 0) AS sales_total "
+                + "FROM recent_weeks ORDER BY week_number";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, startWeek);
+            statement.setInt(2, numberOfWeeks);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    weeks.add(new WeeklySales(
+                            results.getInt("week_number"),
+                            results.getDate("week_start").toLocalDate(),
+                            results.getDate("week_end").toLocalDate(),
+                            results.getInt("order_count"),
+                            results.getBigDecimal("sales_total")));
+                }
+            }
+        }
+        return weeks;
+    }
+
+    /**
+     * Retrieves daily totals ending on the latest sale date, including days without sales.
+     *
+     * @param numberOfDays number of days ending on the latest sale date, from 1 to 90
+     * @return recent daily sales
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if the number of days is outside 1 to 90
+     */
+    public List<DailySales> getRecentDailySales(int numberOfDays) throws SQLException {
+        if (numberOfDays < 1 || numberOfDays > 90) {
+            throw new IllegalArgumentException("Number of days must be between 1 and 90.");
+        }
+
+        List<DailySales> days = new ArrayList<>();
+        String query = "WITH bounds AS ("
+                + "SELECT MAX(sale_date::date) AS last_date FROM sales_history"
+                + "), daily AS ("
+                + "SELECT sale_date::date AS sale_day, COUNT(DISTINCT order_id) AS order_count, "
+                + "SUM(total_price) AS sales_total "
+                + "FROM sales_history GROUP BY sale_date::date"
+                + "), recent_days AS ("
+                + "SELECT bounds.last_date - (series.day_offset * INTERVAL '1 day') AS sale_day "
+                + "FROM bounds CROSS JOIN generate_series(0, ? - 1) AS series(day_offset) "
+                + "WHERE bounds.last_date IS NOT NULL"
+                + ") "
+                + "SELECT recent_days.sale_day::date AS sale_day, "
+                + "COALESCE(daily.order_count, 0) AS order_count, "
+                + "COALESCE(daily.sales_total, 0) AS sales_total "
+                + "FROM recent_days LEFT JOIN daily ON daily.sale_day = recent_days.sale_day::date "
+                + "ORDER BY recent_days.sale_day";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, numberOfDays);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    days.add(new DailySales(
+                            results.getDate("sale_day").toLocalDate(),
+                            results.getInt("order_count"),
+                            results.getBigDecimal("sales_total")));
+                }
+            }
+        }
+        return days;
+    }
+
+    /**
+     * Retrieves drinks ranked by order count.
+     *
+     * @param limit maximum number of drinks to return
+     * @return top selling drinks
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if the limit is less than 1
+     */
+    public List<TopSellingDrink> getTopSellingDrinks(int limit) throws SQLException {
+        if (limit < 1) {
+            throw new IllegalArgumentException("Limit must be positive.");
+        }
+
+        List<TopSellingDrink> drinks = new ArrayList<>();
+        String query = "SELECT drink.name, COUNT(*) AS order_count, "
+                + "SUM(sale.total_price) AS sales_total "
+                + "FROM sales_history AS sale "
+                + "JOIN drink ON drink.drink_id = sale.drink_id "
+                + "GROUP BY drink.drink_id, drink.name "
+                + "ORDER BY order_count DESC, sales_total DESC, drink.name "
+                + "LIMIT ?";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, limit);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    drinks.add(new TopSellingDrink(
+                            results.getString("name"),
+                            results.getInt("order_count"),
+                            results.getBigDecimal("sales_total")));
+                }
+            }
+        }
+        return drinks;
+    }
+
+    /**
+     * Retrieves drink sales over an inclusive date range.
+     *
+     * @param start inclusive start date
+     * @param end inclusive end date
+     * @return sales by item
+     * @throws SQLException if the database operation fails
+     * @throws IllegalArgumentException if either date is null or the start date is after the end date
+     */
+    public List<TopSellingDrink> getSalesByItem(LocalDate start, LocalDate end) throws SQLException {
+        if (start == null || end == null) {
+            throw new IllegalArgumentException("A start date and end date are required.");
+        }
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("The end date cannot be before the start date.");
+        }
+
+        List<TopSellingDrink> drinks = new ArrayList<>();
+        String query = "SELECT drink.name, COUNT(*) AS order_count, "
+                + "SUM(sale.total_price) AS sales_total "
+                + "FROM sales_history AS sale "
+                + "JOIN drink ON drink.drink_id = sale.drink_id "
+                + "WHERE sale.sale_date >= ?::date "
+                + "AND sale.sale_date < ?::date + INTERVAL '1 day' "
+                + "GROUP BY drink.drink_id, drink.name "
+                + "ORDER BY order_count DESC, sales_total DESC, drink.name";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setObject(1, start);
+            statement.setObject(2, end);
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    drinks.add(new TopSellingDrink(
+                            results.getString("name"),
+                            results.getInt("order_count"),
+                            results.getBigDecimal("sales_total")));
+                }
+            }
+        }
+        return drinks;
+    }
+
+    /**
+     * Retrieves all dates tied for the highest daily sales total.
+     *
+     * @return peak sales days
+     * @throws SQLException if the database operation fails
+     */
+    public List<PeakSalesDay> getPeakSalesDays() throws SQLException {
+        List<PeakSalesDay> peakDays = new ArrayList<>();
+        String query = "WITH daily_sales AS ("
+                + "SELECT sale_date::date AS sale_day, SUM(total_price) AS day_total "
+                + "FROM sales_history GROUP BY sale_date::date"
+                + "), peak AS ("
+                + "SELECT MAX(day_total) AS peak_total FROM daily_sales"
+                + ") "
+                + "SELECT daily_sales.sale_day, daily_sales.day_total "
+                + "FROM daily_sales JOIN peak ON daily_sales.day_total = peak.peak_total "
+                + "ORDER BY daily_sales.sale_day";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                peakDays.add(new PeakSalesDay(
+                        results.getDate("sale_day").toLocalDate(),
+                        results.getBigDecimal("day_total")));
+            }
+        }
+
+        return peakDays;
+    }
+
+    /**
+     * Retrieves inventory items whose stock is below their minimum.
+     *
+     * @return restock report
+     * @throws SQLException if the database operation fails
+     */
+    public List<RestockItem> getRestockReport() throws SQLException {
+        List<RestockItem> items = new ArrayList<>();
+        String query = "SELECT name, stock, min_stock, min_stock - stock AS amount_needed "
+                + "FROM inventory "
+                + "WHERE stock < min_stock "
+                + "ORDER BY amount_needed DESC, name";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                items.add(new RestockItem(
+                        results.getString("name"),
+                        results.getInt("stock"),
+                        results.getInt("min_stock"),
+                        results.getInt("amount_needed")));
+            }
+        }
+        return items;
+    }
+
+    /**
+     * Saves one checkout as a single order in one transaction.
+     * Each drink becomes its own sales_history row sharing the same order id,
+     * and each topping is saved as a sale_topping row. If any insert fails,
+     * the whole order is rolled back.
+     *
+     * @param employeeId cashier employee id
+     * @param sales drinks in the order
+     * @return generated order id
+     * @throws SQLException if the database operation fails or a selected record no longer exists
+     * @throws IllegalArgumentException if the order is empty or contains invalid values
+     */
+    public int insertOrder(int employeeId, List<SaleItem> sales) throws SQLException {
+        if (sales == null || sales.isEmpty()) {
+            throw new IllegalArgumentException("An order needs at least one drink.");
+        }
+        for (SaleItem sale : sales) {
+            if (sale == null) {
+                throw new IllegalArgumentException("A sale item is required.");
+            }
+            validateSaleValues(employeeId, sale);
+        }
+        boolean originalAutoCommit = connection.getAutoCommit();
+
+        try {
+            connection.setAutoCommit(false);
+            for (SaleItem sale : sales) {
+                validateSaleExists(employeeId, sale);
+            }
+
+            int orderId;
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "SELECT nextval('sales_order_id_seq') AS order_id");
+                 ResultSet results = statement.executeQuery()) {
+                results.next();
+                orderId = results.getInt("order_id");
+            }
+
+            String saleQuery = "INSERT INTO sales_history "
+                    + "(order_id, employee_id, customer_id, sale_date, drink_id, ice_level_id, sweetness_id, "
+                    + "topping_id, drink_price, topping_price, tip_amount) "
+                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, 0) "
+                    + "RETURNING sale_id";
+            String toppingQuery = "INSERT INTO sale_topping (sale_id, topping_id, topping_price) "
+                    + "VALUES (?, ?, ?)";
+            try (PreparedStatement saleStatement = connection.prepareStatement(saleQuery);
+                 PreparedStatement toppingStatement = connection.prepareStatement(toppingQuery)) {
+                for (SaleItem sale : sales) {
+                    saleStatement.setInt(1, orderId);
+                    saleStatement.setInt(2, employeeId);
+                    saleStatement.setInt(3, sale.getDrinkId());
+                    saleStatement.setInt(4, sale.getIceLevelId());
+                    saleStatement.setInt(5, sale.getSweetnessId());
+                    // Legacy column: first topping only. sale_topping has the full list.
+                    if (sale.getToppingIds().isEmpty()) {
+                        saleStatement.setNull(6, java.sql.Types.INTEGER);
+                    } else {
+                        saleStatement.setInt(6, sale.getToppingIds().get(0));
+                    }
+                    saleStatement.setBigDecimal(7, sale.getDrinkPrice());
+                    saleStatement.setBigDecimal(8, sale.getToppingTotal());
+
+                    int saleId;
+                    try (ResultSet results = saleStatement.executeQuery()) {
+                        results.next();
+                        saleId = results.getInt("sale_id");
+                    }
+
+                    for (int i = 0; i < sale.getToppingIds().size(); i++) {
+                        toppingStatement.setInt(1, saleId);
+                        toppingStatement.setInt(2, sale.getToppingIds().get(i));
+                        toppingStatement.setBigDecimal(3, sale.getToppingPrices().get(i));
+                        toppingStatement.executeUpdate();
+                    }
+                }
+            }
+            connection.commit();
+            return orderId;
+        } catch (SQLException exception) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackException) {
+                exception.addSuppressed(rollbackException);
+            }
+            throw exception;
+        } finally {
+            connection.setAutoCommit(originalAutoCommit);
+        }
+    }
+
+    /**
+     * Validates cashier and customization ids, prices, and optional topping values.
+     *
+     * @param employeeId cashier employee id
+     * @param sale single-drink sale details
+     * @throws IllegalArgumentException if ids or prices are invalid
+     */
+    private void validateSaleValues(int employeeId, SaleItem sale) {
+        if (employeeId <= 0) {
+            throw new IllegalArgumentException("Select a valid cashier before checkout.");
+        }
+
+        boolean toppingsValid = sale.getToppingIds().size() == sale.getToppingPrices().size()
+                && sale.getToppingIds().size() == new java.util.HashSet<>(sale.getToppingIds()).size();
+        for (int i = 0; toppingsValid && i < sale.getToppingIds().size(); i++) {
+            Integer id = sale.getToppingIds().get(i);
+            BigDecimal price = sale.getToppingPrices().get(i);
+            if (id == null || id <= 0 || price == null || price.signum() < 0) {
+                toppingsValid = false;
+            }
+        }
+
+        if (sale.getDrinkId() <= 0
+                || sale.getIceLevelId() <= 0
+                || sale.getSweetnessId() <= 0
+                || sale.getDrinkPrice() == null
+                || sale.getDrinkPrice().signum() < 0
+                || !toppingsValid) {
+            throw new IllegalArgumentException(
+                    "Each drink must have a valid drink, customization, toppings, and prices.");
+        }
+    }
+
+    /**
+     * Checks that the cashier, drink, and selected customization records still exist.
+     *
+     * @param employeeId cashier employee id
+     * @param sale single-drink sale details
+     * @throws SQLException if the database operation fails or a record no longer exists
+     */
+    private void validateSaleExists(int employeeId, SaleItem sale) throws SQLException {
+        String query = "SELECT "
+                + "EXISTS (SELECT 1 FROM employees WHERE employee_id = ?) AS employee_exists, "
+                + "EXISTS (SELECT 1 FROM drink WHERE drink_id = ?) AS drink_exists, "
+                + "EXISTS (SELECT 1 FROM ice_level WHERE ice_level_id = ?) AS ice_exists, "
+                + "EXISTS (SELECT 1 FROM sweetness WHERE sweetness_id = ?) AS sweetness_exists, "
+                + "(SELECT COUNT(*) FROM topping WHERE topping_id = ANY(?)) AS toppings_found";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, employeeId);
+            statement.setInt(2, sale.getDrinkId());
+            statement.setInt(3, sale.getIceLevelId());
+            statement.setInt(4, sale.getSweetnessId());
+            statement.setArray(5, connection.createArrayOf("integer", sale.getToppingIds().toArray()));
+
+            try (ResultSet results = statement.executeQuery()) {
+                results.next();
+                if (!results.getBoolean("employee_exists")
+                        || !results.getBoolean("drink_exists")
+                        || !results.getBoolean("ice_exists")
+                        || !results.getBoolean("sweetness_exists")
+                        || results.getInt("toppings_found") != sale.getToppingIds().size()) {
+                    throw new SQLException(
+                            "Checkout validation failed: a cashier, drink, customization, or topping "
+                                    + "is no longer available in the database.");
+                }
+            }
+        }
+    }
+
+    /**
+     * Retrieves sales history coverage, totals, and menu item count.
+     *
+     * @return sales history summary
+     * @throws SQLException if the database operation fails
+     */
+    public SalesHistorySummary getSalesHistorySummary() throws SQLException {
+        String query = "WITH history AS ("
+                + "SELECT MIN(sale_date::date) AS first_date, MAX(sale_date::date) AS last_date "
+                + "FROM sales_history"
+                + ") "
+                + "SELECT history.first_date, history.last_date, "
+                + "CASE WHEN history.first_date IS NULL THEN 0 "
+                + "ELSE CEIL((history.last_date - history.first_date + 1) / 7.0)::int "
+                + "END AS weeks_of_history, "
+                + "(SELECT COUNT(DISTINCT order_id) FROM sales_history) AS total_orders, "
+                + "COALESCE((SELECT SUM(total_price) FROM sales_history), 0) AS total_sales, "
+                + "(SELECT COUNT(*) FROM drink) AS total_menu_items "
+                + "FROM history";
+
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            results.next();
+            java.sql.Date firstDate = results.getDate("first_date");
+            java.sql.Date lastDate = results.getDate("last_date");
+            return new SalesHistorySummary(
+                    firstDate == null ? null : firstDate.toLocalDate(),
+                    lastDate == null ? null : lastDate.toLocalDate(),
+                    results.getInt("weeks_of_history"),
+                    results.getInt("total_orders"),
+                    results.getBigDecimal("total_sales"),
+                    results.getInt("total_menu_items"));
+        }
+    }
+
+    /**
+     * Closes the database connection.
+     *
+     * @throws SQLException if the database operation fails
+     */
+    @Override
+    public void close() throws SQLException {
+        connection.close();
+    }
+
+    /**
+     * Employee id and display name used for cashier selection.
+     */
+    public static final class EmployeeOption {
+        /**
+         * Record id.
+         */
+        private final int id;
+        /**
+         * Display name.
+         */
+        private final String name;
+
+        /**
+         * Creates an employee option record.
+         *
+         * @param id record id
+         * @param name display name
+         */
+        public EmployeeOption(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        /**
+         * Returns the id.
+         *
+         * @return id
+         */
+        public int getId() {
+            return id;
+        }
+
+        /**
+         * Returns the employee name for display.
+         *
+         * @return employee display name
+         */
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    /**
+     * Drink customization and prices used to save a single-drink sale.
+     */
+    public static final class SaleItem {
+        /**
+         * Drink id.
+         */
+        private final int drinkId;
+        /**
+         * Ice level id.
+         */
+        private final int iceLevelId;
+        /**
+         * Sweetness id.
+         */
+        private final int sweetnessId;
+        /**
+         * Topping ids, paired by index with topping prices.
+         */
+        private final List<Integer> toppingIds;
+        /**
+         * Drink price.
+         */
+        private final java.math.BigDecimal drinkPrice;
+        /**
+         * Topping prices, paired by index with topping ids.
+         */
+        private final List<java.math.BigDecimal> toppingPrices;
+
+        /**
+         * Creates a sale item record. Topping ids and prices are paired by index;
+         * null or empty lists mean no toppings.
+         *
+         * @param drinkId drink id
+         * @param iceLevelId ice level id
+         * @param sweetnessId sweetness id
+         * @param toppingIds topping ids
+         * @param drinkPrice drink price
+         * @param toppingPrices topping prices
+         */
+        public SaleItem(
+                int drinkId,
+                int iceLevelId,
+                int sweetnessId,
+                List<Integer> toppingIds,
+                java.math.BigDecimal drinkPrice,
+                List<java.math.BigDecimal> toppingPrices) {
+            this.drinkId = drinkId;
+            this.iceLevelId = iceLevelId;
+            this.sweetnessId = sweetnessId;
+            this.toppingIds = toppingIds == null ? List.of() : List.copyOf(toppingIds);
+            this.drinkPrice = drinkPrice;
+            this.toppingPrices = toppingPrices == null ? List.of() : new ArrayList<>(toppingPrices);
+        }
+
+        /**
+         * Returns the drink id.
+         *
+         * @return drink id
+         */
+        public int getDrinkId() {
+            return drinkId;
+        }
+
+        /**
+         * Returns the ice level id.
+         *
+         * @return ice level id
+         */
+        public int getIceLevelId() {
+            return iceLevelId;
+        }
+
+        /**
+         * Returns the sweetness id.
+         *
+         * @return sweetness id
+         */
+        public int getSweetnessId() {
+            return sweetnessId;
+        }
+
+        /**
+         * Returns the topping ids.
+         *
+         * @return topping ids
+         */
+        public List<Integer> getToppingIds() {
+            return toppingIds;
+        }
+
+        /**
+         * Returns the drink price.
+         *
+         * @return drink price
+         */
+        public java.math.BigDecimal getDrinkPrice() {
+            return drinkPrice;
+        }
+
+        /**
+         * Returns the topping prices.
+         *
+         * @return topping prices
+         */
+        public List<java.math.BigDecimal> getToppingPrices() {
+            return toppingPrices;
+        }
+
+        /**
+         * Returns the sum of all topping prices.
+         *
+         * @return topping total
+         */
+        public java.math.BigDecimal getToppingTotal() {
+            java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+            for (java.math.BigDecimal price : toppingPrices) {
+                total = total.add(price);
+            }
+            return total;
+        }
+    }
+
+    /**
+     * Order count and sales total for a reporting period.
+     */
+    public static final class SalesSummary {
+        /**
+         * Order count.
+         */
+        private final int orderCount;
+        /**
+         * Sales total.
+         */
+        private final java.math.BigDecimal salesTotal;
+
+        /**
+         * Creates a sales summary record.
+         *
+         * @param orderCount order count
+         * @param salesTotal sales total
+         */
+        public SalesSummary(int orderCount, java.math.BigDecimal salesTotal) {
+            this.orderCount = orderCount;
+            this.salesTotal = salesTotal;
+        }
+
+        /**
+         * Returns the order count.
+         *
+         * @return order count
+         */
+        public int getOrderCount() {
+            return orderCount;
+        }
+
+        /**
+         * Returns the sales total.
+         *
+         * @return sales total
+         */
+        public java.math.BigDecimal getSalesTotal() {
+            return salesTotal;
+        }
+    }
+
+    /**
+     * Order count, sales total, and tips for a store hour.
+     */
+    public static final class HourlySales {
+        /**
+         * Hour.
+         */
+        private final int hour;
+        /**
+         * Order count.
+         */
+        private final int orderCount;
+        /**
+         * Sales total.
+         */
+        private final java.math.BigDecimal salesTotal;
+        /**
+         * Tips total.
+         */
+        private final java.math.BigDecimal tipsTotal;
+
+        /**
+         * Creates an hourly sales record.
+         *
+         * @param hour hour
+         * @param orderCount order count
+         * @param salesTotal sales total
+         * @param tipsTotal tips total
+         */
+        public HourlySales(
+                int hour,
+                int orderCount,
+                java.math.BigDecimal salesTotal,
+                java.math.BigDecimal tipsTotal) {
+            this.hour = hour;
+            this.orderCount = orderCount;
+            this.salesTotal = salesTotal;
+            this.tipsTotal = tipsTotal;
+        }
+
+        /**
+         * Returns the hour.
+         *
+         * @return hour
+         */
+        public int getHour() {
+            return hour;
+        }
+
+        /**
+         * Returns the hour label, such as "11:00-12:00".
+         *
+         * @return hour label
+         */
+        public String getHourLabel() {
+            return String.format(Locale.ROOT, "%02d:00-%02d:00", hour, (hour + 1) % 24);
+        }
+
+        /**
+         * Returns the order count.
+         *
+         * @return order count
+         */
+        public int getOrderCount() {
+            return orderCount;
+        }
+
+        /**
+         * Returns the sales total.
+         *
+         * @return sales total
+         */
+        public java.math.BigDecimal getSalesTotal() {
+            return salesTotal;
+        }
+
+        /**
+         * Returns the tips total.
+         *
+         * @return tips total
+         */
+        public java.math.BigDecimal getTipsTotal() {
+            return tipsTotal;
+        }
+    }
+
+    /**
+     * Inventory item and estimated units consumed by drink sales.
+     */
+    public static final class ProductUsage {
+        /**
+         * Item id.
+         */
+        private final int itemId;
+        /**
+         * Display name.
+         */
+        private final String name;
+        /**
+         * Units used.
+         */
+        private final int unitsUsed;
+
+        /**
+         * Creates a product usage record.
+         *
+         * @param itemId item id
+         * @param name display name
+         * @param unitsUsed units used
+         */
+        public ProductUsage(int itemId, String name, int unitsUsed) {
+            this.itemId = itemId;
+            this.name = name;
+            this.unitsUsed = unitsUsed;
+        }
+
+        /**
+         * Returns the item id.
+         *
+         * @return item id
+         */
+        public int getItemId() {
+            return itemId;
+        }
+
+        /**
+         * Returns the name.
+         *
+         * @return name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the units used.
+         *
+         * @return units used
+         */
+        public int getUnitsUsed() {
+            return unitsUsed;
+        }
+    }
+
+    /**
+     * Sales totals and date bounds for a dataset week.
+     */
+    public static final class WeeklySales {
+        /**
+         * Dataset week number from 1 to 52.
+         */
+        private final int weekNumber;
+        /**
+         * Week start date, or null if no history is available.
+         */
+        private final LocalDate weekStart;
+        /**
+         * Week end date, or null if no history is available.
+         */
+        private final LocalDate weekEnd;
+        /**
+         * Order count.
+         */
+        private final int orderCount;
+        /**
+         * Sales total.
+         */
+        private final java.math.BigDecimal salesTotal;
+
+        /**
+         * Creates a weekly sales record.
+         *
+         * @param weekNumber dataset week number from 1 to 52
+         * @param weekStart week start date, or null if no history is available
+         * @param weekEnd week end date, or null if no history is available
+         * @param orderCount order count
+         * @param salesTotal sales total
+         */
+        public WeeklySales(
+                int weekNumber,
+                LocalDate weekStart,
+                LocalDate weekEnd,
+                int orderCount,
+                java.math.BigDecimal salesTotal) {
+            this.weekNumber = weekNumber;
+            this.weekStart = weekStart;
+            this.weekEnd = weekEnd;
+            this.orderCount = orderCount;
+            this.salesTotal = salesTotal;
+        }
+
+        /**
+         * Returns the week number.
+         *
+         * @return week number
+         */
+        public int getWeekNumber() {
+            return weekNumber;
+        }
+
+        /**
+         * Returns the week start.
+         *
+         * @return week start, or null if no history is available
+         */
+        public LocalDate getWeekStart() {
+            return weekStart;
+        }
+
+        /**
+         * Returns the week end.
+         *
+         * @return week end, or null if no history is available
+         */
+        public LocalDate getWeekEnd() {
+            return weekEnd;
+        }
+
+        /**
+         * Returns the order count.
+         *
+         * @return order count
+         */
+        public int getOrderCount() {
+            return orderCount;
+        }
+
+        /**
+         * Returns the sales total.
+         *
+         * @return sales total
+         */
+        public java.math.BigDecimal getSalesTotal() {
+            return salesTotal;
+        }
+    }
+
+    /**
+     * Inventory stock and quantity needed to reach the minimum.
+     */
+    public static final class RestockItem {
+        /**
+         * Display name.
+         */
+        private final String name;
+        /**
+         * Stock quantity.
+         */
+        private final int stock;
+        /**
+         * Minimum stock to keep on hand.
+         */
+        private final int minStock;
+        /**
+         * Amount needed to reach the minimum.
+         */
+        private final int amountNeeded;
+
+        /**
+         * Creates a restock item record.
+         *
+         * @param name display name
+         * @param stock stock quantity
+         * @param minStock minimum stock to keep on hand
+         * @param amountNeeded amount needed to reach the minimum
+         */
+        public RestockItem(String name, int stock, int minStock, int amountNeeded) {
+            this.name = name;
+            this.stock = stock;
+            this.minStock = minStock;
+            this.amountNeeded = amountNeeded;
+        }
+
+        /**
+         * Returns the name.
+         *
+         * @return name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the stock.
+         *
+         * @return stock
+         */
+        public int getStock() {
+            return stock;
+        }
+
+        /**
+         * Returns the minimum stock.
+         *
+         * @return minimum stock
+         */
+        public int getMinStock() {
+            return minStock;
+        }
+
+        /**
+         * Returns the amount needed.
+         *
+         * @return amount needed
+         */
+        public int getAmountNeeded() {
+            return amountNeeded;
+        }
+    }
+
+    /**
+     * Date and sales total for a day with peak sales.
+     */
+    public static final class PeakSalesDay {
+        /**
+         * Report date.
+         */
+        private final LocalDate date;
+        /**
+         * Sales total.
+         */
+        private final java.math.BigDecimal salesTotal;
+
+        /**
+         * Creates a peak sales day record.
+         *
+         * @param date report date
+         * @param salesTotal sales total
+         */
+        public PeakSalesDay(LocalDate date, java.math.BigDecimal salesTotal) {
+            this.date = date;
+            this.salesTotal = salesTotal;
+        }
+
+        /**
+         * Returns the date.
+         *
+         * @return date
+         */
+        public LocalDate getDate() {
+            return date;
+        }
+
+        /**
+         * Returns the sales total.
+         *
+         * @return sales total
+         */
+        public java.math.BigDecimal getSalesTotal() {
+            return salesTotal;
+        }
+    }
+
+    /**
+     * Drink name, order count, and sales total.
+     */
+    public static final class TopSellingDrink {
+        /**
+         * Display name.
+         */
+        private final String name;
+        /**
+         * Order count.
+         */
+        private final int orderCount;
+        /**
+         * Sales total.
+         */
+        private final java.math.BigDecimal salesTotal;
+
+        /**
+         * Creates a top selling drink record.
+         *
+         * @param name display name
+         * @param orderCount order count
+         * @param salesTotal sales total
+         */
+        public TopSellingDrink(String name, int orderCount, java.math.BigDecimal salesTotal) {
+            this.name = name;
+            this.orderCount = orderCount;
+            this.salesTotal = salesTotal;
+        }
+
+        /**
+         * Returns the name.
+         *
+         * @return name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the order count.
+         *
+         * @return order count
+         */
+        public int getOrderCount() {
+            return orderCount;
+        }
+
+        /**
+         * Returns the sales total.
+         *
+         * @return sales total
+         */
+        public java.math.BigDecimal getSalesTotal() {
+            return salesTotal;
+        }
+    }
+
+    /**
+     * Order count and sales total for a date.
+     */
+    public static final class DailySales {
+        /**
+         * Report date.
+         */
+        private final LocalDate date;
+        /**
+         * Order count.
+         */
+        private final int orderCount;
+        /**
+         * Sales total.
+         */
+        private final java.math.BigDecimal salesTotal;
+
+        /**
+         * Creates a daily sales record.
+         *
+         * @param date report date
+         * @param orderCount order count
+         * @param salesTotal sales total
+         */
+        public DailySales(LocalDate date, int orderCount, java.math.BigDecimal salesTotal) {
+            this.date = date;
+            this.orderCount = orderCount;
+            this.salesTotal = salesTotal;
+        }
+
+        /**
+         * Returns the date.
+         *
+         * @return date
+         */
+        public LocalDate getDate() {
+            return date;
+        }
+
+        /**
+         * Returns the order count.
+         *
+         * @return order count
+         */
+        public int getOrderCount() {
+            return orderCount;
+        }
+
+        /**
+         * Returns the sales total.
+         *
+         * @return sales total
+         */
+        public java.math.BigDecimal getSalesTotal() {
+            return salesTotal;
+        }
+    }
+
+    /**
+     * Sales history date range, totals, and menu item count.
+     */
+    public static final class SalesHistorySummary {
+        /**
+         * First sale date, or null if no history is available.
+         */
+        private final LocalDate firstDate;
+        /**
+         * Last sale date, or null if no history is available.
+         */
+        private final LocalDate lastDate;
+        /**
+         * Weeks of history.
+         */
+        private final int weeksOfHistory;
+        /**
+         * Total orders.
+         */
+        private final int totalOrders;
+        /**
+         * Total sales.
+         */
+        private final java.math.BigDecimal totalSales;
+        /**
+         * Total menu items.
+         */
+        private final int totalMenuItems;
+
+        /**
+         * Creates a sales history summary record.
+         *
+         * @param firstDate first sale date, or null if no history is available
+         * @param lastDate last sale date, or null if no history is available
+         * @param weeksOfHistory weeks of history
+         * @param totalOrders total orders
+         * @param totalSales total sales
+         * @param totalMenuItems total menu items
+         */
+        public SalesHistorySummary(
+                LocalDate firstDate,
+                LocalDate lastDate,
+                int weeksOfHistory,
+                int totalOrders,
+                java.math.BigDecimal totalSales,
+                int totalMenuItems) {
+            this.firstDate = firstDate;
+            this.lastDate = lastDate;
+            this.weeksOfHistory = weeksOfHistory;
+            this.totalOrders = totalOrders;
+            this.totalSales = totalSales;
+            this.totalMenuItems = totalMenuItems;
+        }
+
+        /**
+         * Returns the first date.
+         *
+         * @return first date, or null if no history is available
+         */
+        public LocalDate getFirstDate() {
+            return firstDate;
+        }
+
+        /**
+         * Returns the last date.
+         *
+         * @return last date, or null if no history is available
+         */
+        public LocalDate getLastDate() {
+            return lastDate;
+        }
+
+        /**
+         * Returns the weeks of history.
+         *
+         * @return weeks of history
+         */
+        public int getWeeksOfHistory() {
+            return weeksOfHistory;
+        }
+
+        /**
+         * Returns the total orders.
+         *
+         * @return total orders
+         */
+        public int getTotalOrders() {
+            return totalOrders;
+        }
+
+        /**
+         * Returns the total sales.
+         *
+         * @return total sales
+         */
+        public java.math.BigDecimal getTotalSales() {
+            return totalSales;
+        }
+
+        /**
+         * Returns the total menu items.
+         *
+         * @return total menu items
+         */
+        public int getTotalMenuItems() {
+            return totalMenuItems;
+        }
+    }
+
+    /**
+     * Sweetness option id and percentage.
+     */
+    public static final class SweetnessOption {
+        /**
+         * Record id.
+         */
+        private final int id;
+        /**
+         * Sweetness percentage.
+         */
+        private final int percent;
+
+        /**
+         * Creates a sweetness option record.
+         *
+         * @param id record id
+         * @param percent sweetness percentage
+         */
+        public SweetnessOption(int id, int percent) {
+            this.id = id;
+            this.percent = percent;
+        }
+
+        /**
+         * Returns the id.
+         *
+         * @return id
+         */
+        public int getId() {
+            return id;
+        }
+
+        /**
+         * Returns the sweetness percentage.
+         *
+         * @return sweetness percentage
+         */
+        public int getPercent() {
+            return percent;
+        }
+    }
+
+    /**
+     * Ice level option id and name.
+     */
+    public static final class IceLevelOption {
+        /**
+         * Record id.
+         */
+        private final int id;
+        /**
+         * Display name.
+         */
+        private final String name;
+
+        /**
+         * Creates an ice level option record.
+         *
+         * @param id record id
+         * @param name display name
+         */
+        public IceLevelOption(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        /**
+         * Returns the id.
+         *
+         * @return id
+         */
+        public int getId() {
+            return id;
+        }
+
+        /**
+         * Returns the name.
+         *
+         * @return name
+         */
+        public String getName() {
+            return name;
+        }
+    }
+
+    /**
+     * Topping option id, name, and price.
+     */
+    public static final class ToppingOption {
+        /**
+         * Record id.
+         */
+        private final int id;
+        /**
+         * Display name.
+         */
+        private final String name;
+        /**
+         * Topping price.
+         */
+        private final java.math.BigDecimal price;
+
+        /**
+         * Creates a topping option record.
+         *
+         * @param id record id
+         * @param name display name
+         * @param price topping price
+         */
+        public ToppingOption(int id, String name, java.math.BigDecimal price) {
+            this.id = id;
+            this.name = name;
+            this.price = price;
+        }
+
+        /**
+         * Returns the id.
+         *
+         * @return id
+         */
+        public int getId() {
+            return id;
+        }
+
+        /**
+         * Returns the name.
+         *
+         * @return name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the price.
+         *
+         * @return price
+         */
+        public java.math.BigDecimal getPrice() {
+            return price;
+        }
+    }
+}
