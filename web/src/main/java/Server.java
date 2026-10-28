@@ -14,8 +14,9 @@ import java.util.Map;
  * src/main/resources/public and exposes JSON routes under /api that reuse
  * the queries in {@link database}.
  *
- * Required environment variables: DB_URL, DB_USER, DB_PASSWORD.
- * Optional: PORT (Render sets this automatically; defaults to 7070 locally).
+ * Required configuration: DB_URL, DB_USER, DB_PASSWORD (from the environment
+ * or a local .env file). Optional: PORT (Render sets this automatically;
+ * defaults to 7070 locally).
  *
  * @author Elisa Bibb
  * @author Will Wittman
@@ -50,9 +51,17 @@ public final class Server {
      * @param args unused
      */
     public static void main(String[] args) {
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("PostgreSQL JDBC driver is missing from the application.", e);
+        }
+
         requireEnv("DB_URL");
         credentials = new db_setup(requireEnv("DB_USER"), requireEnv("DB_PASSWORD"));
-        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", String.valueOf(DEFAULT_PORT)));
+        String configuredPort = AppConfig.get("PORT");
+        int port = Integer.parseInt(configuredPort == null
+                ? String.valueOf(DEFAULT_PORT) : configuredPort);
 
         Javalin app = Javalin.create(config ->
                 config.staticFiles.add("/public", Location.CLASSPATH));
@@ -150,12 +159,13 @@ public final class Server {
     }
 
     /**
-     * Returns an environment variable or stops the server with a clear message.
+     * Returns a configuration value or stops the server with a clear message.
      */
     private static String requireEnv(String name) {
-        String value = System.getenv(name);
+        String value = AppConfig.get(name);
         if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Missing environment variable " + name);
+            throw new IllegalStateException(
+                    "Missing configuration value " + name + " (set it in .env or the process environment)");
         }
         return value;
     }
