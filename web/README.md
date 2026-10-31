@@ -22,25 +22,25 @@ API routes (in `src/main/java/Server.java`):
 `src/main/java/database.java` is the same query code from the JavaFX app.
 The only change is that the connection URL now comes from `DB_URL`.
 
-## Environment variables
+## Configuration
 
-| Name | Example |
-|---|---|
-| `DB_URL` | `jdbc:postgresql://csce-315-db.engr.tamu.edu/squad_31_db` |
-| `DB_USER` | your team database user |
-| `DB_PASSWORD` | your team database password |
-| `PORT` | set automatically by Render (defaults to 7070 locally) |
+The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, and optionally `PORT` from
+the process environment. For local development, it also reads these values
+from `web/.env`; real environment variables take precedence. Keep `.env`
+private and do not commit it. Values may be unquoted or wrapped in matching
+single or double quotes. `PORT` defaults to 7070 locally and is set automatically
+by Render.
 
 ## Run locally
 
-Requires Java 21 and Maven.
+Requires Java 21 and Maven. From the `web` directory, build and run:
 
-```bash
-cd web
+```powershell
 mvn package
-DB_URL=jdbc:postgresql://csce-315-db.engr.tamu.edu/squad_31_db DB_USER=... DB_PASSWORD=... java -jar target/app.jar
+java -jar .\target\app.jar
 ```
 
+The app automatically reads `.env` when launched from the `web` directory.
 Open http://localhost:7070.
 
 ## Deploy on Render
