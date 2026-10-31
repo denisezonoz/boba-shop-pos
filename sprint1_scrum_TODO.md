@@ -231,7 +231,7 @@ _None yet._
 **SCRUM-32 — Project Setup**
 
 - **SCRUM-40 — User story planning (finish Scrum board)**
-  - Status: [~] In Progress
+  - Status: [x] Done
   - Priority: Medium
   - Collaborator: Elisa
   - Dependencies: TBD
@@ -242,7 +242,7 @@ _None yet._
     - Board reflects the full Sprint 1 scope, ready for subtask breakdown
 
 - **SCRUM-42 — Task Assigning (assign subtasks to everyone)**
-  - Status: [~] In Progress
+  - Status: [x] Done
   - Priority: Medium
   - Collaborator: Elisa
   - Dependencies: SCRUM-40
