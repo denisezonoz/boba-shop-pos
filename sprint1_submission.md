@@ -15,7 +15,7 @@
 ## 1. GitHub Release
 
 ### Code and deployment
-- [ ] The MVP is **deployed live on the web**. A local-only build doesn't count.
+- [x] The MVP is **deployed live on the web**. A local-only build doesn't count. *(SCRUM-53, Denise — Done)*
 - [ ] All Sprint 1 backlog items that are marked done are merged to main.
 - [ ] Every member has contributed to **both frontend and backend**.
 - [ ] The release includes all code the team wrote and used, and nothing unrelated.
@@ -107,13 +107,15 @@
 
 | Task | Owner | Done |
 |---|---|---|
-| Deployment check | | ☐ |
+| Deployment check | Denise | ☑ |
 | Code cleanup / style pass | | ☐ |
-| Create release + submit links | | ☐ |
-| Demo script | | ☐ |
-| Retrospective summary | | ☐ |
+| Create release + submit links | Elisa | ☐ |
+| Demo script | Denise | ☐ |
+| Retrospective summary | Andy | ☐ |
 | Backlog tables | | ☐ |
 | Burndown chart exports | | ☐ |
-| Testing plan | | ☐ |
-| Meeting minutes / appendix | | ☐ |
-| Proofread + export + upload | | ☐ |
+| Testing plan | Elisa | ☐ |
+| Meeting minutes / appendix | Denise | ☐ |
+| Proofread + export + upload | Andy | ☐ |
+
+> Owners pulled from the current scrum board (`scrum.txt`): Denise owns Portal Hub/Deployment; Elisa owns Google OAuth, repo setup/this TODO, and testing (Portal Hub + OAuth); Andy owns Written Materials coordination and Jira status updates; Will owns Cashier Display; Alan owns Manager Display. "Code cleanup / style pass," "Backlog tables," and "Burndown chart exports" have no assignee on the board yet — assign before Nov 2.
