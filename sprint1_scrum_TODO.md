@@ -18,7 +18,9 @@ Due: Nov 2, 2026
   - Dependencies: TBD
   - Story points: 2
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Every Sprint 1 subtask on the board has exactly one assignee
+    - No subtask is left unassigned by the time the sprint backlog is finalized
 
 **SCRUM-18 — API: Google OAuth login**
 
@@ -111,15 +113,18 @@ Due: Nov 2, 2026
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Est. time / Actual time: 1.5h / 1h
+  - Acceptance criteria:
+    - Repo created in the class org (not a personal account)
+    - All team members added with write access
+    - `.gitignore` and base project structure committed
 
 - **SCRUM-43 — Sprint 1 Repo Todo**
   - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 2h / 2.5h
   - Acceptance criteria:
     - `sprint1_scrum_TODO.md` created and populated with the per-person task breakdown
     - `sprint1_burndown.md` created and populated with the burndown checkpoint tables
@@ -129,8 +134,10 @@ Due: Nov 2, 2026
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Est. time / Actual time: 2h / 2h
+  - Acceptance criteria:
+    - Sprint 1 backlog items exist on the board as parent cards with priorities set
+    - Parent cards are broken into subtasks where applicable
 
 **SCRUM-23 — Deployment**
 
@@ -139,8 +146,10 @@ Due: Nov 2, 2026
   - Priority: Highest
   - Dependencies: TBD
   - Story points: 1
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Unused/outdated code (e.g. prior-project leftovers) moved to an archive location, not deleted
+    - Archived code is out of the active build path and doesn't affect the live deployment
 
 **SCRUM-16 — Portal Hub**
 
@@ -149,7 +158,7 @@ Due: Nov 2, 2026
   - Priority: High
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 1.5h / 1h
   - Acceptance criteria:
     - One clickable, labeled button per required interface view (Manager Dashboard, Cashier Screen), each a one-way direct link to that view
     - Page title is the vendor name with the team name in parentheses
@@ -183,7 +192,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 2
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Attendee list recorded for the meeting
+    - Minutes written in paragraph form (not bullets), summarizing what was discussed
 
 - **SCRUM-48 — Fill in task assignment table (bordered)**
   - Status: [ ] To Do
@@ -191,7 +202,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 1
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Task assignment table for the meeting is filled in (task + assignee)
+    - Table has visible borders, matching the Sprint Materials Template's format
 
 - **SCRUM-49 — Mark "Previous meeting minutes: N/A, first meeting"**
   - Status: [ ] To Do
@@ -199,7 +212,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 1
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Meeting 1's "Minutes from Previous Meeting" section explicitly states N/A, first meeting
+    - Only applies to Meeting 1 — later meetings must have real previous-meeting minutes
 
 - **SCRUM-51 — Paste agenda, minutes, and table into Sprint Materials Template**
   - Status: [ ] To Do
@@ -207,7 +222,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 2
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Meeting's agenda, minutes, and task assignment table are copied into the Appendix of `sprint1_materials_template.md`
+    - Content lands under the correct "SCRUM Meeting #" section
 
 ### Done by Meeting 1
 
@@ -220,7 +237,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 2
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Remaining Sprint 1 user stories are written and added to the Jira/Scrum board
+    - Board reflects the full Sprint 1 scope, ready for subtask breakdown
 
 - **SCRUM-42 — Task Assigning (assign subtasks to everyone)**
   - Status: [~] In Progress
@@ -229,7 +248,9 @@ _None yet._
   - Dependencies: SCRUM-40
   - Story points: 2
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Every team member (Elisa, Denise, Will, Andy, Alan) has at least one assigned subtask for Sprint 1
+    - No subtask on the board is left unassigned
 
 **SCRUM-23 — Deployment**
 
@@ -238,14 +259,14 @@ _None yet._
   - Priority: Highest
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 3h / 3.5h
 
 - **SCRUM-53 — Deploy Base Website on Render**
   - Status: [x] Done
   - Priority: Highest
   - Dependencies: TBD
   - Story points: 5
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 0.5h / 0.5h
 
 ### Done by Meeting 2
 
@@ -256,14 +277,14 @@ _None yet._
   - Priority: High
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 3h / 3h
 
 - **SCRUM-56 — UI Polishing**
   - Status: [x] Done
   - Priority: High
   - Dependencies: SCRUM-55
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 2h / 1.5h
 
 ### Done by Meeting 3
 
@@ -302,7 +323,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 3
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Layout is legible and usable via touch on a behind-the-counter screen
+    - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
 - **SCRUM-66 — Build Order Entry UI**
   - Status: [ ] To Do
@@ -342,15 +365,17 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Est. time / Actual time: 3h / 4h
+  - Acceptance criteria:
+    - Cashier can change the quantity of or remove an item already added to the current order
+    - Changes are reflected in the order total before checkout
 
 - **SCRUM-69 — Review existing cashier features**
   - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 1h / 1h
   - Acceptance criteria:
     - Project 2 cashier interface's features are reviewed and listed
     - Notes on which features carry over vs. get simplified/cut for this sprint's Cashier Display
@@ -377,7 +402,9 @@ _None yet._
   - Dependencies: TBD
   - Story points: 1
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
+    - Actual time spent is logged on tickets that have been worked
 
 ### Done by Meeting 1
 
@@ -475,7 +502,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 1h / 1h
   - Acceptance criteria:
     - Project 2 manager interface's features are reviewed and listed
     - Notes on which features carry over vs. get simplified/cut for this sprint's Manager Display
