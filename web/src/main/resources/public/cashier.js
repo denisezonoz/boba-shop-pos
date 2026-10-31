@@ -5,6 +5,7 @@ const state = {
   options: { sweetness: [], iceLevels: [], toppings: [], employees: [] },
   cart: [],      // { drink, sweetness, ice, toppings: [] }
   editing: null, // drink currently being customized
+  editingCartItem: null,
   picked: { sweetness: null, ice: null, toppings: new Set() },
 };
 
@@ -70,26 +71,51 @@ function renderCustomize() {
     (t) => { picked.toppings.has(t) ? picked.toppings.delete(t) : picked.toppings.add(t); });
 }
 
-function startCustomizing(drink) {
+function startCustomizing(drink, cartItem = null) {
   const { sweetness, iceLevels } = state.options;
   state.editing = drink;
-  // Defaults: 100% sweetness and the last ice option (Regular in the seed data).
-  state.picked = {
-    sweetness: sweetness[sweetness.length - 1],
-    ice: iceLevels[iceLevels.length - 1],
-    toppings: new Set(),
-  };
-  $('customize-title').textContent = `${drink.name} — ${money(drink.price)}`;
+  state.editingCartItem = cartItem;
+  state.picked = cartItem
+    ? {
+        sweetness: cartItem.sweetness,
+        ice: cartItem.ice,
+        toppings: new Set(cartItem.toppings),
+      }
+    : {
+        // Defaults: 100% sweetness and the last ice option (Regular in the seed data).
+        sweetness: sweetness[sweetness.length - 1],
+        ice: iceLevels[iceLevels.length - 1],
+        toppings: new Set(),
+      };
+  $('customize-title').textContent = `${cartItem ? 'Edit' : 'Customize'} ${drink.name} — ${money(drink.price)}`;
+  $('add-to-order').textContent = cartItem ? 'Update item' : 'Add to order';
   $('customize').hidden = false;
   renderCustomize();
 }
 
 function addToOrder() {
   const { sweetness, ice, toppings } = state.picked;
-  state.cart.push({ drink: state.editing, sweetness, ice, toppings: [...toppings] });
-  $('customize').hidden = true;
+  const updatedItem = { drink: state.editing, sweetness, ice, toppings: [...toppings] };
+  if (state.editingCartItem) {
+    const index = state.cart.indexOf(state.editingCartItem);
+    if (index === -1) {
+      setStatus('This item is no longer in the order.', 'error');
+      cancelCustomize();
+      return;
+    }
+    state.cart[index] = updatedItem;
+  } else {
+    state.cart.push(updatedItem);
+  }
+  cancelCustomize();
   setStatus('');
   renderCart();
+}
+
+function cancelCustomize() {
+  state.editing = null;
+  state.editingCartItem = null;
+  $('customize').hidden = true;
 }
 
 // ---- Cart and checkout ----
@@ -103,12 +129,32 @@ function renderCart() {
   state.cart.forEach((line, index) => {
     const toppingNames = line.toppings.map((t) => t.name).join(', ') || 'No toppings';
     const item = document.createElement('li');
-    item.innerHTML = `
-      <div>${line.drink.name}
-        <small>${line.sweetness.percent}% sweet · ${line.ice.name} · ${toppingNames}</small>
-      </div>
-      <div>${money(lineTotal(line))} <button aria-label="Remove">✕</button></div>`;
-    item.querySelector('button').onclick = () => { state.cart.splice(index, 1); renderCart(); };
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'cart-item-edit';
+    editButton.setAttribute('aria-label', `Edit ${line.drink.name}`);
+    const drinkName = document.createElement('span');
+    drinkName.textContent = line.drink.name;
+    const details = document.createElement('small');
+    details.textContent = `${line.sweetness.percent}% sweet · ${line.ice.name} · ${toppingNames}`;
+    editButton.append(drinkName, details);
+    editButton.onclick = () => startCustomizing(line.drink, line);
+
+    const actions = document.createElement('div');
+    actions.className = 'cart-item-actions';
+    const price = document.createElement('span');
+    price.textContent = money(lineTotal(line));
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.textContent = '✕';
+    removeButton.setAttribute('aria-label', `Remove ${line.drink.name}`);
+    removeButton.onclick = () => {
+      state.cart.splice(index, 1);
+      if (state.editingCartItem === line) cancelCustomize();
+      renderCart();
+    };
+    actions.append(price, removeButton);
+    item.append(editButton, actions);
     list.appendChild(item);
   });
   $('cart-empty').hidden = state.cart.length > 0;
@@ -146,7 +192,7 @@ async function checkout() {
 
 async function init() {
   $('add-to-order').onclick = addToOrder;
-  $('cancel-customize').onclick = () => { $('customize').hidden = true; };
+  $('cancel-customize').onclick = cancelCustomize;
   $('checkout').onclick = checkout;
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);

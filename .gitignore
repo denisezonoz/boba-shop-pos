@@ -1,3 +1,5 @@
 gui_cashier_manager/out/
 *.class
-*.jsonweb/target/
+*.json
+/web/target/
+/web/.env

@@ -20,9 +20,9 @@ import java.math.BigDecimal;
  */
 public final class database implements AutoCloseable {
     /**
-     * PostgreSQL connection URL, read from the DB_URL environment variable.
+     * PostgreSQL connection URL, read from the DB_URL configuration.
      */
-    private static final String DB_URL = System.getenv("DB_URL");
+    private static final String DB_URL = AppConfig.get("DB_URL");
 
     /**
      * Connection.
