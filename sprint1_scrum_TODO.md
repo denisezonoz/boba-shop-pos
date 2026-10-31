@@ -386,16 +386,6 @@ _None yet._
     - Actual time spent is logged on tickets that have been worked
    
 **SCRUM-29 — Cashier Display**
-  - Status: [ ] To Do (0/2 subtasks done)
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 8
-  - Est. time / Actual time: TBD / TBD
-  - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
-  - Acceptance criteria:
-    - Users can submit orders
-    - Screen represents the real-world cashier/behind-the-counter view
-    - Every submitted order directly affects sales reporting and inventory in the database
 
 - **SCRUM-67 — Submit Order Action**
   - Status: [ ] To Do
