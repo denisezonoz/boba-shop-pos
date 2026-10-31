@@ -408,6 +408,28 @@ _None yet._
     - Every submitted order decrements inventory for the items ordered
   - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
 
+**SCRUM-30 — Manager Display**
+
+- **SCRUM-71 — Menu Item Add**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-70
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can add a new menu item with a name and price
+    - New item appears in the menu item view immediately after saving
+
+- **SCRUM-72 — Menu Item Update**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-70
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can edit an existing menu item's name and/or price
+    - Updated values persist and reflect in the menu item view
+
 ### Done by Meeting 1
 
 _None yet._
@@ -447,26 +469,6 @@ _None yet._
   - Acceptance criteria:
     - Manager can see a list/table of current menu items and their prices
     - Works with keyboard-and-mouse input on a regular office screen
-
-- **SCRUM-71 — Menu Item Add**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-70
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can add a new menu item with a name and price
-    - New item appears in the menu item view immediately after saving
-
-- **SCRUM-72 — Menu Item Update**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-70
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can edit an existing menu item's name and/or price
-    - Updated values persist and reflect in the menu item view
 
 - **SCRUM-73 — Reports: View Existing Reports**
   - Status: [ ] To Do
