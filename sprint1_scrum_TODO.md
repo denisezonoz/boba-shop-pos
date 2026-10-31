@@ -308,6 +308,31 @@ _None yet._
     - Screen represents the real-world cashier/behind-the-counter view
     - Every submitted order directly affects sales reporting and inventory in the database
 
+
+### Done by Meeting 1
+
+- **SCRUM-62 — Add Editing Items in Current Order**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: 3h / 4h
+  - Acceptance criteria:
+    - Cashier can change the quantity of or remove an item already added to the current order
+    - Changes are reflected in the order total before checkout
+
+- **SCRUM-69 — Review existing cashier features**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Project 2 cashier interface's features are reviewed and listed
+    - Notes on which features carry over vs. get simplified/cut for this sprint's Cashier Display
+
+### Done by Meeting 2
+
 - **SCRUM-65 — Display Order Summary after Checkout**
   - Status: [ ] To Do
   - Priority: Medium
@@ -336,32 +361,6 @@ _None yet._
   - Acceptance criteria:
     - Cashier can browse/select menu items and add them to the current order
     - Works with touch input on a behind-the-counter layout
-
-### Done by Meeting 1
-
-- **SCRUM-62 — Add Editing Items in Current Order**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: 3h / 4h
-  - Acceptance criteria:
-    - Cashier can change the quantity of or remove an item already added to the current order
-    - Changes are reflected in the order total before checkout
-
-- **SCRUM-69 — Review existing cashier features**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 2
-  - Est. time / Actual time: 1h / 1h
-  - Acceptance criteria:
-    - Project 2 cashier interface's features are reviewed and listed
-    - Notes on which features carry over vs. get simplified/cut for this sprint's Cashier Display
-
-### Done by Meeting 2
-
-_None yet._
 
 ### Done by Meeting 3
 
