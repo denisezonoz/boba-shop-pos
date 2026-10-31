@@ -297,7 +297,7 @@ _None yet._
 ### Backlog
 
 **SCRUM-29 — Cashier Display**
-  - Status: [ ] To Do (2/7 subtasks done)
+  - Status: [ ] To Do (2/5 subtasks done)
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 8
@@ -336,27 +336,6 @@ _None yet._
   - Acceptance criteria:
     - Cashier can browse/select menu items and add them to the current order
     - Works with touch input on a behind-the-counter layout
-
-- **SCRUM-67 — Submit Order Action**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-62 (editing current order should land first)
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - A clear "submit order" action finalizes and sends the current order
-    - Submitted order is confirmed back to the cashier (success state)
-
-- **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-67
-  - Story points: 5
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Every submitted order writes to the sales reporting data
-    - Every submitted order decrements inventory for the items ordered
-  - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
 
 ### Done by Meeting 1
 
@@ -405,6 +384,39 @@ _None yet._
   - Acceptance criteria:
     - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
     - Actual time spent is logged on tickets that have been worked
+   
+**SCRUM-29 — Cashier Display**
+  - Status: [ ] To Do (0/2 subtasks done)
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 8
+  - Est. time / Actual time: TBD / TBD
+  - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
+  - Acceptance criteria:
+    - Users can submit orders
+    - Screen represents the real-world cashier/behind-the-counter view
+    - Every submitted order directly affects sales reporting and inventory in the database
+
+- **SCRUM-67 — Submit Order Action**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-62 (editing current order should land first)
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - A clear "submit order" action finalizes and sends the current order
+    - Submitted order is confirmed back to the cashier (success state)
+   
+- **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-67
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Every submitted order writes to the sales reporting data
+    - Every submitted order decrements inventory for the items ordered
+  - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
 
 ### Done by Meeting 1
 
