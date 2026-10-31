@@ -122,6 +122,9 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .cart-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .cart-list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .cart-list small { color: var(--muted); display: block; }
+.cart-item-edit { flex: 1; min-width: 0; padding: 2px 0; border: 0; background: transparent; text-align: left; }
+.cart-item-edit:hover { border-color: transparent; text-decoration: underline; }
+.cart-item-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .cart-list button { padding: 2px 8px; }
 .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin: 12px 0; }
 .stack > * + * { margin-top: 10px; }
