@@ -2,7 +2,7 @@
 
 Due: Nov 2, 2026
 
-> **How to use this doc:** All new scrum features and subtasks go into a person's **Backlog** first. Once a task is finished, move it out of Backlog and into the **Done by Meeting #** section for whichever meeting it was done by. Add acceptance criteria as necessary. This document exists to track work completed over time — timelines, a description of the work done, and acceptance criteria for each item.
+> **How to use this doc:** All new scrum features and subtasks go into a person's **Backlog** first. Once a task is finished, move it — don't copy it — out of Backlog and into the **Done by Meeting #** section for whichever meeting it was done by, so each task only appears in one place at a time. Add acceptance criteria as necessary. This document exists to track work completed over time — timelines, a description of the work done, and acceptance criteria for each item.
 
 ---
 
@@ -11,24 +11,6 @@ Due: Nov 2, 2026
 ### Backlog
 
 **SCRUM-32 — Project Setup**
-
-- **SCRUM-43 — Sprint 1 Repo Todo**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 2
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - `sprint1_scrum_TODO.md` created and populated with the per-person task breakdown
-    - `sprint1_burndown.md` created and populated with the burndown checkpoint tables
-
-- **SCRUM-76 — Jira Board Planning**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
 
 - **SCRUM-77 — Subtask Assigning**
   - Status: [~] In Progress
@@ -52,24 +34,38 @@ Due: Nov 2, 2026
     - Credentials stored in `.env` (not committed) and documented in `.env.example`
     - Login flow must successfully accommodate `reveille.bubbletea@gmail.com` (grader test account)
 
-**SCRUM-16 — Portal Hub**
-
-- **SCRUM-57 — Test Portal Hub**
+- **SCRUM-59 — Implement Google OAuth Backend**
   - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: TBD
+  - Priority: Medium
+  - Dependencies: SCRUM-58
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Backend handles the OAuth callback and token exchange
+    - Authenticated session/user is established server-side
+  - Reviewer (if pushed): Denise or Alan
+
+- **SCRUM-60 — Test Google OAuth**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-59, SCRUM-61
   - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - One clickable, labeled button per required interface view (Manager Dashboard, Cashier Screen), each a one-way direct link to that view
-    - Page title is the vendor name with the team name in parentheses
-    - Page is not password-protected
-    - Page stays simple — no unnecessary styling/complexity
-    - Confirmed this is the only page that links directly to the other required interface views
-    - Checked on touch input (internal-user, touch-first page)
-    - Layout checked at both desktop and mobile widths
+    - Login flow works end-to-end (frontend + backend)
+    - Login succeeds for `reveille.bubbletea@gmail.com` (grader test account)
     - Any bugs found are filed as GitHub issues
-  - Reviewer (if fixes get pushed): Denise
+
+- **SCRUM-61 — Implement Google OAuth Frontend**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-58
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Login button/flow is wired to Google OAuth on the frontend
+    - User is redirected/handled correctly after a successful login
+  - Reviewer (if pushed): Denise
 
 **SCRUM-44 — Written Materials**
 
@@ -94,9 +90,76 @@ Due: Nov 2, 2026
     - Agenda is written as a bulleted list, not paragraph form
     - Covers each member's status/blockers heading into the meeting
 
+**SCRUM-78 — PR Reviews**
+
+- **SCRUM-79 — Cashier Display PR 1**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - PR reviewed against the relevant Cashier Display subtask's acceptance criteria
+    - Comments/change requests left, or PR approved and merged
+
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-32 — Project Setup**
+
+- **SCRUM-41 — GitHub Repo Setup**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
+- **SCRUM-43 — Sprint 1 Repo Todo**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - `sprint1_scrum_TODO.md` created and populated with the per-person task breakdown
+    - `sprint1_burndown.md` created and populated with the burndown checkpoint tables
+
+- **SCRUM-76 — Jira Board Planning**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
+**SCRUM-23 — Deployment**
+
+- **SCRUM-54 — Archive Old Code Files**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: TBD
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
+**SCRUM-16 — Portal Hub**
+
+- **SCRUM-57 — Test Portal Hub**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - One clickable, labeled button per required interface view (Manager Dashboard, Cashier Screen), each a one-way direct link to that view
+    - Page title is the vendor name with the team name in parentheses
+    - Page is not password-protected
+    - Page stays simple — no unnecessary styling/complexity
+    - Confirmed this is the only page that links directly to the other required interface views
+    - Checked on touch input (internal-user, touch-first page)
+    - Layout checked at both desktop and mobile widths
+    - Any bugs found are filed as GitHub issues
+  - Reviewer (if fixes get pushed): Denise
 
 ### Done by Meeting 2
 
@@ -111,24 +174,6 @@ _None yet._
 ## DENISE
 
 ### Backlog
-
-**SCRUM-32 — Project Setup**
-
-- **SCRUM-40 — User story planning**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
-
-- **SCRUM-42 — Task Assigning**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 2
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
 
 **SCRUM-44 — Written Materials**
 
@@ -173,7 +218,7 @@ _None yet._
   - Priority: Medium
   - Collaborator: Elisa
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -182,7 +227,7 @@ _None yet._
   - Priority: Medium
   - Collaborator: Elisa
   - Dependencies: SCRUM-40
-  - Story points: TBD
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -353,7 +398,7 @@ _None yet._
 ### Backlog
 
 **SCRUM-30 — Manager Display**
-  - Status: [ ] To Do (1/1 subtasks done)
+  - Status: [ ] To Do (1/7 subtasks done)
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 8
@@ -364,8 +409,8 @@ _None yet._
     - Users can view and create multiple day-to-day reports
     - At least one report is presented as a visualization
 
-- **NEW — Menu Item View** *(needs a board ticket — not yet SCRUM-##)*
-  - Status: [ ] Idea
+- **SCRUM-70 — Menu Item View**
+  - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
@@ -374,28 +419,28 @@ _None yet._
     - Manager can see a list/table of current menu items and their prices
     - Works with keyboard-and-mouse input on a regular office screen
 
-- **NEW — Menu Item Add** *(needs a board ticket — not yet SCRUM-##)*
-  - Status: [ ] Idea
+- **SCRUM-71 — Menu Item Add**
+  - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: NEW — Menu Item View
+  - Dependencies: SCRUM-70
   - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - Manager can add a new menu item with a name and price
     - New item appears in the menu item view immediately after saving
 
-- **NEW — Menu Item Update** *(needs a board ticket — not yet SCRUM-##)*
-  - Status: [ ] Idea
+- **SCRUM-72 — Menu Item Update**
+  - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: NEW — Menu Item View
+  - Dependencies: SCRUM-70
   - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - Manager can edit an existing menu item's name and/or price
     - Updated values persist and reflect in the menu item view
 
-- **NEW — Reports: View Existing Reports** *(needs a board ticket — not yet SCRUM-##)*
-  - Status: [ ] Idea
+- **SCRUM-73 — Reports: View Existing Reports**
+  - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
@@ -403,20 +448,20 @@ _None yet._
   - Acceptance criteria:
     - Manager can view a list of day-to-day reports already generated
 
-- **NEW — Reports: Create New Report** *(needs a board ticket — not yet SCRUM-##)*
-  - Status: [ ] Idea
+- **SCRUM-74 — Reports: Create New Report**
+  - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: NEW — Reports: View Existing Reports
+  - Dependencies: SCRUM-73
   - Story points: 5
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - Manager can generate a new report covering a selected day/date range
     - At least the day-to-day reports needed for sales/inventory are supported
 
-- **NEW — Reports: Visualization** *(needs a board ticket — not yet SCRUM-##)*
-  - Status: [ ] Idea
+- **SCRUM-75 — Reports: Visualization**
+  - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: NEW — Reports: Create New Report
+  - Dependencies: SCRUM-74
   - Story points: 5
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
