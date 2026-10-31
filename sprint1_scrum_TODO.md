@@ -138,6 +138,26 @@ _None yet._
 
 ### Done by Meeting 1
 
+**SCRUM-32 — Project Setup**
+
+- **SCRUM-40 — User story planning (finish Scrum board)**
+  - Status: [~] In Progress
+  - Priority: Medium
+  - Collaborator: Elisa
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
+- **SCRUM-42 — Task Assigning (assign subtasks to everyone)**
+  - Status: [~] In Progress
+  - Priority: Medium
+  - Collaborator: Elisa
+  - Dependencies: SCRUM-40
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
 **SCRUM-23 — Deployment**
 
 - **SCRUM-52 — Make Base Program Outline**
@@ -150,22 +170,6 @@ _None yet._
 - **SCRUM-53 — Deploy Base Website on Render**
   - Status: [x] Done
   - Priority: Highest
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-
-**SCRUM-16 — Portal Hub**
-
-- **SCRUM-55 — Base Portal Hub Deployed**
-  - Status: [x] Done
-  - Priority: High
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-
-- **SCRUM-56 — UI Polishing**
-  - Status: [x] Done
-  - Priority: High
   - Dependencies: TBD
   - Story points: TBD
   - Est. time / Actual time: TBD / TBD
