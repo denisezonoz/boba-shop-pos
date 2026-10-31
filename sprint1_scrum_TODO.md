@@ -386,16 +386,6 @@ _None yet._
     - Actual time spent is logged on tickets that have been worked
    
 **SCRUM-29 — Cashier Display**
-
-- **SCRUM-67 — Submit Order Action**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-62 (editing current order should land first)
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - A clear "submit order" action finalizes and sends the current order
-    - Submitted order is confirmed back to the cashier (success state)
    
 - **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
   - Status: [ ] To Do
@@ -432,7 +422,15 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-67 — Submit Order Action**
+  - Status: [ ] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-62 (editing current order should land first)
+  - Story points: 3
+  - Est. time / Actual time: 1hr / 1hr
+  - Acceptance criteria:
+    - A clear "submit order" action finalizes and sends the current order
+    - Submitted order is confirmed back to the cashier (success state)
 
 ### Done by Meeting 2
 
