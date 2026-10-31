@@ -176,8 +176,22 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-16 — Portal Hub**
 
+- **SCRUM-55 — Base Portal Hub Deployed**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+
+- **SCRUM-56 — UI Polishing**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: SCRUM-55
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  
 ### Done by Meeting 3
 
 _None yet._
