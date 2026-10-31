@@ -10,13 +10,41 @@ Due: Nov 2, 2026
 
 ### Backlog
 
+**SCRUM-32 — Project Setup**
+
+- **SCRUM-43 — Sprint 1 Repo Todo**
+  - Status: [~] In Progress
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - `sprint1_scrum_TODO.md` created and populated with the per-person task breakdown
+    - `sprint1_burndown.md` created and populated with the burndown checkpoint tables
+
+- **SCRUM-76 — Jira Board Planning**
+  - Status: [~] In Progress
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
+- **SCRUM-77 — Subtask Assigning**
+  - Status: [~] In Progress
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
 **SCRUM-18 — API: Google OAuth login**
 
 - **SCRUM-58 — Acquire Google OAuth API variables**
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - Google Cloud project has an OAuth 2.0 Client ID (web application type)
@@ -30,7 +58,7 @@ Due: Nov 2, 2026
   - Status: [ ] To Do
   - Priority: High
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - One clickable, labeled button per required interface view (Manager Dashboard, Cashier Screen), each a one-way direct link to that view
@@ -49,7 +77,7 @@ Due: Nov 2, 2026
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - Scheduled on a day after the day the backlog was set
@@ -60,7 +88,7 @@ Due: Nov 2, 2026
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
     - Agenda is written as a bulleted list, not paragraph form
@@ -90,7 +118,7 @@ _None yet._
   - Status: [~] In Progress
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -98,7 +126,7 @@ _None yet._
   - Status: [~] In Progress
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -108,7 +136,7 @@ _None yet._
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -116,7 +144,7 @@ _None yet._
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -124,7 +152,7 @@ _None yet._
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -132,7 +160,7 @@ _None yet._
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -144,14 +172,14 @@ _None yet._
   - Status: [x] Done
   - Priority: Highest
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 3
   - Est. time / Actual time: TBD / TBD
 
 - **SCRUM-53 — Deploy Base Website on Render**
   - Status: [x] Done
   - Priority: Highest
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 5
   - Est. time / Actual time: TBD / TBD
 
 **SCRUM-16 — Portal Hub**
@@ -160,14 +188,14 @@ _None yet._
   - Status: [x] Done
   - Priority: High
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 3
   - Est. time / Actual time: TBD / TBD
 
 - **SCRUM-56 — UI Polishing**
   - Status: [x] Done
   - Priority: High
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
 
 ### Done by Meeting 2
@@ -185,10 +213,10 @@ _None yet._
 ### Backlog
 
 **SCRUM-29 — Cashier Display**
-  - Status: [ ] To Do (0/2 subtasks done)
+  - Status: [ ] To Do (2/7 subtasks done)
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 8
   - Est. time / Actual time: TBD / TBD
   - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
   - Acceptance criteria:
@@ -196,25 +224,73 @@ _None yet._
     - Screen represents the real-world cashier/behind-the-counter view
     - Every submitted order directly affects sales reporting and inventory in the database
 
-- **SCRUM-62 — Add Editing Items in Current Order**
-  - Status: [ ] Idea
+- **SCRUM-65 — Display Order Summary after Checkout**
+  - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
+  - Dependencies: SCRUM-62
+  - Story points: 2
   - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria: TBD
+  - Acceptance criteria:
+    - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
 - **SCRUM-63 — Cashier Frontend Styling**
   - Status: [ ] Idea
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
+- **SCRUM-66 — Build Order Entry UI**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Cashier can browse/select menu items and add them to the current order
+    - Works with touch input on a behind-the-counter layout
+
+- **SCRUM-67 — Submit Order Action**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-62 (editing current order should land first)
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - A clear "submit order" action finalizes and sends the current order
+    - Submitted order is confirmed back to the cashier (success state)
+
+- **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-67
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Every submitted order writes to the sales reporting data
+    - Every submitted order decrements inventory for the items ordered
+  - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
+
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-62 — Add Editing Items in Current Order**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria: TBD
+
+- **SCRUM-69 — Review existing cashier features**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Project 2 cashier interface's features are reviewed and listed
+    - Notes on which features carry over vs. get simplified/cut for this sprint's Cashier Display
 
 ### Done by Meeting 2
 
@@ -236,7 +312,7 @@ _None yet._
   - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria: TBD
 
@@ -259,21 +335,87 @@ _None yet._
 ### Backlog
 
 **SCRUM-30 — Manager Display**
-  - Status: [ ] To Do
+  - Status: [ ] To Do (1/1 subtasks done)
   - Priority: Medium
   - Dependencies: TBD
-  - Story points: TBD
+  - Story points: 8
   - Est. time / Actual time: TBD / TBD
   - Description: Office-use dashboard for sales reporting and inventory management; simplified version of the Project 2 manager interface. Familiar end user, keyboard-and-mouse input, private regular screen in an office setting.
   - Acceptance criteria:
     - Users can view, add, and update menu items and prices
     - Users can view and create multiple day-to-day reports
     - At least one report is presented as a visualization
-    - Not broken into subtasks on the board yet — split out once UI scope is clearer
+
+- **NEW — Menu Item View** *(needs a board ticket — not yet SCRUM-##)*
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can see a list/table of current menu items and their prices
+    - Works with keyboard-and-mouse input on a regular office screen
+
+- **NEW — Menu Item Add** *(needs a board ticket — not yet SCRUM-##)*
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: NEW — Menu Item View
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can add a new menu item with a name and price
+    - New item appears in the menu item view immediately after saving
+
+- **NEW — Menu Item Update** *(needs a board ticket — not yet SCRUM-##)*
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: NEW — Menu Item View
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can edit an existing menu item's name and/or price
+    - Updated values persist and reflect in the menu item view
+
+- **NEW — Reports: View Existing Reports** *(needs a board ticket — not yet SCRUM-##)*
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can view a list of day-to-day reports already generated
+
+- **NEW — Reports: Create New Report** *(needs a board ticket — not yet SCRUM-##)*
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: NEW — Reports: View Existing Reports
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can generate a new report covering a selected day/date range
+    - At least the day-to-day reports needed for sales/inventory are supported
+
+- **NEW — Reports: Visualization** *(needs a board ticket — not yet SCRUM-##)*
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: NEW — Reports: Create New Report
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - At least one report is rendered as a chart/visualization, not just a table
 
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-64 — Review existing manager features**
+  - Status: [x] Done
+  - Assignee: Unassigned
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Project 2 manager interface's features are reviewed and listed
+    - Notes on which features carry over vs. get simplified/cut for this sprint's Manager Display
 
 ### Done by Meeting 2
 
