@@ -1,0 +1,76 @@
+SPRINT BOARD SNAPSHOT
+=====================
+All cards due: Nov 2, 2026
+Assignees: Denise, Elisa, Will, Andy, Alan
+Priority key: Highest (double up arrow), High (up arrow), Medium (=)
+
+
+IN PROGRESS
+-----------
+
+SCRUM-16  Portal Hub
+  Due: Nov 2, 2026 | Priority: High | Assignee: Denise
+  Subtasks (2/3 done):
+    [x] SCRUM-55  Base Portal Hub Deployed ............ Done   (Denise)
+    [x] SCRUM-56  UI Polishing ........................ Done   (Denise)
+    [ ] SCRUM-57  Test Portal Hub ..................... To Do  (Elisa)
+
+
+OTHER CARDS (column not shown in screenshots)
+---------------------------------------------
+
+SCRUM-18  API: Google OAuth login
+  Due: Nov 2, 2026 | Story points: 5 | Priority: Medium | Assignee: Elisa
+  Subtasks (0/4 done):
+    [ ] SCRUM-58  Acquire Google OAuth API variables .. To Do  (Elisa)
+    [ ] SCRUM-61  Implement Google OAuth Frontend ..... To Do  (Elisa)
+    [ ] SCRUM-59  Implement Google OAuth Backend ...... To Do  (Elisa)
+    [ ] SCRUM-60  Test Google OAuth ................... To Do  (Elisa)
+
+SCRUM-29  Cashier Display
+  Due: Nov 2, 2026 | Priority: Medium | Assignee: Will
+  No subtasks
+
+SCRUM-30  Manager Display
+  Due: Nov 2, 2026 | Priority: Medium | Assignee: Alan
+  No subtasks
+
+SCRUM-32  Project Setup
+  Due: Nov 2, 2026 | Story points: 4 | Priority: Medium | Assignee: Elisa
+  Subtasks (1/4 done):
+    [~] SCRUM-40  User story planning ................. In Progress  (Denise)
+    [x] SCRUM-41  GitHub Repo Setup ................... Done         (Elisa)
+    [~] SCRUM-42  Task Assigning ...................... In Progress  (Denise)
+    [~] SCRUM-43  Sprint 1 Repo Todo .................. In Progress  (Elisa)
+
+SCRUM-44  Written Materials
+  Due: Nov 2, 2026 | Story points: none | Priority: Medium | Assignee: Andy
+  Subtasks (0/7 done):
+    [ ] SCRUM-45  Schedule meeting: 15 min max, not on the day the backlog was set... ... To Do  (Elisa)
+    [ ] SCRUM-46  Write agenda as a bulleted list ........................................ To Do  (Elisa)
+    [ ] SCRUM-47  Take attendance + write minutes in paragraph form ...................... To Do  (Denise)
+    [ ] SCRUM-48  Fill in task assignment table (bordered) ............................... To Do  (Denise)
+    [ ] SCRUM-49  Mark "Previous meeting minutes: N/A, first meeting" .................... To Do  (Denise)
+    [ ] SCRUM-50  Everyone updates their Jira statuses and logs time spent... ............ To Do  (Andy)
+    [ ] SCRUM-51  Paste agenda, minutes, and table into the Sprint Materials Template appendi... ... To Do  (Denise)
+  (Titles ending in "..." were cut off on the board.)
+
+
+DONE
+----
+
+SCRUM-23  Deployment
+  Due: Nov 2, 2026 | Story points: 5 | Priority: Highest | Assignee: Denise
+  Subtasks (3/3 done):
+    [x] SCRUM-54  Archive Old Code Files .............. Done   (Elisa)
+    [x] SCRUM-52  Make Base Program Outline ........... Done   (Denise)
+    [x] SCRUM-53  Deploy Base Website on Render ....... Done   (Denise)
+
+
+SUMMARY BY ASSIGNEE (subtasks not yet done)
+-------------------------------------------
+Andy: SCRUM-50
+Denise: SCRUM-40, 42, 47, 48, 49, 51
+Elisa: SCRUM-43, 45, 46, 57, 58, 59, 60, 61
+Will: (no open subtasks; owns SCRUM-29)
+Alan: (no open subtasks; owns SCRUM-30)
