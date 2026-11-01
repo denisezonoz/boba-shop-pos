@@ -162,6 +162,45 @@ function renderCart() {
   $('checkout').disabled = state.cart.length === 0;
 }
 
+function renderCheckoutSummary(orderId, cart) {
+  const summary = $('checkout-summary');
+  const list = $('checkout-summary-list');
+  list.innerHTML = '';
+  $('checkout-summary-title').textContent = `Order #${orderId} Summary`;
+
+  for (const line of cart) {
+    const drink = document.createElement('li');
+    drink.className = 'checkout-summary-line';
+    const drinkName = document.createElement('span');
+    drinkName.textContent = line.drink.name;
+    const drinkPrice = document.createElement('span');
+    drinkPrice.textContent = money(line.drink.price);
+    drink.append(drinkName, drinkPrice);
+    list.appendChild(drink);
+
+    const modifiers = [
+      `${line.sweetness.percent}% sweetness`,
+      `${line.ice.name} ice`,
+      ...line.toppings.map((topping) => topping.name),
+    ];
+    for (const [index, label] of modifiers.entries()) {
+      const modifier = document.createElement('li');
+      modifier.className = 'checkout-summary-line checkout-summary-modifier';
+      const modifierName = document.createElement('span');
+      modifierName.textContent = label;
+      const modifierPrice = document.createElement('span');
+      modifierPrice.textContent = index >= 2 ? money(line.toppings[index - 2].price) : '';
+      modifier.append(modifierName, modifierPrice);
+      list.appendChild(modifier);
+    }
+  }
+
+  $('checkout-summary-total').textContent = money(
+    cart.reduce((sum, line) => sum + lineTotal(line), 0),
+  );
+  summary.hidden = false;
+}
+
 async function checkout() {
   $('checkout').disabled = true;
   setStatus('Saving order…');
@@ -179,6 +218,7 @@ async function checkout() {
         })),
       }),
     });
+    renderCheckoutSummary(result.orderId, state.cart);
     state.cart = [];
     renderCart();
     setStatus(`Order #${result.orderId} saved.`, 'ok');
@@ -194,6 +234,7 @@ async function init() {
   $('add-to-order').onclick = addToOrder;
   $('cancel-customize').onclick = cancelCustomize;
   $('checkout').onclick = checkout;
+  $('close-checkout-summary').onclick = () => { $('checkout-summary').hidden = true; };
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     $('employee').innerHTML = state.options.employees
