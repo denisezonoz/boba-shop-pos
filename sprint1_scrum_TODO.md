@@ -287,7 +287,17 @@ Due: Nov 2, 2026
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-78 — PR Reviews**
+
+- **SCRUM-80 — Google OAuth PR Review 1**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59, SCRUM-61
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - PR reviewed against the Google OAuth backend/frontend subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
 
 ---
 
