@@ -2,12 +2,15 @@ import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.staticfiles.Location;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Web server for the Boba Shop POS. Serves the HTML views from
@@ -28,8 +31,20 @@ public final class Server {
     /** Port used when PORT is not set (local development). */
     private static final int DEFAULT_PORT = 7070;
 
+    /**
+     * Pages that require a signed-in Google session. The Portal Hub and
+     * Customer Kiosk stay open to anyone.
+     */
+    private static final Set<String> PROTECTED_PAGES = Set.of(
+            "/cashier.html", "/manager.html", "/kitchen.html");
+
     /** Credentials shared by every request; each request opens its own connection. */
     private static db_setup credentials;
+
+    /** Google OAuth client id, secret, and redirect URI (SCRUM-58). */
+    private static String googleClientId;
+    private static String googleClientSecret;
+    private static String googleRedirectUri;
 
     private Server() {
     }
@@ -59,6 +74,9 @@ public final class Server {
 
         requireEnv("DB_URL");
         credentials = new db_setup(requireEnv("DB_USER"), requireEnv("DB_PASSWORD"));
+        googleClientId = requireEnv("GOOGLE_CLIENT_ID");
+        googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
+        googleRedirectUri = requireEnv("GOOGLE_REDIRECT_URI");
         String configuredPort = AppConfig.get("PORT");
         int port = Integer.parseInt(configuredPort == null
                 ? String.valueOf(DEFAULT_PORT) : configuredPort);
@@ -66,16 +84,32 @@ public final class Server {
         Javalin app = Javalin.create(config ->
                 config.staticFiles.add("/public", Location.CLASSPATH));
 
+        app.before(ctx -> {
+            if (PROTECTED_PAGES.contains(ctx.path()) && ctx.sessionAttribute("userEmail") == null) {
+                ctx.redirect("/login.html");
+                ctx.skipRemainingHandlers();
+            }
+        });
+
         app.get("/api/health", ctx -> ctx.json(Map.of("status", "ok")));
         app.get("/api/menu", ctx -> withDatabase(ctx, db -> ctx.json(db.getMenuItems())));
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
+
+        app.get("/oauth/login", Server::startGoogleLogin);
+        app.get("/oauth/callback", Server::handleGoogleCallback);
+        app.get("/oauth/logout", Server::logout);
+        app.get("/api/me", Server::getCurrentUser);
 
         app.exception(IllegalArgumentException.class, (e, ctx) ->
                 ctx.status(400).json(Map.of("error", e.getMessage())));
         app.exception(SQLException.class, (e, ctx) -> {
             e.printStackTrace();
             ctx.status(500).json(Map.of("error", "Database error: " + e.getMessage()));
+        });
+        app.exception(IOException.class, (e, ctx) -> {
+            e.printStackTrace();
+            ctx.status(502).json(Map.of("error", "Google sign-in failed: " + e.getMessage()));
         });
 
         app.start(port);
@@ -140,6 +174,70 @@ public final class Server {
             int orderId = db.insertOrder(request.employeeId(), sales);
             ctx.status(201).json(Map.of("orderId", orderId));
         });
+    }
+
+    /**
+     * GET /oauth/login: redirects to Google's consent screen.
+     */
+    private static void startGoogleLogin(Context ctx) {
+        String state = UUID.randomUUID().toString();
+        ctx.sessionAttribute("oauthState", state);
+        ctx.redirect(GoogleAuth.buildAuthUrl(googleClientId, googleRedirectUri, state));
+    }
+
+    /**
+     * GET /oauth/callback: exchanges the authorization code for an access token,
+     * fetches the signed-in user's profile, and stores it in the session.
+     */
+    private static void handleGoogleCallback(Context ctx) throws IOException, InterruptedException {
+        String googleError = ctx.queryParam("error");
+        if (googleError != null) {
+            ctx.status(401).result("Google sign-in failed: " + googleError);
+            return;
+        }
+
+        String state = ctx.queryParam("state");
+        String expectedState = ctx.sessionAttribute("oauthState");
+        if (state == null || !state.equals(expectedState)) {
+            ctx.status(400).result("Invalid or expired OAuth state.");
+            return;
+        }
+        ctx.sessionAttribute("oauthState", null);
+
+        String code = ctx.queryParam("code");
+        if (code == null) {
+            ctx.status(400).result("Missing authorization code.");
+            return;
+        }
+
+        String accessToken = GoogleAuth.exchangeCodeForAccessToken(
+                code, googleClientId, googleClientSecret, googleRedirectUri);
+        GoogleAuth.UserInfo userInfo = GoogleAuth.fetchUserInfo(accessToken);
+
+        ctx.sessionAttribute("userEmail", userInfo.email());
+        ctx.sessionAttribute("userName", userInfo.name());
+        ctx.redirect("/login.html");
+    }
+
+    /**
+     * GET /oauth/logout: clears the signed-in user's session.
+     */
+    private static void logout(Context ctx) {
+        ctx.req().getSession().invalidate();
+        ctx.redirect("/login.html");
+    }
+
+    /**
+     * GET /api/me: the signed-in user's email and name, or 401 if not signed in.
+     */
+    private static void getCurrentUser(Context ctx) {
+        String email = ctx.sessionAttribute("userEmail");
+        if (email == null) {
+            ctx.status(401).json(Map.of("error", "Not signed in"));
+            return;
+        }
+        String name = ctx.sessionAttribute("userName");
+        ctx.json(Map.of("email", email, "name", name == null ? "" : name));
     }
 
     /** Work that needs an open database connection. */
