@@ -46,6 +46,9 @@ public final class Server {
     private static String googleClientSecret;
     private static String googleRedirectUri;
 
+    /** Lowercased emails allowed to sign in, from the ALLOWED_EMAILS env var. */
+    private static Set<String> allowedEmails;
+
     private Server() {
     }
 
@@ -77,6 +80,7 @@ public final class Server {
         googleClientId = requireEnv("GOOGLE_CLIENT_ID");
         googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
         googleRedirectUri = requireEnv("GOOGLE_REDIRECT_URI");
+        allowedEmails = Set.of(requireEnv("ALLOWED_EMAILS").toLowerCase().split("\\s*,\\s*"));
         String configuredPort = AppConfig.get("PORT");
         int port = Integer.parseInt(configuredPort == null
                 ? String.valueOf(DEFAULT_PORT) : configuredPort);
@@ -213,6 +217,11 @@ public final class Server {
         String accessToken = GoogleAuth.exchangeCodeForAccessToken(
                 code, googleClientId, googleClientSecret, googleRedirectUri);
         GoogleAuth.UserInfo userInfo = GoogleAuth.fetchUserInfo(accessToken);
+
+        if (!allowedEmails.contains(userInfo.email().toLowerCase())) {
+            ctx.status(403).result("This Google account isn't authorized for this app.");
+            return;
+        }
 
         // Rotate the session id on privilege escalation so a pre-login id can't be reused (session fixation).
         ctx.req().changeSessionId();
