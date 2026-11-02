@@ -214,6 +214,8 @@ public final class Server {
                 code, googleClientId, googleClientSecret, googleRedirectUri);
         GoogleAuth.UserInfo userInfo = GoogleAuth.fetchUserInfo(accessToken);
 
+        // Rotate the session id on privilege escalation so a pre-login id can't be reused (session fixation).
+        ctx.req().changeSessionId();
         ctx.sessionAttribute("userEmail", userInfo.email());
         ctx.sessionAttribute("userName", userInfo.name());
         ctx.redirect("/login.html");
