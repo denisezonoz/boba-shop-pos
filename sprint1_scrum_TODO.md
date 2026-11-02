@@ -252,7 +252,7 @@ Due: Nov 2, 2026
   - Acceptance criteria:
     - All 3 Sprint 1 SCRUM meetings are scheduled on different days after the backlog was set, 15 minutes or less each
 
-- **SCRUM-51 — Meeting Documentation Integration**
+- **SCRUM-51 — Meeting Documentation in Template**
   - Status: [x] Done
   - Priority: Medium
   - Dependencies: SCRUM-45, SCRUM-46, SCRUM-47
