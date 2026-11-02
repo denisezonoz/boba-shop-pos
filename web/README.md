@@ -53,7 +53,7 @@ Open http://localhost:7070.
    - **Instance type:** Free
 4. **Environment:** add `DB_URL`, `DB_USER`, `DB_PASSWORD`.
 5. **Deploy.** The first build takes a few minutes. When it is done,
-   open `https://<service-name>.onrender.com`. That is the live portal link.
+   open the live portal link: https://project3-team31.onrender.com
 
 Every push to `main` redeploys automatically.
 
