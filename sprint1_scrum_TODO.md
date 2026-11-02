@@ -194,6 +194,16 @@ Due: Nov 2, 2026
     - Page header shows the signed-in user's Google profile picture and name, or "Guest" when signed out
     - Status is pulled live from `/api/me` and shown on every page
 
+- **SCRUM-85 — Add sign-out Capability**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-83
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Header badge shows a direct "Sign out" link next to the signed-in user's name/avatar
+    - Clicking it calls `/oauth/logout`, which clears the session in one click (no detour through `/login.html`)
+
 ---
 
 ## DENISE
