@@ -177,6 +177,16 @@ Due: Nov 2, 2026
     - User is redirected/handled correctly after a successful login
   - Reviewer (if pushed): Denise
 
+- **SCRUM-81 — Session ID fix**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Session id is rotated right after a successful Google sign-in, before the user's email/name are stored
+    - A session id observed before login can't be reused as an authenticated session afterward
+
 ---
 
 ## DENISE
