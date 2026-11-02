@@ -10,31 +10,7 @@ Due: Nov 2, 2026
 
 ### Backlog
 
-**SCRUM-32 — Project Setup**
-
-- **SCRUM-77 — Subtask Assigning**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 2
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Every Sprint 1 subtask on the board has exactly one assignee
-    - No subtask is left unassigned by the time the sprint backlog is finalized
-
 **SCRUM-18 — API: Google OAuth login**
-
-- **SCRUM-58 — Acquire Google OAuth API variables**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 1
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Google Cloud project has an OAuth 2.0 Client ID (web application type)
-    - Client ID, Client Secret, and redirect URI(s) obtained
-    - Credentials stored in `.env` (not committed) and documented in `.env.example`
-    - Login flow must successfully accommodate `reveille.bubbletea@gmail.com` (grader test account)
 
 - **SCRUM-59 — Implement Google OAuth Backend**
   - Status: [ ] To Do
@@ -92,26 +68,24 @@ Due: Nov 2, 2026
     - Agenda is written as a bulleted list, not paragraph form
     - Covers each member's status/blockers heading into the meeting
 
-**SCRUM-78 — PR Reviews**
-
-- **SCRUM-79 — Cashier Display PR 1**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 1
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - PR reviewed against the relevant Cashier Display subtask's acceptance criteria
-    - Comments/change requests left, or PR approved and merged
-
 ### Done by Meeting 1
 
 **SCRUM-32 — Project Setup**
 
+- **SCRUM-77 — Subtask Assigning**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-76
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Every Sprint 1 subtask on the board has exactly one assignee
+    - No subtask is left unassigned by the time the sprint backlog is finalized
+
 - **SCRUM-41 — GitHub Repo Setup**
   - Status: [x] Done
   - Priority: Medium
-  - Dependencies: TBD
+  - Dependencies: None
   - Story points: 2
   - Est. time / Actual time: 1.5h / 1h
   - Acceptance criteria:
@@ -122,7 +96,7 @@ Due: Nov 2, 2026
 - **SCRUM-43 — Sprint 1 Repo Todo**
   - Status: [x] Done
   - Priority: Medium
-  - Dependencies: TBD
+  - Dependencies: SCRUM-41
   - Story points: 2
   - Est. time / Actual time: 2h / 2.5h
   - Acceptance criteria:
@@ -132,7 +106,7 @@ Due: Nov 2, 2026
 - **SCRUM-76 — Jira Board Planning**
   - Status: [x] Done
   - Priority: Medium
-  - Dependencies: TBD
+  - Dependencies: None
   - Story points: 3
   - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
@@ -144,19 +118,35 @@ Due: Nov 2, 2026
 - **SCRUM-54 — Archive Old Code Files**
   - Status: [x] Done
   - Priority: Highest
-  - Dependencies: TBD
+  - Dependencies: SCRUM-41
   - Story points: 1
   - Est. time / Actual time: 0.5h / 0.5h
   - Acceptance criteria:
     - Unused/outdated code (e.g. prior-project leftovers) moved to an archive location, not deleted
     - Archived code is out of the active build path and doesn't affect the live deployment
 
+### Done by Meeting 2
+
+**SCRUM-18 — API: Google OAuth login**
+
+- **SCRUM-58 — Acquire Google OAuth API variables**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 1h
+  - Acceptance criteria:
+    - Google Cloud project has an OAuth 2.0 Client ID (web application type)
+    - Client ID, Client Secret, and redirect URI(s) obtained
+    - Credentials stored in `.env` (not committed) and documented in `.env.example`
+    - Login flow must successfully accommodate `reveille.bubbletea@gmail.com` (grader test account)
+
 **SCRUM-16 — Portal Hub**
 
 - **SCRUM-57 — Test Portal Hub**
   - Status: [x] Done
   - Priority: High
-  - Dependencies: TBD
+  - Dependencies: SCRUM-55
   - Story points: 3
   - Est. time / Actual time: 1.5h / 1h
   - Acceptance criteria:
@@ -170,9 +160,17 @@ Due: Nov 2, 2026
     - Any bugs found are filed as GitHub issues
   - Reviewer (if fixes get pushed): Denise
 
-### Done by Meeting 2
+**SCRUM-78 — PR Reviews**
 
-_None yet._
+- **SCRUM-79 — Cashier Display PR 1**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-62
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - PR reviewed against the relevant Cashier Display subtask's acceptance criteria
+    - Comments/change requests left, or PR approved and merged
 
 ### Done by Meeting 3
 
@@ -234,9 +232,9 @@ _None yet._
   - Status: [x] Done
   - Priority: Medium
   - Collaborator: Elisa
-  - Dependencies: TBD
+  - Dependencies: None
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - Remaining Sprint 1 user stories are written and added to the Jira/Scrum board
     - Board reflects the full Sprint 1 scope, ready for subtask breakdown
@@ -247,7 +245,7 @@ _None yet._
   - Collaborator: Elisa
   - Dependencies: SCRUM-40
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 1h / 1h
   - Acceptance criteria:
     - Every team member (Elisa, Denise, Will, Andy, Alan) has at least one assigned subtask for Sprint 1
     - No subtask on the board is left unassigned
@@ -257,14 +255,14 @@ _None yet._
 - **SCRUM-52 — Make Base Program Outline**
   - Status: [x] Done
   - Priority: Highest
-  - Dependencies: TBD
+  - Dependencies: SCRUM-41
   - Story points: 3
   - Est. time / Actual time: 3h / 3.5h
 
 - **SCRUM-53 — Deploy Base Website on Render**
   - Status: [x] Done
   - Priority: Highest
-  - Dependencies: TBD
+  - Dependencies: SCRUM-52
   - Story points: 5
   - Est. time / Actual time: 0.5h / 0.5h
 
@@ -275,7 +273,7 @@ _None yet._
 - **SCRUM-55 — Base Portal Hub Deployed**
   - Status: [x] Done
   - Priority: High
-  - Dependencies: TBD
+  - Dependencies: SCRUM-53
   - Story points: 3
   - Est. time / Actual time: 3h / 3h
 
@@ -327,6 +325,44 @@ _None yet._
     - Layout is legible and usable via touch on a behind-the-counter screen
     - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
+### Done by Meeting 1
+
+- **SCRUM-62 — Add Editing Items in Current Order**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 3h / 4h
+  - Acceptance criteria:
+    - Cashier can change the quantity of or remove an item already added to the current order
+    - Changes are reflected in the order total before checkout
+
+- **SCRUM-69 — Review existing cashier features**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Project 2 cashier interface's features are reviewed and listed
+    - Notes on which features carry over vs. get simplified/cut for this sprint's Cashier Display
+
+### Done by Meeting 2
+
+_None yet._
+
+### Done by Meeting 3
+
+_None yet._
+
+---
+
+## ANDY
+
+### Backlog
+
+**SCRUM-29 — Cashier Display**
+
 - **SCRUM-66 — Build Order Entry UI**
   - Status: [ ] To Do
   - Priority: Medium
@@ -358,41 +394,37 @@ _None yet._
     - Every submitted order decrements inventory for the items ordered
   - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
 
-### Done by Meeting 1
+**SCRUM-30 — Manager Display**
 
-- **SCRUM-62 — Add Editing Items in Current Order**
-  - Status: [x] Done
+- **SCRUM-70 — Menu Item View**
+  - Status: [ ] To Do
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: 3h / 4h
+  - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - Cashier can change the quantity of or remove an item already added to the current order
-    - Changes are reflected in the order total before checkout
+    - Manager can see a list/table of current menu items and their prices
+    - Works with keyboard-and-mouse input on a regular office screen
 
-- **SCRUM-69 — Review existing cashier features**
-  - Status: [x] Done
+- **SCRUM-71 — Menu Item Add**
+  - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 2
-  - Est. time / Actual time: 1h / 1h
+  - Dependencies: SCRUM-70
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - Project 2 cashier interface's features are reviewed and listed
-    - Notes on which features carry over vs. get simplified/cut for this sprint's Cashier Display
+    - Manager can add a new menu item with a name and price
+    - New item appears in the menu item view immediately after saving
 
-### Done by Meeting 2
-
-_None yet._
-
-### Done by Meeting 3
-
-_None yet._
-
----
-
-## ANDY
-
-### Backlog
+- **SCRUM-72 — Menu Item Update**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-70
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can edit an existing menu item's name and/or price
+    - Updated values persist and reflect in the menu item view
 
 **SCRUM-44 — Written Materials**
 
@@ -436,36 +468,6 @@ _None yet._
     - Users can view and create multiple day-to-day reports
     - At least one report is presented as a visualization
 
-- **SCRUM-70 — Menu Item View**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can see a list/table of current menu items and their prices
-    - Works with keyboard-and-mouse input on a regular office screen
-
-- **SCRUM-71 — Menu Item Add**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-70
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can add a new menu item with a name and price
-    - New item appears in the menu item view immediately after saving
-
-- **SCRUM-72 — Menu Item Update**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-70
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can edit an existing menu item's name and/or price
-    - Updated values persist and reflect in the menu item view
-
 - **SCRUM-73 — Reports: View Existing Reports**
   - Status: [ ] To Do
   - Priority: Medium
@@ -500,7 +502,7 @@ _None yet._
   - Status: [x] Done
   - Assignee: Unassigned
   - Priority: Medium
-  - Dependencies: TBD
+  - Dependencies: None
   - Story points: 2
   - Est. time / Actual time: 1h / 1h
   - Acceptance criteria:
