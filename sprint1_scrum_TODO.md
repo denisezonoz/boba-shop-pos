@@ -10,19 +10,6 @@ Due: Nov 2, 2026
 
 ### Backlog
 
-**SCRUM-18 — API: Google OAuth login**
-
-- **SCRUM-60 — Test Google OAuth**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-59, SCRUM-61
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Login flow works end-to-end (frontend + backend)
-    - Login succeeds for `reveille.bubbletea@gmail.com` (grader test account)
-    - Any bugs found are filed as GitHub issues
-
 **SCRUM-44 — Written Materials**
 
 - **SCRUM-45 — Schedule the next meeting**
@@ -328,6 +315,17 @@ Due: Nov 2, 2026
   - Acceptance criteria:
     - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, and ALLOWED_EMAILS are set in Render's Environment tab with production values
     - Production redirect URI points at `https://project3-team31.onrender.com/oauth/callback`
+
+- **SCRUM-60 — Test Google OAuth**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59, SCRUM-61
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Login flow works end-to-end (frontend + backend)
+    - Login succeeds for `reveille.bubbletea@gmail.com` (grader test account)
+    - Any bugs found are filed as GitHub issues
 
 **SCRUM-78 — PR Reviews**
 
