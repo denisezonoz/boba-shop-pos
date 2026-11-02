@@ -372,7 +372,7 @@ Due: Nov 2, 2026
 ### Done by Meeting 2
 
 - **SCRUM-65 — Display Order Summary after Checkout**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: SCRUM-62
   - Story points: 2
@@ -381,7 +381,7 @@ Due: Nov 2, 2026
     - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
 - **SCRUM-63 — Cashier Frontend Styling**
-  - Status: [ ] Idea
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
@@ -391,7 +391,7 @@ Due: Nov 2, 2026
     - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
 - **SCRUM-66 — Build Order Entry UI**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 5
