@@ -10,38 +10,7 @@ Due: Nov 2, 2026
 
 ### Backlog
 
-**SCRUM-44 — Written Materials**
-
-- **SCRUM-49 — Sprint 2 Planning**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Sprint 2 SCRUM meeting schedule is drafted
-    - Sprint 2 backlog scope is outlined
-
-- **SCRUM-87 — Product Backlog**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Product backlog table (id, description, priority, dependencies, story points, status) is current as of the end of the sprint
-    - Pasted into `sprint1_materials_template.md`'s Product Backlog section as a real table, not a screenshot
-
-- **SCRUM-88 — Sprint Backlog**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Sprint backlog table (story points, assignee, actual time spent, status) is current as of the end of the sprint
-    - Includes the per-member completed-story-points summary table
-    - Pasted into `sprint1_materials_template.md`'s Sprint Backlog section as a real table, not a screenshot
+_None yet._
 
 ### Done by Meeting 1
 
@@ -100,6 +69,26 @@ Due: Nov 2, 2026
     - Unused/outdated code (e.g. prior-project leftovers) moved to an archive location, not deleted
     - Archived code is out of the active build path and doesn't affect the live deployment
 
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-45 — Meeting 1 Documentation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Meeting 1's agenda, minutes, and task assignment table are written up in `sprint1_materials_template.md`
+
+- **SCRUM-48 — Meeting Scheduling**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - All 3 Sprint 1 SCRUM meetings are scheduled on different days after the backlog was set, 15 minutes or less each
+
 ### Done by Meeting 2
 
 **SCRUM-18 — API: Google OAuth login**
@@ -146,6 +135,17 @@ Due: Nov 2, 2026
   - Acceptance criteria:
     - PR reviewed against the relevant Cashier Display subtask's acceptance criteria
     - Comments/change requests left, or PR approved and merged
+
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-46 — Meeting 2 Documentation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Meeting 2's agenda, minutes, and task assignment table are written up in `sprint1_materials_template.md`
 
 ### Done by Meeting 3
 
@@ -216,24 +216,6 @@ Due: Nov 2, 2026
 
 **SCRUM-44 — Written Materials**
 
-- **SCRUM-45 — Meeting 1 Documentation**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Meeting 1's agenda, minutes, and task assignment table are written up in `sprint1_materials_template.md`
-
-- **SCRUM-46 — Meeting 2 Documentation**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Meeting 2's agenda, minutes, and task assignment table are written up in `sprint1_materials_template.md`
-
 - **SCRUM-47 — Meeting 3 Documentation**
   - Status: [x] Done
   - Priority: Medium
@@ -243,14 +225,15 @@ Due: Nov 2, 2026
   - Acceptance criteria:
     - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint1_materials_template.md`
 
-- **SCRUM-48 — Meeting Scheduling**
+- **SCRUM-49 — Sprint 2 Planning**
   - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: TBD
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - All 3 Sprint 1 SCRUM meetings are scheduled on different days after the backlog was set, 15 minutes or less each
+    - Sprint 2 SCRUM meeting schedule is drafted
+    - Sprint 2 backlog scope is outlined
 
 - **SCRUM-51 — Meeting Documentation in Template**
   - Status: [x] Done
@@ -261,33 +244,34 @@ Due: Nov 2, 2026
   - Acceptance criteria:
     - Each meeting's agenda, minutes, and task assignment table are pasted into the correct "SCRUM Meeting #" section of `sprint1_materials_template.md`
 
+- **SCRUM-87 — Product Backlog**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Product backlog table (id, description, priority, dependencies, story points, status) is current as of the end of the sprint
+    - Pasted into `sprint1_materials_template.md`'s Product Backlog section as a real table, not a screenshot
+
+- **SCRUM-88 — Sprint Backlog**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Sprint backlog table (story points, assignee, actual time spent, status) is current as of the end of the sprint
+    - Includes the per-member completed-story-points summary table
+    - Pasted into `sprint1_materials_template.md`'s Sprint Backlog section as a real table, not a screenshot
+
 ---
 
 ## DENISE
 
 ### Backlog
 
-**SCRUM-44 — Written Materials**
-
-- **SCRUM-86 — Retrospective Summary**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
-    - Pasted into `sprint1_materials_template.md`'s Retrospective Summary section
-
-- **SCRUM-89 — Burndown Charts**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
-    - Product burndown chart (ideal + actual) generated and pasted in
+_None yet._
 
 ### Done by Meeting 1
 
@@ -386,33 +370,33 @@ Due: Nov 2, 2026
     - PR reviewed against the Google OAuth backend/frontend subtasks' acceptance criteria
     - Comments/change requests left, or PR approved and merged
 
----
-
-## WILL
-
-### Backlog
-
 **SCRUM-44 — Written Materials**
 
-- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
-  - Status: [~] In Progress
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
-    - Actual time spent is logged on tickets that have been worked
-
-- **SCRUM-90 — Sprint Test Plan**
-  - Status: [~] In Progress
+- **SCRUM-86 — Retrospective Summary**
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: TBD
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - Testing approach and acceptance criteria for each Sprint 1 backlog item are written up
-    - Pasted into `sprint1_materials_template.md`'s Sprint Test Plan section
+    - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
+    - Pasted into `sprint1_materials_template.md`'s Retrospective Summary section
+
+- **SCRUM-89 — Burndown Charts**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
+    - Product burndown chart (ideal + actual) generated and pasted in
+
+---
+
+## WILL
+
+### Backlog
 
 **SCRUM-29 — Cashier Display**
   - Status: [ ] To Do (2/5 subtasks done)
@@ -481,7 +465,27 @@ Due: Nov 2, 2026
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
+    - Actual time spent is logged on tickets that have been worked
+
+- **SCRUM-90 — Sprint Test Plan**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Testing approach and acceptance criteria for each Sprint 1 backlog item are written up
+    - Pasted into `sprint1_materials_template.md`'s Sprint Test Plan section
 
 ---
 
