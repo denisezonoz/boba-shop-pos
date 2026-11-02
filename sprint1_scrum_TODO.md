@@ -317,6 +317,18 @@ Due: Nov 2, 2026
 
 ### Done by Meeting 3
 
+**SCRUM-18 — API: Google OAuth login**
+
+- **SCRUM-84 — Update Render env variables**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-58
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, and ALLOWED_EMAILS are set in Render's Environment tab with production values
+    - Production redirect URI points at `https://project3-team31.onrender.com/oauth/callback`
+
 **SCRUM-78 — PR Reviews**
 
 - **SCRUM-80 — Google OAuth PR Review 1**
