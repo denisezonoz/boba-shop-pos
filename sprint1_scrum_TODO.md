@@ -159,7 +159,7 @@ Due: Nov 2, 2026
   - Priority: Medium
   - Dependencies: SCRUM-58
   - Story points: 5
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 3h / 2.5h
   - Acceptance criteria:
     - Backend handles the OAuth callback and token exchange
     - Authenticated session/user is established server-side
@@ -171,7 +171,7 @@ Due: Nov 2, 2026
   - Priority: Medium
   - Dependencies: SCRUM-58
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 1.5h / 1h
   - Acceptance criteria:
     - Login button/flow is wired to Google OAuth on the frontend
     - User is redirected/handled correctly after a successful login
