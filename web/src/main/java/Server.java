@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -29,6 +30,13 @@ import java.util.UUID;
 public final class Server {
     /** Port used when PORT is not set (local development). */
     private static final int DEFAULT_PORT = 7070;
+
+    /**
+     * Pages that require a signed-in Google session. The Portal Hub and
+     * Customer Kiosk stay open to anyone.
+     */
+    private static final Set<String> PROTECTED_PAGES = Set.of(
+            "/cashier.html", "/manager.html", "/kitchen.html");
 
     /** Credentials shared by every request; each request opens its own connection. */
     private static db_setup credentials;
@@ -75,6 +83,13 @@ public final class Server {
 
         Javalin app = Javalin.create(config ->
                 config.staticFiles.add("/public", Location.CLASSPATH));
+
+        app.before(ctx -> {
+            if (PROTECTED_PAGES.contains(ctx.path()) && ctx.sessionAttribute("userEmail") == null) {
+                ctx.redirect("/login.html");
+                ctx.skipRemainingHandlers();
+            }
+        });
 
         app.get("/api/health", ctx -> ctx.json(Map.of("status", "ok")));
         app.get("/api/menu", ctx -> withDatabase(ctx, db -> ctx.json(db.getMenuItems())));
