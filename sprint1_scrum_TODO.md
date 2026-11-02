@@ -419,7 +419,7 @@ _None yet._
 ### Done by Meeting 1
 
 - **SCRUM-67 — Submit Order Action**
-  - Status: [ ] Done
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: SCRUM-62 (editing current order should land first)
   - Story points: 3
