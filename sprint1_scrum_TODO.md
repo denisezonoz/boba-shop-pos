@@ -296,18 +296,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-29 — Cashier Display**
-  - Status: [ ] To Do (2/5 subtasks done)
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 8
-  - Est. time / Actual time: TBD / TBD
-  - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
-  - Acceptance criteria:
-    - Users can submit orders
-    - Screen represents the real-world cashier/behind-the-counter view
-    - Every submitted order directly affects sales reporting and inventory in the database
-
+Empty.
 
 ### Done by Meeting 1
 
@@ -316,7 +305,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: 3h / 4h
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - Cashier can change the quantity of or remove an item already added to the current order
     - Changes are reflected in the order total before checkout
@@ -334,37 +323,47 @@ _None yet._
 ### Done by Meeting 2
 
 - **SCRUM-65 — Display Order Summary after Checkout**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: SCRUM-62
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
 - **SCRUM-63 — Cashier Frontend Styling**
-  - Status: [ ] Idea
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 0.5h / 0.5h
   - Acceptance criteria:
     - Layout is legible and usable via touch on a behind-the-counter screen
     - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
 - **SCRUM-66 — Build Order Entry UI**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 5
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 3h / 2.5h
   - Acceptance criteria:
     - Cashier can browse/select menu items and add them to the current order
     - Works with touch input on a behind-the-counter layout
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-29 — Cashier Display**
+  - Status: [x] Done (5/5 subtasks done)
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 8
+  - Est. time / Actual time: 7.5h / 8h
+  - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
+  - Acceptance criteria:
+    - Users can submit orders
+    - Screen represents the real-world cashier/behind-the-counter view
+    - Every submitted order directly affects sales reporting and inventory in the database
 
 ---
 

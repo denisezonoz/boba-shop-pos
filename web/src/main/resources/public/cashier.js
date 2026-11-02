@@ -2,6 +2,7 @@
 
 const state = {
   menu: [],
+  selectedCategory: 'All',
   options: { sweetness: [], iceLevels: [], toppings: [], employees: [] },
   cart: [],      // { drink, sweetness, ice, toppings: [] }
   editing: null, // drink currently being customized
@@ -26,14 +27,59 @@ function setStatus(message, kind = '') {
 
 // ---- Menu ----
 
+function categoryTheme(category) {
+  const themes = {
+    'milk tea': 'milk-tea',
+    'fruit tea': 'fruit-tea',
+    'matcha tea': 'matcha-tea',
+    blended: 'blended',
+    seasonal: 'seasonal',
+  };
+  return themes[category.trim().toLowerCase()] || 'default';
+}
+
+function renderCategoryFilters() {
+  const categories = ['All', ...new Set(state.menu.map((drink) => drink.category))];
+  const filters = $('category-filters');
+  filters.innerHTML = '';
+
+  for (const category of categories) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = category;
+    button.className = 'category-filter';
+    button.dataset.category = category;
+    button.onclick = () => {
+      state.selectedCategory = category;
+      updateCategoryFilterSelection();
+      renderMenu();
+    };
+    filters.appendChild(button);
+  }
+
+  updateCategoryFilterSelection();
+}
+
+function updateCategoryFilterSelection() {
+  for (const filter of $('category-filters').querySelectorAll('.category-filter')) {
+    const isSelected = filter.dataset.category === state.selectedCategory;
+    filter.setAttribute('aria-pressed', String(isSelected));
+    filter.classList.toggle('selected', isSelected);
+  }
+}
+
 function renderMenu() {
   const byCategory = {};
-  for (const drink of state.menu) (byCategory[drink.category] ||= []).push(drink);
+  const visibleDrinks = state.selectedCategory === 'All'
+    ? state.menu
+    : state.menu.filter((drink) => drink.category === state.selectedCategory);
+  for (const drink of visibleDrinks) (byCategory[drink.category] ||= []).push(drink);
 
   $('menu').innerHTML = '';
   for (const [category, drinks] of Object.entries(byCategory)) {
     const section = document.createElement('div');
     section.className = 'category';
+    section.dataset.categoryTheme = categoryTheme(category);
     section.innerHTML = `<h3>${category}</h3><div class="menu-grid"></div>`;
     for (const drink of drinks) {
       const button = document.createElement('button');
@@ -239,6 +285,7 @@ async function init() {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     $('employee').innerHTML = state.options.employees
       .map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
+    renderCategoryFilters();
     renderMenu();
     renderCart();
   } catch (error) {
