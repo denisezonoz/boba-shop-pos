@@ -306,7 +306,6 @@ _None yet._
     - Screen represents the real-world cashier/behind-the-counter view
     - Every submitted order directly affects sales reporting and inventory in the database
 
-
 ### Done by Meeting 1
 
 - **SCRUM-62 — Add Editing Items in Current Order**
@@ -381,9 +380,9 @@ _None yet._
   - Acceptance criteria:
     - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
     - Actual time spent is logged on tickets that have been worked
-   
+
 **SCRUM-29 — Cashier Display**
-   
+
 - **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
   - Status: [ ] To Do
   - Priority: Medium
