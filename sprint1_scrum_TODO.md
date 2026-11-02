@@ -197,6 +197,16 @@ Due: Nov 2, 2026
     - Sign-in is restricted to emails listed in the comma-separated `ALLOWED_EMAILS` env var
     - A Google account that signs in successfully but isn't on the allowlist gets a 403, before any session is established
 
+- **SCRUM-83 — Profile Feature**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Page header shows the signed-in user's Google profile picture and name, or "Guest" when signed out
+    - Status is pulled live from `/api/me` and shown on every page
+
 ---
 
 ## DENISE
