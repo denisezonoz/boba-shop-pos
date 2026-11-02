@@ -295,7 +295,7 @@ _None yet._
 ### Backlog
 
 **SCRUM-29 — Cashier Display**
-  - Status: [ ] To Do (2/7 subtasks done)
+  - Status: [ ] To Do (2/5 subtasks done)
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 8
@@ -306,24 +306,6 @@ _None yet._
     - Screen represents the real-world cashier/behind-the-counter view
     - Every submitted order directly affects sales reporting and inventory in the database
 
-- **SCRUM-65 — Display Order Summary after Checkout**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-62
-  - Story points: 2
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
-
-- **SCRUM-63 — Cashier Frontend Styling**
-  - Status: [ ] Idea
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Layout is legible and usable via touch on a behind-the-counter screen
-    - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
 ### Done by Meeting 1
 
@@ -349,19 +331,24 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+- **SCRUM-65 — Display Order Summary after Checkout**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-62
+  - Story points: 2
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
-### Done by Meeting 3
-
-_None yet._
-
----
-
-## ANDY
-
-### Backlog
-
-**SCRUM-29 — Cashier Display**
+- **SCRUM-63 — Cashier Frontend Styling**
+  - Status: [ ] Idea
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Layout is legible and usable via touch on a behind-the-counter screen
+    - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
 - **SCRUM-66 — Build Order Entry UI**
   - Status: [ ] To Do
@@ -373,16 +360,30 @@ _None yet._
     - Cashier can browse/select menu items and add them to the current order
     - Works with touch input on a behind-the-counter layout
 
-- **SCRUM-67 — Submit Order Action**
+### Done by Meeting 3
+
+_None yet._
+
+---
+
+## ANDY
+
+### Backlog
+
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
   - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: SCRUM-62 (editing current order should land first)
-  - Story points: 3
+  - Dependencies: TBD
+  - Story points: 1
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - A clear "submit order" action finalizes and sends the current order
-    - Submitted order is confirmed back to the cashier (success state)
-
+    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
+    - Actual time spent is logged on tickets that have been worked
+   
+**SCRUM-29 — Cashier Display**
+   
 - **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
   - Status: [ ] To Do
   - Priority: Medium
@@ -395,16 +396,6 @@ _None yet._
   - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
 
 **SCRUM-30 — Manager Display**
-
-- **SCRUM-70 — Menu Item View**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can see a list/table of current menu items and their prices
-    - Works with keyboard-and-mouse input on a regular office screen
 
 - **SCRUM-71 — Menu Item Add**
   - Status: [ ] To Do
@@ -426,21 +417,17 @@ _None yet._
     - Manager can edit an existing menu item's name and/or price
     - Updated values persist and reflect in the menu item view
 
-**SCRUM-44 — Written Materials**
-
-- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 1
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
-    - Actual time spent is logged on tickets that have been worked
-
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-67 — Submit Order Action**
+  - Status: [ ] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-62 (editing current order should land first)
+  - Story points: 3
+  - Est. time / Actual time: 1hr / 1hr
+  - Acceptance criteria:
+    - A clear "submit order" action finalizes and sends the current order
+    - Submitted order is confirmed back to the cashier (success state)
 
 ### Done by Meeting 2
 
@@ -467,6 +454,16 @@ _None yet._
     - Users can view, add, and update menu items and prices
     - Users can view and create multiple day-to-day reports
     - At least one report is presented as a visualization
+
+- **SCRUM-70 — Menu Item View**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can see a list/table of current menu items and their prices
+    - Works with keyboard-and-mouse input on a regular office screen
 
 - **SCRUM-73 — Reports: View Existing Reports**
   - Status: [ ] To Do
