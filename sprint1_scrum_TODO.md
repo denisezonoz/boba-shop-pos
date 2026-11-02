@@ -187,6 +187,16 @@ Due: Nov 2, 2026
     - Session id is rotated right after a successful Google sign-in, before the user's email/name are stored
     - A session id observed before login can't be reused as an authenticated session afterward
 
+- **SCRUM-82 — Allow list fix**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Sign-in is restricted to emails listed in the comma-separated `ALLOWED_EMAILS` env var
+    - A Google account that signs in successfully but isn't on the allowlist gets a 403, before any session is established
+
 ---
 
 ## DENISE
