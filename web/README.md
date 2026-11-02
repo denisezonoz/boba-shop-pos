@@ -9,6 +9,7 @@ One Java (Javalin) server that serves every view and the JSON API.
 | `/kiosk.html` | Customer Kiosk (placeholder) |
 | `/manager.html` | Manager Dashboard (placeholder) |
 | `/kitchen.html` | Kitchen Display (placeholder) |
+| `/login.html` | Google sign-in (SCRUM-18) |
 
 API routes (in `src/main/java/Server.java`):
 
@@ -18,18 +19,27 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/menu` | drinks |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
+| `GET /oauth/login` | redirects to Google's consent screen |
+| `GET /oauth/callback` | handles Google's redirect, signs the user in |
+| `GET /oauth/logout` | clears the session |
+| `GET /api/me` | signed-in user's `{email, name}`, or 401 |
 
 `src/main/java/database.java` is the same query code from the JavaFX app.
 The only change is that the connection URL now comes from `DB_URL`.
 
 ## Configuration
 
-The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, and optionally `PORT` from
-the process environment. For local development, it also reads these values
-from `web/.env`; real environment variables take precedence. Keep `.env`
-private and do not commit it. Values may be unquoted or wrapped in matching
-single or double quotes. `PORT` defaults to 7070 locally and is set automatically
-by Render.
+The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`, and
+optionally `PORT` from the process environment. For local development, it
+also reads these values from `web/.env`; real environment variables take
+precedence. Keep `.env` private and do not commit it. Values may be
+unquoted or wrapped in matching single or double quotes. `PORT` defaults to
+7070 locally and is set automatically by Render.
+
+`ALLOWED_EMAILS` is a comma-separated allowlist (case-insensitive) of the
+only Google accounts permitted to sign in; anyone else gets a 403 at
+`/oauth/callback`.
 
 ## Run locally
 
@@ -53,7 +63,7 @@ Open http://localhost:7070.
    - **Instance type:** Free
 4. **Environment:** add `DB_URL`, `DB_USER`, `DB_PASSWORD`.
 5. **Deploy.** The first build takes a few minutes. When it is done,
-   open `https://<service-name>.onrender.com`. That is the live portal link.
+   open the live portal link: https://project3-team31.onrender.com
 
 Every push to `main` redeploys automatically.
 

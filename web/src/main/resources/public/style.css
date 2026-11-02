@@ -39,6 +39,13 @@ header h1 { margin: 0; font-size: 1.3rem; }
 header a { color: var(--text); text-decoration: none; opacity: 0.9; }
 header a:hover { opacity: 1; text-decoration: underline; }
 
+.header-right { display: flex; align-items: center; gap: 16px; }
+.user-badge { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.user-badge img { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.user-badge span { font-weight: 600; }
+.user-badge .guest { font-weight: 400; opacity: 0.85; }
+.user-badge a { font-weight: 400; font-size: 0.85rem; text-decoration: underline; }
+
 main { padding: 24px; max-width: 1400px; margin: 0 auto; }
 
 h2 { margin: 0 0 12px; font-size: 1.1rem; }
