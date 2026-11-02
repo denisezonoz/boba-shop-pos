@@ -10,19 +10,6 @@ Due: Nov 2, 2026
 
 ### Backlog
 
-**SCRUM-18 — API: Google OAuth login**
-
-- **SCRUM-60 — Test Google OAuth**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-59, SCRUM-61
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Login flow works end-to-end (frontend + backend)
-    - Login succeeds for `reveille.bubbletea@gmail.com` (grader test account)
-    - Any bugs found are filed as GitHub issues
-
 **SCRUM-44 — Written Materials**
 
 - **SCRUM-45 — Schedule the next meeting**
@@ -177,6 +164,46 @@ Due: Nov 2, 2026
     - User is redirected/handled correctly after a successful login
   - Reviewer (if pushed): Denise
 
+- **SCRUM-81 — Session ID fix**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Session id is rotated right after a successful Google sign-in, before the user's email/name are stored
+    - A session id observed before login can't be reused as an authenticated session afterward
+
+- **SCRUM-82 — Allow list fix**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Sign-in is restricted to emails listed in the comma-separated `ALLOWED_EMAILS` env var
+    - A Google account that signs in successfully but isn't on the allowlist gets a 403, before any session is established
+
+- **SCRUM-83 — Profile Feature**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Page header shows the signed-in user's Google profile picture and name, or "Guest" when signed out
+    - Status is pulled live from `/api/me` and shown on every page
+
+- **SCRUM-85 — Add sign-out Capability**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-83
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Header badge shows a direct "Sign out" link next to the signed-in user's name/avatar
+    - Clicking it calls `/oauth/logout`, which clears the session in one click (no detour through `/login.html`)
+
 ---
 
 ## DENISE
@@ -287,6 +314,29 @@ Due: Nov 2, 2026
 
 ### Done by Meeting 3
 
+**SCRUM-18 — API: Google OAuth login**
+
+- **SCRUM-84 — Update Render env variables**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-58
+  - Story points: 1
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, and ALLOWED_EMAILS are set in Render's Environment tab with production values
+    - Production redirect URI points at `https://project3-team31.onrender.com/oauth/callback`
+
+- **SCRUM-60 — Test Google OAuth**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-59, SCRUM-61
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Login flow works end-to-end (frontend + backend)
+    - Login succeeds for `reveille.bubbletea@gmail.com` (grader test account)
+    - Any bugs found are filed as GitHub issues
+
 **SCRUM-78 — PR Reviews**
 
 - **SCRUM-80 — Google OAuth PR Review 1**
@@ -304,6 +354,18 @@ Due: Nov 2, 2026
 ## WILL
 
 ### Backlog
+
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
+    - Actual time spent is logged on tickets that have been worked
 
 **SCRUM-29 — Cashier Display**
   - Status: [ ] To Do (2/5 subtasks done)
@@ -342,7 +404,7 @@ Due: Nov 2, 2026
 ### Done by Meeting 2
 
 - **SCRUM-65 — Display Order Summary after Checkout**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: SCRUM-62
   - Story points: 2
@@ -351,7 +413,7 @@ Due: Nov 2, 2026
     - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
 - **SCRUM-63 — Cashier Frontend Styling**
-  - Status: [ ] Idea
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
@@ -361,7 +423,7 @@ Due: Nov 2, 2026
     - Visual style is consistent with the rest of the site (colors, fonts, spacing)
 
 - **SCRUM-66 — Build Order Entry UI**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 5
@@ -379,18 +441,6 @@ _None yet._
 ## ANDY
 
 ### Backlog
-
-**SCRUM-44 — Written Materials**
-
-- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 1
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
-    - Actual time spent is logged on tickets that have been worked
 
 **SCRUM-29 — Cashier Display**
 
