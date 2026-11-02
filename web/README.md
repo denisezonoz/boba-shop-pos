@@ -9,6 +9,7 @@ One Java (Javalin) server that serves every view and the JSON API.
 | `/kiosk.html` | Customer Kiosk (placeholder) |
 | `/manager.html` | Manager Dashboard (placeholder) |
 | `/kitchen.html` | Kitchen Display (placeholder) |
+| `/login.html` | Google sign-in (SCRUM-18) |
 
 API routes (in `src/main/java/Server.java`):
 
@@ -18,6 +19,10 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/menu` | drinks |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
+| `GET /oauth/login` | redirects to Google's consent screen |
+| `GET /oauth/callback` | handles Google's redirect, signs the user in |
+| `GET /oauth/logout` | clears the session |
+| `GET /api/me` | signed-in user's `{email, name}`, or 401 |
 
 `src/main/java/database.java` is the same query code from the JavaFX app.
 The only change is that the connection URL now comes from `DB_URL`.

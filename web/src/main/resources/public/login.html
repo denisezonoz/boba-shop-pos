@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header><h1>Sign In</h1><a href="/">← Portal</a></header>
+  <main class="portal">
+    <div class="card" id="signed-out">
+      <h2>Staff Sign In</h2>
+      <p class="empty">Sign in with your Google account.</p>
+      <a href="/oauth/login"><button class="primary">Sign in with Google</button></a>
+    </div>
+    <div class="card" id="signed-in" hidden>
+      <h2>Signed in</h2>
+      <p id="user-info"></p>
+      <a href="/oauth/logout"><button>Sign out</button></a>
+    </div>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>
