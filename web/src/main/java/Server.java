@@ -227,6 +227,7 @@ public final class Server {
         ctx.req().changeSessionId();
         ctx.sessionAttribute("userEmail", userInfo.email());
         ctx.sessionAttribute("userName", userInfo.name());
+        ctx.sessionAttribute("userPicture", userInfo.picture());
         ctx.redirect("/login.html");
     }
 
@@ -239,7 +240,7 @@ public final class Server {
     }
 
     /**
-     * GET /api/me: the signed-in user's email and name, or 401 if not signed in.
+     * GET /api/me: the signed-in user's email, name, and picture, or 401 if not signed in.
      */
     private static void getCurrentUser(Context ctx) {
         String email = ctx.sessionAttribute("userEmail");
@@ -248,7 +249,12 @@ public final class Server {
             return;
         }
         String name = ctx.sessionAttribute("userName");
-        ctx.json(Map.of("email", email, "name", name == null ? "" : name));
+        String picture = ctx.sessionAttribute("userPicture");
+        Map<String, String> user = new HashMap<>();
+        user.put("email", email);
+        user.put("name", name == null ? "" : name);
+        user.put("picture", picture);
+        ctx.json(user);
     }
 
     /** Work that needs an open database connection. */

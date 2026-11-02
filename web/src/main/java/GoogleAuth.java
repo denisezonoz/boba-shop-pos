@@ -27,8 +27,8 @@ final class GoogleAuth {
             .build();
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** The signed-in user's email and display name (name may be null). */
-    record UserInfo(String email, String name) {
+    /** The signed-in user's email, display name, and avatar URL (name and picture may be null). */
+    record UserInfo(String email, String name, String picture) {
     }
 
     private GoogleAuth() {
@@ -99,7 +99,10 @@ final class GoogleAuth {
             throw new IOException("Google userinfo request failed: " + response.statusCode() + " " + response.body());
         }
         JsonNode node = JSON.readTree(response.body());
-        return new UserInfo(node.get("email").asText(), node.path("name").asText(null));
+        return new UserInfo(
+                node.get("email").asText(),
+                node.path("name").asText(null),
+                node.path("picture").asText(null));
     }
 
     private static String encode(String value) {

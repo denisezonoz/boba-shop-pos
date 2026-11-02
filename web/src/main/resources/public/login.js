@@ -9,7 +9,18 @@ async function loadCurrentUser() {
   const user = await response.json();
   $('signed-out').hidden = true;
   $('signed-in').hidden = false;
-  $('user-info').textContent = user.name ? `${user.name} (${user.email})` : user.email;
+
+  const info = $('user-info');
+  info.textContent = '';
+  if (user.picture && user.picture.startsWith('https://')) {
+    const avatar = document.createElement('img');
+    avatar.src = user.picture;
+    avatar.alt = '';
+    info.appendChild(avatar);
+  }
+  const text = document.createElement('span');
+  text.textContent = user.name ? `${user.name} (${user.email})` : user.email;
+  info.appendChild(text);
 }
 
 loadCurrentUser();
