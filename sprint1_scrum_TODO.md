@@ -12,17 +12,6 @@ Due: Nov 2, 2026
 
 **SCRUM-18 — API: Google OAuth login**
 
-- **SCRUM-59 — Implement Google OAuth Backend**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-58
-  - Story points: 5
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Backend handles the OAuth callback and token exchange
-    - Authenticated session/user is established server-side
-  - Reviewer (if pushed): Denise or Alan
-
 - **SCRUM-60 — Test Google OAuth**
   - Status: [ ] To Do
   - Priority: Medium
@@ -33,17 +22,6 @@ Due: Nov 2, 2026
     - Login flow works end-to-end (frontend + backend)
     - Login succeeds for `reveille.bubbletea@gmail.com` (grader test account)
     - Any bugs found are filed as GitHub issues
-
-- **SCRUM-61 — Implement Google OAuth Frontend**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-58
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Login button/flow is wired to Google OAuth on the frontend
-    - User is redirected/handled correctly after a successful login
-  - Reviewer (if pushed): Denise
 
 **SCRUM-44 — Written Materials**
 
@@ -174,7 +152,30 @@ Due: Nov 2, 2026
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-18 — API: Google OAuth login**
+
+- **SCRUM-59 — Implement Google OAuth Backend**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-58
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Backend handles the OAuth callback and token exchange
+    - Authenticated session/user is established server-side
+    - `/cashier.html`, `/manager.html`, and `/kitchen.html` require a signed-in session; Portal Hub and Customer Kiosk stay open to everyone (rubric requires the Portal Hub to have no password protection)
+  - Reviewer (if pushed): Denise or Alan
+
+- **SCRUM-61 — Implement Google OAuth Frontend**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-58
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Login button/flow is wired to Google OAuth on the frontend
+    - User is redirected/handled correctly after a successful login
+  - Reviewer (if pushed): Denise
 
 ---
 
