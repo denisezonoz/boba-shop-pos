@@ -1,5 +1,5 @@
 // Shows who's signed in (or "Guest") in the page header, using /api/me.
-// Any page can opt in with <a id="user-badge" class="user-badge" href="/login.html"></a>.
+// Any page can opt in with <div id="user-badge" class="user-badge"></div>.
 
 (async function () {
   const badge = document.getElementById('user-badge');
@@ -11,6 +11,11 @@
     guest.className = 'guest';
     guest.textContent = 'Guest';
     badge.appendChild(guest);
+
+    const signIn = document.createElement('a');
+    signIn.href = '/login.html';
+    signIn.textContent = 'Sign in';
+    badge.appendChild(signIn);
   }
 
   try {
@@ -31,6 +36,11 @@
     const name = document.createElement('span');
     name.textContent = user.name || user.email;
     badge.appendChild(name);
+
+    const signOut = document.createElement('a');
+    signOut.href = '/oauth/logout';
+    signOut.textContent = 'Sign out';
+    badge.appendChild(signOut);
   } catch {
     renderGuest();
   }
