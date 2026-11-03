@@ -17,6 +17,8 @@ API routes (in `src/main/java/Server.java`):
 |---|---|
 | `GET /api/health` | `{"status":"ok"}` |
 | `GET /api/menu` | drinks |
+| `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
+| `GET /api/inventory` | ingredient choices; requires sign-in |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
 | `GET /oauth/login` | redirects to Google's consent screen |
@@ -65,6 +67,29 @@ database without approval. Do not reseed or run destructive setup scripts.
 
 Build validation: run `mvn package` from `web/`. No automated database tests
 are included; the checks above require a configured development database.
+
+## Adding menu items (SCRUM-71)
+
+In Manager Dashboard, enter a name, category, and price (0.00–999.99, at most
+two decimal places). Select at least one recipe ingredient or supply, including
+packaging that checkout should consume, then choose **Add menu item**. The
+drink and ingredient links save together, and the menu table refreshes.
+Extra toppings, sweetness, and ice are still chosen at checkout.
+
+Manual checks on an approved development database:
+
+- Add a uniquely named drink and verify it appears immediately, persists after
+  reloading, and appears in Cashier after reloading that page.
+- Verify blank fields, negative/out-of-range prices, excessive decimal places,
+  and missing ingredients are rejected. Duplicate names should show an error
+  without creating a second drink. Server-side duplicate matching follows the
+  database's case-sensitive unique-name constraint.
+- Verify selected links in `drink_ingredient` and check out the new drink to
+  confirm linked stock is deducted. These checks write database records.
+- While signed out, verify the two new routes return 401 without changes.
+
+Access uses the existing signed-in staff session; separate manager roles are
+not currently modeled. No schema migration or JavaFX changes are required.
 
 ## Configuration
 
