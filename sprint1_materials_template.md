@@ -224,7 +224,7 @@ N/A, first meeting.
 - Denise: test the full Google OAuth flow end-to-end (SCRUM-60); update the Render environment variables (SCRUM-84)
 - Will: keep Jira statuses and time spent up to date (SCRUM-50); write the Sprint Test Plan (SCRUM-90)
 - Andy: wire order submission to sales reporting and inventory (SCRUM-68) — carried over from Meeting 1; finish the Manager Display's menu item view, add, and update screens (SCRUM-70, SCRUM-71, SCRUM-72); start the retrospective summary and burndown charts (SCRUM-86, SCRUM-89)
-- Alan: finish the reports view (SCRUM-73) — carried over from Meeting 1
+- Alan: finish the reports view (SCRUM-73, SCRUM-74, SCRUM-75) — carried over from Meeting 1
 
 **Task Assignments:**
 
@@ -248,6 +248,8 @@ N/A, first meeting.
 | SCRUM-86 — Retrospective Summary | Andy |
 | SCRUM-89 — Burndown Charts | Andy |
 | SCRUM-73 — Reports: View Existing Reports | Alan |
+| SCRUM-74 — Reports: Create New Report | Alan |
+| SCRUM-75 — Reports: Visualization | Alan |
 
 #### Minutes from Previous Meeting
 
@@ -289,6 +291,7 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 - Product Backlog, Sprint Backlog, Retrospective Summary, Burndown Charts, and Sprint Test Plan sections written up
 - Order submission now writes to sales reporting and decrements inventory atomically
 - Manager Display's menu item view, add, and update screens completed
+- Manager Display's reports view, new report creation, and visualization completed
 
 **Tasks Completed:**
 
@@ -316,6 +319,9 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 | SCRUM-89 — Burndown Charts | Andy | yes |
 | SCRUM-50 — Everyone updates their Jira statuses and logs time spent | Will | yes |
 | SCRUM-90 — Sprint Test Plan | Will | yes |
+| SCRUM-73 — Reports: View Existing Reports | Alan | yes |
+| SCRUM-74 — Reports: Create New Report | Alan | yes |
+| SCRUM-75 — Reports: Visualization | Alan | yes |
 
 #### Before The Next Meeting
 

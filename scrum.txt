@@ -38,9 +38,9 @@ SCRUM-69 | Review existing cashier features                          | Will   | 
 SCRUM-70 | Menu Item View                                            | Andy   | Completed
 SCRUM-71 | Menu Item Add                                             | Andy   | Completed
 SCRUM-72 | Menu Item Update                                          | Andy   | Completed
-SCRUM-73 | Reports: View Existing Reports                            | Alan   | Not completed (carried over)
-SCRUM-74 | Reports: Create New Report                                | Alan   | Not completed (carried over)
-SCRUM-75 | Reports: Visualization                                    | Alan   | Not completed (carried over)
+SCRUM-73 | Reports: View Existing Reports                            | Alan   | Completed
+SCRUM-74 | Reports: Create New Report                                | Alan   | Completed
+SCRUM-75 | Reports: Visualization                                    | Alan   | Completed
 SCRUM-76 | Jira Board Planning                                       | Elisa  | Completed
 SCRUM-77 | Subtask Assigning                                         | Elisa  | Completed
 SCRUM-79 | Cashier Display PR 1                                      | Elisa  | Completed

@@ -566,45 +566,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-30 — Manager Display**
-  - Status: [ ] To Do (1/7 subtasks done)
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 8
-  - Est. time / Actual time: TBD / TBD
-  - Description: Office-use dashboard for sales reporting and inventory management; simplified version of the Project 2 manager interface. Familiar end user, keyboard-and-mouse input, private regular screen in an office setting.
-  - Acceptance criteria:
-    - Users can view, add, and update menu items and prices
-    - Users can view and create multiple day-to-day reports
-    - At least one report is presented as a visualization
-
-- **SCRUM-73 — Reports: View Existing Reports**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can view a list of day-to-day reports already generated
-
-- **SCRUM-74 — Reports: Create New Report**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-73
-  - Story points: 5
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can generate a new report covering a selected day/date range
-    - At least the day-to-day reports needed for sales/inventory are supported
-
-- **SCRUM-75 — Reports: Visualization**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-74
-  - Story points: 5
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - At least one report is rendered as a chart/visualization, not just a table
+_None yet._
 
 ### Done by Meeting 1
 
@@ -625,4 +587,42 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-30 — Manager Display**
+  - Status: [x] Done (7/7 subtasks done)
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 8
+  - Est. time / Actual time: TBD / TBD
+  - Description: Office-use dashboard for sales reporting and inventory management; simplified version of the Project 2 manager interface. Familiar end user, keyboard-and-mouse input, private regular screen in an office setting.
+  - Acceptance criteria:
+    - Users can view, add, and update menu items and prices
+    - Users can view and create multiple day-to-day reports
+    - At least one report is presented as a visualization
+
+- **SCRUM-73 — Reports: View Existing Reports**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can view a list of day-to-day reports already generated
+
+- **SCRUM-74 — Reports: Create New Report**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-73
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can generate a new report covering a selected day/date range
+    - At least the day-to-day reports needed for sales/inventory are supported
+
+- **SCRUM-75 — Reports: Visualization**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-74
+  - Story points: 5
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - At least one report is rendered as a chart/visualization, not just a table
