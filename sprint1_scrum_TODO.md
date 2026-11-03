@@ -376,17 +376,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-29 — Cashier Display**
-  - Status: [ ] To Do (2/5 subtasks done)
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 8
-  - Est. time / Actual time: TBD / TBD
-  - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
-  - Acceptance criteria:
-    - Users can submit orders
-    - Screen represents the real-world cashier/behind-the-counter view
-    - Every submitted order directly affects sales reporting and inventory in the database
+_None yet._
 
 ### Done by Meeting 1
 
@@ -442,6 +432,18 @@ _None yet._
     - Works with touch input on a behind-the-counter layout
 
 ### Done by Meeting 3
+
+**SCRUM-29 — Cashier Display**
+  - Status: [x] Done (5/5 subtasks done)
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 8
+  - Est. time / Actual time: TBD / TBD
+  - Description: Behind-the-counter employee screen for taking customer orders; simplified version of the Project 2 cashier interface. Experienced power user, touch input, private screen behind the counter.
+  - Acceptance criteria:
+    - Users can submit orders
+    - Screen represents the real-world cashier/behind-the-counter view
+    - Every submitted order directly affects sales reporting and inventory in the database
 
 **SCRUM-44 — Written Materials**
 
