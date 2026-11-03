@@ -15,8 +15,24 @@
     </div>
   </header>
   <main>
-    <div class="card"><p class="empty">Coming soon: inventory, menu, employees, and reports.</p></div>
+    <section class="card manager-menu" aria-labelledby="menu-heading">
+      <div class="manager-menu-header">
+        <h2 id="menu-heading">Menu items</h2>
+        <button id="refresh-menu" type="button">Refresh menu</button>
+      </div>
+      <p id="menu-status" class="status" role="status" aria-live="polite">Loading menu...</p>
+      <div class="manager-menu-scroll" role="region" aria-label="Menu items" tabindex="0">
+        <table id="menu-table" hidden>
+          <caption>Current drinks and prices</caption>
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Price</th></tr>
+          </thead>
+          <tbody id="menu-items"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <script src="/user-badge.js"></script>
+  <script src="/manager.js"></script>
 </body>
 </html>

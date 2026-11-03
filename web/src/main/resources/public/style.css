@@ -140,3 +140,14 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .status.ok { color: var(--success); }
 .status.error { color: var(--error); }
 .empty { color: var(--muted); }
+
+/* Manager menu view */
+.manager-menu-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.manager-menu-header h2 { margin: 0; }
+.manager-menu-scroll { overflow-x: auto; }
+.manager-menu table { width: 100%; border-collapse: collapse; }
+.manager-menu caption { text-align: left; color: var(--muted); padding: 0 0 12px; }
+.manager-menu th, .manager-menu td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.manager-menu th { background: var(--accent); }
+.manager-menu th:last-child, .manager-menu td:last-child { text-align: right; white-space: nowrap; }
+.manager-menu button:focus-visible, .manager-menu-scroll:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
