@@ -24,8 +24,47 @@ API routes (in `src/main/java/Server.java`):
 | `GET /oauth/logout` | clears the session |
 | `GET /api/me` | signed-in user's `{email, name}`, or 401 |
 
-`src/main/java/database.java` is the same query code from the JavaFX app.
-The only change is that the connection URL now comes from `DB_URL`.
+`src/main/java/database.java` reuses the JavaFX query code, with the connection
+URL read from `DB_URL` and inventory deduction added to web checkout.
+
+## Checkout inventory (SCRUM-68)
+
+Checkout saves sales and deducts inventory in one transaction. Each drink uses:
+
+- One unit of every ingredient and supply linked through `drink_ingredient`.
+- One extra unit for each selected topping, even when already in the recipe.
+- One sugar-syrup unit for nonzero sweetness; none for 0%.
+- One ice unit for Less or Regular ice; none for No Ice.
+
+Sweetness and ice use their configured inventory links; a null link consumes
+nothing. Quantities are whole servings, not proportional to the selected level.
+Requirements are totaled across the order. Conditional stock updates prevent
+overselling during concurrent checkout. Insufficient stock or a save failure
+rolls back all stock changes and sales inserts; the cashier retains the cart.
+This change does not add inventory deduction to the legacy JavaFX application.
+Product-usage reports still estimate recipe ingredients only, excluding extras.
+
+### Manual verification
+
+Use a development database with the existing schema and known stock. These
+checkout checks write sales and consume stock; do not run them on the shared
+database without approval. Do not reseed or run destructive setup scripts.
+
+1. Record stock for a drink's recipe, selected toppings, sugar syrup, and ice.
+2. Check out two drinks sharing ingredients, including a topping already in
+   one recipe. Verify aggregated stock deductions and matching `sales_history`
+   and `sale_topping` records under the returned order id.
+3. Compare orders with 0% versus nonzero sweetness, and No Ice versus Less or
+   Regular ice. Verify the rules above.
+4. Attempt an order requiring more than available stock. Verify an error,
+   unchanged stock for every ingredient, no new sales/toppings, and retained cart.
+5. On isolated test data, submit competing orders for the last available stock.
+   Verify that only orders with enough stock succeed and stock never goes negative.
+6. To verify rollback after deduction, use a development-only failure fixture
+   that rejects a sales insert. Verify neither stock nor sales changes persist.
+
+Build validation: run `mvn package` from `web/`. No automated database tests
+are included; the checks above require a configured development database.
 
 ## Configuration
 
