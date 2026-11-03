@@ -483,8 +483,8 @@ _None yet._
   - Acceptance criteria:
     - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
     - Actual time spent is logged on tickets that have been worked
-   
-  - **SCRUM-86 — Retrospective Summary**
+
+- **SCRUM-86 — Retrospective Summary**
   - Status: [x] Done
   - Priority: Medium
   - Dependencies: TBD
@@ -494,15 +494,15 @@ _None yet._
     - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
     - Pasted into `sprint1_materials_template.md`'s Retrospective Summary section
 
-  - **SCRUM-89 — Burndown Charts**
-    - Status: [x] Done
-    - Priority: Medium
-    - Dependencies: TBD
-    - Story points: TBD
-    - Est. time / Actual time: TBD / TBD
-    - Acceptance criteria:
-      - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
-      - Product burndown chart (ideal + actual) generated and pasted in
+- **SCRUM-89 — Burndown Charts**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
+    - Product burndown chart (ideal + actual) generated and pasted in
 
 
 **SCRUM-29 — Cashier Display**
