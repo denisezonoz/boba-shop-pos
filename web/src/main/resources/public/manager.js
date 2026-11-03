@@ -5,7 +5,11 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
-const money = (value) => `$${Number(value).toFixed(2)}`;
+const moneyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+const money = (value) => moneyFormatter.format(Number(value));
 
 async function api(path) {
   const response = await fetch(path);
