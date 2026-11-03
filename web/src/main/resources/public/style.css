@@ -202,6 +202,30 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
   display: none !important;
 }
 
+.manager-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+.manager-tab {
+  margin-bottom: -2px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 2px solid transparent;
+}
+
+.manager-tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--pink-strong);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+
+.manager-tab-panel {
+  display: grid;
+  gap: 18px;
+}
+
 .summary-heading {
   display: flex;
   align-items: center;

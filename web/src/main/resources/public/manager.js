@@ -375,6 +375,32 @@ function showReport(entry) {
   setStatus(`${entry.report.name} for ${entry.period}; report runs are kept only for this browser session.`, 'ok');
 }
 
+const dashboardTabs = [...document.querySelectorAll('[role="tab"]')];
+
+function activateDashboardTab(selectedTab, moveFocus = false) {
+  for (const tab of dashboardTabs) {
+    const isSelected = tab === selectedTab;
+    tab.setAttribute('aria-selected', String(isSelected));
+    tab.tabIndex = isSelected ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !isSelected;
+  }
+  if (moveFocus) selectedTab.focus();
+}
+
+dashboardTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateDashboardTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    let nextIndex;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % dashboardTabs.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + dashboardTabs.length) % dashboardTabs.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = dashboardTabs.length - 1;
+    else return;
+    event.preventDefault();
+    activateDashboardTab(dashboardTabs[nextIndex], true);
+  });
+});
+
 $('report-form').addEventListener('submit', generateReport);
 $('refresh-summary').addEventListener('click', loadSalesSummary);
 renderGeneratedReports();
