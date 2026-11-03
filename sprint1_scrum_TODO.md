@@ -355,18 +355,6 @@ Due: Nov 2, 2026
 
 ### Backlog
 
-**SCRUM-44 — Written Materials**
-
-- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
-    - Actual time spent is logged on tickets that have been worked
-
 **SCRUM-29 — Cashier Display**
   - Status: [ ] To Do (2/5 subtasks done)
   - Priority: Medium
@@ -441,6 +429,18 @@ _None yet._
 ## ANDY
 
 ### Backlog
+
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-50 — Everyone updates their Jira statuses and logs time spent**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Every team member's tickets reflect their real current status (To Do / In Progress / Done) before each meeting
+    - Actual time spent is logged on tickets that have been worked
 
 **SCRUM-29 — Cashier Display**
 
