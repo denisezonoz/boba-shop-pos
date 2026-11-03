@@ -1,10 +1,87 @@
-// Read-only manager menu view, using the same menu endpoint as the cashier.
+// Manager menu view and creation form.
 (function () {
   const refreshButton = document.getElementById('refresh-menu');
   const status = document.getElementById('menu-status');
   const table = document.getElementById('menu-table');
   const rows = document.getElementById('menu-items');
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const form = document.getElementById('add-menu-item');
+  const saveButton = document.getElementById('save-menu-item');
+  const reloadIngredients = document.getElementById('reload-ingredients');
+  const ingredientChoices = document.getElementById('ingredient-choices');
+  const addStatus = document.getElementById('add-menu-status');
+  let ingredientsReady = false;
+  let saving = false;
+
+  async function loadIngredients() {
+    ingredientsReady = false;
+    saveButton.disabled = true;
+    reloadIngredients.disabled = true;
+    ingredientChoices.textContent = 'Loading ingredients...';
+    try {
+      const response = await fetch('/api/inventory', { cache: 'no-store' });
+      if (!response.ok) throw new Error(response.status === 401 ? 'Sign in and reload the page.' : 'Could not load ingredients.');
+      const items = await response.json();
+      if (!Array.isArray(items)) throw new Error('Unexpected inventory response.');
+      ingredientChoices.replaceChildren();
+      for (const item of items) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'ingredientIds';
+        checkbox.value = item.id;
+        label.append(checkbox, document.createTextNode(item.name));
+        ingredientChoices.appendChild(label);
+      }
+      ingredientsReady = items.length > 0;
+      if (!ingredientsReady) ingredientChoices.textContent = 'No inventory items available. Add inventory before creating a drink.';
+    } catch (error) {
+      ingredientChoices.textContent = `${error.message} Use Reload ingredients to retry.`;
+    } finally {
+      reloadIngredients.disabled = false;
+      saveButton.disabled = !ingredientsReady || saving;
+    }
+  }
+
+  async function addMenuItem(event) {
+    event.preventDefault();
+    if (saving || !ingredientsReady || !form.reportValidity()) return;
+    const ingredientIds = [...ingredientChoices.querySelectorAll('input:checked')].map(input => Number(input.value));
+    const name = document.getElementById('item-name').value.trim();
+    const category = document.getElementById('item-category').value.trim();
+    addStatus.className = 'status error';
+    if (!name || !category || ingredientIds.length === 0) {
+      addStatus.textContent = 'Enter a name and category, and select at least one ingredient or supply.';
+      return;
+    }
+    saving = true;
+    saveButton.disabled = true;
+    reloadIngredients.disabled = true;
+    addStatus.className = 'status';
+    addStatus.textContent = 'Saving menu item...';
+    try {
+      const response = await fetch('/api/menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, category, price: document.getElementById('item-price').value, ingredientIds }),
+      });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.error || `Request failed (${response.status}).`);
+      }
+      form.reset();
+      addStatus.className = 'status ok';
+      addStatus.textContent = `${name} added successfully.`;
+      await loadMenu();
+    } catch (error) {
+      addStatus.className = 'status error';
+      addStatus.textContent = `Could not confirm the save. ${error.message} Check Refresh menu before retrying.`;
+    } finally {
+      saving = false;
+      saveButton.disabled = !ingredientsReady;
+      reloadIngredients.disabled = false;
+    }
+  }
 
   async function loadMenu() {
     refreshButton.disabled = true;
@@ -42,5 +119,8 @@
   }
 
   refreshButton.addEventListener('click', loadMenu);
+  reloadIngredients.addEventListener('click', loadIngredients);
+  form.addEventListener('submit', addMenuItem);
   loadMenu();
+  loadIngredients();
 })();
