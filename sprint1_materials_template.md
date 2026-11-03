@@ -83,133 +83,231 @@
 
 ### SCRUM Meeting 1 for ProjectName
 
-**Prepared by:**
+**Prepared by:** Elisa Bibb
 
-**Meeting Date:**
+**Meeting Date:** October 28, 2026
 
 #### Meeting Attendees
 
--
--
--
--
+- Denise
+- Will
+- Alan
+- Andy
+- Elisa
 
 #### Meeting Agenda Items
 
--
+- Finalize the Sprint 1 product backlog and break it into subtasks
+- Assign subtasks to each team member (Elisa, Denise, Will, Andy, Alan)
+- Confirm GitHub repo setup and base website deployment status
+- Review the required interface views (Portal Hub, Cashier Screen, Manager Dashboard) and the Google OAuth login requirement
+- Set the SCRUM meeting schedule for the rest of Sprint 1
 
 #### Status Update Since Last Meeting
 
 **Accomplishments:**
 
--
+- GitHub repo created, base project structure committed, and the base website deployed live on Render
+- Sprint 1 backlog finalized on the Jira board with subtasks broken out and assigned to every team member
+- Cashier Display groundwork started: current-order editing implemented and Project 2 cashier features reviewed
+- Cashier Display's Submit Order action implemented
+- Project 2 manager interface features reviewed for the new Manager Display
+- Meeting 1 documented and all 3 Sprint 1 SCRUM meetings scheduled
 
 **Tasks Completed:**
 
 | Task Description | Assigned to | Completed? (yes/no) |
 | --- | --- | --- |
-|  |  |  |
-|  |  |  |
+| SCRUM-77 — Subtask Assigning | Elisa | yes |
+| SCRUM-41 — GitHub Repo Setup | Elisa | yes |
+| SCRUM-43 — Sprint 1 Repo Todo | Elisa | yes |
+| SCRUM-76 — Jira Board Planning | Elisa | yes |
+| SCRUM-54 — Archive Old Code Files | Elisa | yes |
+| SCRUM-45 — Meeting 1 Documentation | Elisa | yes |
+| SCRUM-48 — Meeting Scheduling | Elisa | yes |
+| SCRUM-40 — User story planning (finish Scrum board) | Denise | yes |
+| SCRUM-42 — Task Assigning (assign subtasks to everyone) | Denise | yes |
+| SCRUM-52 — Make Base Program Outline | Denise | yes |
+| SCRUM-53 — Deploy Base Website on Render | Denise | yes |
+| SCRUM-62 — Add Editing Items in Current Order | Will | yes |
+| SCRUM-69 — Review existing cashier features | Will | yes |
+| SCRUM-67 — Submit Order Action | Andy | yes |
+| SCRUM-64 — Review existing manager features | Alan | yes |
 
 #### Before The Next Meeting
 
 **Plans:**
 
--
+- Elisa: acquire Google OAuth API variables (SCRUM-58); test the Portal Hub (SCRUM-57); review the first Cashier Display PR (SCRUM-79); begin implementing the Google OAuth backend (SCRUM-59) and frontend (SCRUM-61); document Meeting 1 and schedule the remaining meetings (SCRUM-45, SCRUM-48)
+- Denise: finish deploying and polishing the Portal Hub (SCRUM-55, SCRUM-56)
+- Will: finish the remaining Cashier Display subtasks — post-checkout order summary (SCRUM-65), frontend styling (SCRUM-63), order entry UI (SCRUM-66)
+- Andy: wire order submission to sales reporting and inventory (SCRUM-68)
+- Alan: build out the Manager Display's menu item view (SCRUM-70) and start the reports view (SCRUM-73)
 
 **Task Assignments:**
 
 | Task Description | Assigned to |
 | --- | --- |
-|  |  |
-|  |  |
+| SCRUM-58 — Acquire Google OAuth API variables | Elisa |
+| SCRUM-57 — Test Portal Hub | Elisa |
+| SCRUM-79 — Cashier Display PR 1 | Elisa |
+| SCRUM-59 — Implement Google OAuth Backend | Elisa |
+| SCRUM-61 — Implement Google OAuth Frontend | Elisa |
+| SCRUM-45 — Meeting 1 Documentation | Elisa |
+| SCRUM-48 — Meeting Scheduling | Elisa |
+| SCRUM-55 — Base Portal Hub Deployed | Denise |
+| SCRUM-56 — UI Polishing | Denise |
+| SCRUM-65 — Display Order Summary after Checkout | Will |
+| SCRUM-63 — Cashier Frontend Styling | Will |
+| SCRUM-66 — Build Order Entry UI | Will |
+| SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy |
+| SCRUM-70 — Menu Item View | Alan |
+| SCRUM-73 — Reports: View Existing Reports | Alan |
 
 #### Minutes from Previous Meeting
 
-> Summarize discussion in paragraph form from the previous meeting (NOT this current meeting).
->
-> - Note: this does not apply for the first sprint's first meeting.
+N/A, first meeting.
 
 ---
 
 ### SCRUM Meeting 2 for ProjectName
 
-**Prepared by:**
+**Prepared by:** Elisa Bibb
 
-**Meeting Date:**
+**Meeting Date:** October 30, 2026
 
 #### Meeting Attendees
 
--
--
--
--
+- Denise
+- Will
+- Alan
+- Andy
+- Elisa
 
 #### Meeting Agenda Items
 
--
+- Check status of Google OAuth variable setup and Portal Hub testing
+- Review progress on the Cashier Display PR
+- Check in on Manager Display and remaining Cashier Display subtasks
+- Confirm Portal Hub deployment and UI polish are finished
 
 #### Status Update Since Last Meeting
 
 **Accomplishments:**
 
--
+- Google OAuth API variables (Client ID, Client Secret, redirect URIs) acquired and stored in `.env`
+- Portal Hub tested against the full rubric checklist
+- First Cashier Display PR reviewed
+- Portal Hub deployment finalized and UI polish completed
+- Cashier Display order-entry UI, post-checkout order summary, and frontend styling completed
+- Meeting 2 documented
 
 **Tasks Completed:**
 
 | Task Description | Assigned to | Completed? (yes/no) |
 | --- | --- | --- |
-|  |  |  |
-|  |  |  |
+| SCRUM-58 — Acquire Google OAuth API variables | Elisa | yes |
+| SCRUM-57 — Test Portal Hub | Elisa | yes |
+| SCRUM-79 — Cashier Display PR 1 | Elisa | yes |
+| SCRUM-46 — Meeting 2 Documentation | Elisa | yes |
+| SCRUM-55 — Base Portal Hub Deployed | Denise | yes |
+| SCRUM-56 — UI Polishing | Denise | yes |
+| SCRUM-65 — Display Order Summary after Checkout | Will | yes |
+| SCRUM-63 — Cashier Frontend Styling | Will | yes |
+| SCRUM-66 — Build Order Entry UI | Will | yes |
 
 #### Before The Next Meeting
 
 **Plans:**
 
--
+- Elisa: finish implementing the Google OAuth backend (SCRUM-59) and frontend (SCRUM-61) — carried over from Meeting 1; document Meeting 3, write Sprint 2 Planning, paste meeting docs into the template, and write up the Product/Sprint Backlog sections (SCRUM-47, SCRUM-49, SCRUM-51, SCRUM-87, SCRUM-88)
+- Denise: test the full Google OAuth flow end-to-end (SCRUM-60); update the Render environment variables (SCRUM-84); start the retrospective summary and burndown charts (SCRUM-86, SCRUM-89)
+- Will: keep Jira statuses and time spent up to date (SCRUM-50); write the Sprint Test Plan (SCRUM-90)
+- Andy: wire order submission to sales reporting and inventory (SCRUM-68) — carried over from Meeting 1
+- Alan: finish the Manager Display's menu item view (SCRUM-70) and reports view (SCRUM-73) — carried over from Meeting 1
 
 **Task Assignments:**
 
 | Task Description | Assigned to |
 | --- | --- |
-|  |  |
-|  |  |
+| SCRUM-59 — Implement Google OAuth Backend | Elisa |
+| SCRUM-61 — Implement Google OAuth Frontend | Elisa |
+| SCRUM-47 — Meeting 3 Documentation | Elisa |
+| SCRUM-49 — Sprint 2 Planning | Elisa |
+| SCRUM-51 — Meeting Documentation in Template | Elisa |
+| SCRUM-87 — Product Backlog | Elisa |
+| SCRUM-88 — Sprint Backlog | Elisa |
+| SCRUM-60 — Test Google OAuth | Denise |
+| SCRUM-84 — Update Render env variables | Denise |
+| SCRUM-86 — Retrospective Summary | Denise |
+| SCRUM-89 — Burndown Charts | Denise |
+| SCRUM-50 — Everyone updates their Jira statuses and logs time spent | Will |
+| SCRUM-90 — Sprint Test Plan | Will |
+| SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy |
+| SCRUM-70 — Menu Item View | Alan |
+| SCRUM-73 — Reports: View Existing Reports | Alan |
 
 #### Minutes from Previous Meeting
 
-> Summarize discussion in paragraph form from the previous meeting (NOT this current meeting).
+In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke parent cards into subtasks, assigning at least one subtask to every member (Elisa, Denise, Will, Andy, Alan). Elisa confirmed the GitHub repository was set up with the base project structure committed, and archived outdated code left over from the previous project. Denise reported that the base website outline was built and deployed live on Render. Will and Andy reviewed the existing Project 2 cashier features and began implementing current-order editing and the submit-order action for the new Cashier Display, while Alan reviewed the existing Project 2 manager features to scope the new Manager Display. The team also discussed the required interface views (Portal Hub, Cashier Screen, Manager Dashboard) and the Google OAuth login requirement, and set the schedule for the remaining Sprint 1 SCRUM meetings.
 
 ---
 
 ### SCRUM Meeting 3 for ProjectName
 
-**Prepared by:**
+**Prepared by:** Elisa Bibb
 
-**Meeting Date:**
+**Meeting Date:** November 2, 2026
 
 #### Meeting Attendees
 
--
--
--
--
+- Denise
+- Will
+- Alan
+- Andy
+- Elisa
 
 #### Meeting Agenda Items
 
--
+- Confirm Google OAuth backend/frontend are implemented, tested, and gating the Cashier/Manager/Kitchen pages
+- Final status check on every member's Sprint 1 backlog items ahead of submission
+- Review the GitHub release and live portal link before submission
+- Discuss the Sprint 1 retrospective (what went well, what didn't, process changes)
+- Set the Sprint 2 SCRUM meeting schedule
 
 #### Status Update Since Last Meeting
 
 **Accomplishments:**
 
--
+- Google OAuth backend and frontend implemented: consent flow, session handling, and sign-in gating on Cashier/Manager/Kitchen
+- Session id rotated on sign-in, sign-in restricted to an email allowlist, and a one-click sign-out button added
+- Signed-in user's name/profile picture (or "Guest") now shown in the page header
+- First Google OAuth PR reviewed; OAuth flow tested end-to-end and Render environment variables updated for production
+- Meeting 3 documented, meeting docs pasted into the template, and Sprint 2 planning started
+- Product Backlog, Sprint Backlog, Retrospective Summary, Burndown Charts, and Sprint Test Plan sections written up
 
 **Tasks Completed:**
 
 | Task Description | Assigned to | Completed? (yes/no) |
 | --- | --- | --- |
-|  |  |  |
-|  |  |  |
+| SCRUM-59 — Implement Google OAuth Backend | Elisa | yes |
+| SCRUM-61 — Implement Google OAuth Frontend | Elisa | yes |
+| SCRUM-81 — Session ID fix | Elisa | yes |
+| SCRUM-82 — Allow list fix | Elisa | yes |
+| SCRUM-83 — Profile Feature | Elisa | yes |
+| SCRUM-85 — Add sign-out Capability | Elisa | yes |
+| SCRUM-47 — Meeting 3 Documentation | Elisa | yes |
+| SCRUM-49 — Sprint 2 Planning | Elisa | yes |
+| SCRUM-51 — Meeting Documentation in Template | Elisa | yes |
+| SCRUM-87 — Product Backlog | Elisa | yes |
+| SCRUM-88 — Sprint Backlog | Elisa | yes |
+| SCRUM-80 — Google OAuth PR Review 1 | Denise | yes |
+| SCRUM-60 — Test Google OAuth | Denise | yes |
+| SCRUM-84 — Update Render env variables | Denise | yes |
+| SCRUM-86 — Retrospective Summary | Denise | yes |
+| SCRUM-89 — Burndown Charts | Denise | yes |
+| SCRUM-50 — Everyone updates their Jira statuses and logs time spent | Will | yes |
+| SCRUM-90 — Sprint Test Plan | Will | yes |
 
 #### Before The Next Meeting
 
@@ -226,7 +324,7 @@
 
 #### Minutes from Previous Meeting
 
-> Summarize discussion in paragraph form from the previous meeting (NOT this current meeting).
+In Meeting 2, the team confirmed that the Google OAuth API variables had been acquired and stored in the environment configuration, and that the Portal Hub had been tested against the full rubric checklist. Elisa reported that the first Cashier Display pull request had been reviewed and that Meeting 2 had been documented. Denise confirmed the Portal Hub was fully deployed on Render with UI polish completed, and picked up testing the full OAuth flow, updating Render's environment variables for production, and starting the retrospective summary and burndown charts. Will reported that the Cashier Display's order-entry UI, post-checkout order summary, and frontend styling were all completed, and took on keeping everyone's Jira statuses current and writing the Sprint Test Plan. The team discussed remaining work on the Manager Display and the Google OAuth backend/frontend implementation heading into the final push before the Sprint 1 deadline.
 
 ---
 
