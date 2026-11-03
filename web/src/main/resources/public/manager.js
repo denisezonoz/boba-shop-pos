@@ -19,6 +19,29 @@ function setStatus(message, kind = '') {
   $('report-status').className = `status ${kind}`;
 }
 
+async function loadSalesSummary() {
+  const button = $('refresh-summary');
+  button.disabled = true;
+  $('summary-status').textContent = 'Loading sales totals…';
+  $('summary-status').className = 'status';
+  try {
+    const summary = await api('/api/manager/summary');
+    $('total-sales').textContent = money(summary.totalSales);
+    $('total-orders').textContent = Number(summary.totalOrders).toLocaleString();
+    $('average-order').textContent = money(summary.averageOrder);
+    $('past-hour-sales').textContent = money(summary.pastHourSales);
+    $('past-hour-orders').textContent =
+      `${Number(summary.pastHourOrders).toLocaleString()} orders`;
+    $('summary-status').textContent = 'Sales totals are up to date.';
+    $('summary-status').className = 'status ok';
+  } catch (error) {
+    $('summary-status').textContent = `Could not load sales totals: ${error.message}`;
+    $('summary-status').className = 'status error';
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function dateValue(date) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 10);
@@ -328,6 +351,8 @@ function showReport(entry) {
 }
 
 $('report-form').addEventListener('submit', generateReport);
+$('refresh-summary').addEventListener('click', loadSalesSummary);
 renderGeneratedReports();
 updateDateControls();
+loadSalesSummary();
 loadReportTypes();

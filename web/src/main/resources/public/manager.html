@@ -15,6 +15,33 @@
     </div>
   </header>
   <main class="manager-reports">
+    <section class="manager-summary" aria-label="Sales summary">
+      <div class="summary-heading">
+        <h2>Sales summary</h2>
+        <button id="refresh-summary" type="button">Refresh totals</button>
+      </div>
+      <p id="summary-status" class="status" role="status" aria-live="polite">Loading sales summary…</p>
+      <div class="summary-metrics">
+        <article class="card summary-metric">
+          <h3>Total sales</h3>
+          <p id="total-sales" class="summary-value">—</p>
+        </article>
+        <article class="card summary-metric">
+          <h3>Total orders</h3>
+          <p id="total-orders" class="summary-value">—</p>
+        </article>
+        <article class="card summary-metric">
+          <h3>Average order</h3>
+          <p id="average-order" class="summary-value">—</p>
+        </article>
+        <article class="card summary-metric">
+          <h3>Sales in past hour</h3>
+          <p id="past-hour-sales" class="summary-value">—</p>
+          <p id="past-hour-orders" class="summary-detail"></p>
+        </article>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Available reports</h2>
       <p class="empty">Choose a report and date range. Reports are read-only and use the latest sales and inventory data.</p>

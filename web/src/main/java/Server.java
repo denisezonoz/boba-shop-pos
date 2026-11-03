@@ -4,6 +4,7 @@ import io.javalin.http.staticfiles.Location;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -102,6 +103,7 @@ public final class Server {
 
         app.get("/api/health", ctx -> ctx.json(Map.of("status", "ok")));
         app.get("/api/menu", ctx -> withDatabase(ctx, db -> ctx.json(db.getMenuItems())));
+        app.get("/api/manager/summary", Server::getManagerSummary);
         app.get("/api/manager/reports", Server::getManagerReports);
         app.get("/api/manager/reports/{reportType}", Server::getManagerReport);
         app.get("/api/options", Server::getOptions);
@@ -124,6 +126,26 @@ public final class Server {
         });
 
         app.start(port);
+    }
+
+    /**
+     * GET /api/manager/summary: returns lifetime sales KPIs and the rolling past-hour total.
+     */
+    private static void getManagerSummary(Context ctx) throws SQLException {
+        withDatabase(ctx, db -> {
+            database.SalesHistorySummary summary = db.getSalesHistorySummary();
+            database.SalesSummary recent = db.getSalesWithinPastHour();
+            BigDecimal averageOrder = summary.getTotalOrders() == 0
+                    ? BigDecimal.ZERO
+                    : summary.getTotalSales().divide(
+                            BigDecimal.valueOf(summary.getTotalOrders()), 2, RoundingMode.HALF_UP);
+            ctx.json(Map.of(
+                    "totalSales", summary.getTotalSales(),
+                    "totalOrders", summary.getTotalOrders(),
+                    "averageOrder", averageOrder,
+                    "pastHourSales", recent.getSalesTotal(),
+                    "pastHourOrders", recent.getOrderCount()));
+        });
     }
 
     /**
