@@ -223,7 +223,7 @@ N/A, first meeting.
 - Elisa: finish implementing the Google OAuth backend (SCRUM-59) and frontend (SCRUM-61) — carried over from Meeting 1; document Meeting 3, write Sprint 2 Planning, paste meeting docs into the template, and write up the Product/Sprint Backlog sections (SCRUM-47, SCRUM-49, SCRUM-51, SCRUM-87, SCRUM-88)
 - Denise: test the full Google OAuth flow end-to-end (SCRUM-60); update the Render environment variables (SCRUM-84)
 - Will: keep Jira statuses and time spent up to date (SCRUM-50); write the Sprint Test Plan (SCRUM-90)
-- Andy: wire order submission to sales reporting and inventory (SCRUM-68) — carried over from Meeting 1; finish the Manager Display's menu item view (SCRUM-70); start the retrospective summary and burndown charts (SCRUM-86, SCRUM-89)
+- Andy: wire order submission to sales reporting and inventory (SCRUM-68) — carried over from Meeting 1; finish the Manager Display's menu item view, add, and update screens (SCRUM-70, SCRUM-71, SCRUM-72); start the retrospective summary and burndown charts (SCRUM-86, SCRUM-89)
 - Alan: finish the reports view (SCRUM-73) — carried over from Meeting 1
 
 **Task Assignments:**
@@ -243,6 +243,8 @@ N/A, first meeting.
 | SCRUM-90 — Sprint Test Plan | Will |
 | SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy |
 | SCRUM-70 — Menu Item View | Andy |
+| SCRUM-71 — Menu Item Add | Andy |
+| SCRUM-72 — Menu Item Update | Andy |
 | SCRUM-86 — Retrospective Summary | Andy |
 | SCRUM-89 — Burndown Charts | Andy |
 | SCRUM-73 — Reports: View Existing Reports | Alan |
@@ -286,6 +288,7 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 - Meeting 3 documented, meeting docs pasted into the template, and Sprint 2 planning started
 - Product Backlog, Sprint Backlog, Retrospective Summary, Burndown Charts, and Sprint Test Plan sections written up
 - Order submission now writes to sales reporting and decrements inventory atomically
+- Manager Display's menu item view, add, and update screens completed
 
 **Tasks Completed:**
 
@@ -306,6 +309,9 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 | SCRUM-60 — Test Google OAuth | Denise | yes |
 | SCRUM-84 — Update Render env variables | Denise | yes |
 | SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy | yes |
+| SCRUM-70 — Menu Item View | Andy | yes |
+| SCRUM-71 — Menu Item Add | Andy | yes |
+| SCRUM-72 — Menu Item Update | Andy | yes |
 | SCRUM-86 — Retrospective Summary | Andy | yes |
 | SCRUM-89 — Burndown Charts | Andy | yes |
 | SCRUM-50 — Everyone updates their Jira statuses and logs time spent | Will | yes |
