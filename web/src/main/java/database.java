@@ -440,7 +440,7 @@ public final class database implements AutoCloseable {
     }
 
     /**
-     * Retrieves hourly sales and tips for store hours on the selected date.
+     * Retrieves hourly sales and tips for every hour on the selected date.
      *
      * @param date report date
      * @return hourly sales
@@ -455,7 +455,7 @@ public final class database implements AutoCloseable {
         String query = "SELECT hour.hour, COUNT(DISTINCT sale.order_id) AS order_count, "
                 + "COALESCE(SUM(sale.total_price), 0) AS sales_total, "
                 + "COALESCE(SUM(sale.tip_amount), 0) AS tips_total "
-                + "FROM generate_series(11, 22) AS hour(hour) "
+                + "FROM generate_series(0, 23) AS hour(hour) "
                 + "LEFT JOIN sales_history AS sale "
                 + "ON sale.sale_date >= ?::date "
                 + "AND sale.sale_date < ?::date + INTERVAL '1 day' "

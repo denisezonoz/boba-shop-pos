@@ -132,6 +132,24 @@ function reportPeriod(report) {
   };
 }
 
+function validateReportData(report, data) {
+  if (!Array.isArray(data)) {
+    throw new Error('The server returned invalid report data.');
+  }
+  if (report.id !== 'x-report') return;
+
+  const isHourlyBucket = (record, hour) =>
+    Number(record.hour) === hour
+    && Number.isFinite(Number(record.orderCount))
+    && Number.isFinite(Number(record.salesTotal))
+    && Number.isFinite(Number(record.tipsTotal));
+  if (data.length !== 24 || !data.every(isHourlyBucket)) {
+    throw new Error(
+      'The X Report needs 24 hourly buckets. Stop the running server, recompile, and restart it.',
+    );
+  }
+}
+
 async function generateReport(event) {
   event.preventDefault();
   const report = state.selectedReport;
@@ -153,7 +171,7 @@ async function generateReport(event) {
     const result = await api(
       `/api/manager/reports/${encodeURIComponent(report.id)}?${period.query.toString()}`,
     );
-    if (!Array.isArray(result.data)) throw new Error('The server returned invalid report data.');
+    validateReportData(report, result.data);
     const entry = {
       id: `${Date.now()}-${state.generated.length}`,
       report,
@@ -196,7 +214,7 @@ function renderGeneratedReports() {
 
 function tableColumns(reportId) {
   return {
-    'hourly-sales': [
+    'x-report': [
       ['Hour', 'hourLabel'],
       ['Orders', 'orderCount'],
       ['Sales', 'salesTotal'],
@@ -244,7 +262,7 @@ function renderReportTable(report, data) {
     columns.forEach(([, key]) => {
       const cell = document.createElement('td');
       const value = record[key];
-      cell.textContent = key === 'salesTotal' || key === 'tipsTotal'
+      cell.textContent = key === 'salesTotal' || key === 'tipsTotal' || key === 'averageOrder'
         ? money(value)
         : String(value ?? '');
       row.appendChild(cell);
@@ -267,15 +285,16 @@ function renderReportChart(report, data) {
     return;
   }
 
-  const usesSales = report.id === 'hourly-sales' || report.id === 'sales-by-drink';
+  const isHourlySales = report.id === 'x-report' || report.id === 'hourly-sales';
+  const usesSales = isHourlySales || report.id === 'sales-by-drink';
   const isUsage = report.id === 'inventory-usage';
   if (!usesSales && !isUsage) {
     $('report-chart-container').hidden = true;
     return;
   }
 
-  const entries = data.slice(0, 14).map((record) => ({
-    label: report.id === 'hourly-sales' ? record.hourLabel : record.name,
+  const entries = data.map((record) => ({
+    label: isHourlySales ? String(record.hour).padStart(2, '0') : record.name,
     value: Number(usesSales ? record.salesTotal : record.unitsUsed),
   }));
   const width = 760;
@@ -338,10 +357,12 @@ function renderReportChart(report, data) {
     'text-anchor': 'middle',
     class: 'chart-axis-label',
   });
-  xLabel.textContent = report.id === 'hourly-sales' ? 'Store hour' : 'Item';
+  xLabel.textContent = isHourlySales ? 'Hour of day (24-hour clock)' : 'Item';
   svg.append(yLabel, xLabel);
 
-  $('report-chart-title').textContent = `${report.name} visualization${data.length > 14 ? ' (first 14 results)' : ''}`;
+  $('report-chart-title').textContent = isHourlySales
+    ? `${report.name} hourly sales histogram`
+    : `${report.name} visualization${data.length > 14 ? ' (first 14 results)' : ''}`;
   chart.appendChild(svg);
   $('report-chart-container').hidden = false;
 }

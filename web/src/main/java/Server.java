@@ -157,9 +157,9 @@ public final class Server {
             Map<String, Object> response = new HashMap<>();
             response.put("reports", List.of(
                     Map.of(
-                            "id", "hourly-sales",
-                            "name", "Daily sales by hour",
-                            "description", "Order counts, sales, and tips for each store hour.",
+                            "id", "x-report",
+                            "name", "X Report",
+                            "description", "Hourly order counts, sales, and tips for a selected day.",
                             "dateMode", "single"),
                     Map.of(
                             "id", "sales-by-drink",
@@ -168,8 +168,8 @@ public final class Server {
                             "dateMode", "range"),
                     Map.of(
                             "id", "inventory-usage",
-                            "name", "Inventory usage",
-                            "description", "Estimated ingredient usage over a selected date range.",
+                            "name", "Product usage",
+                            "description", "Estimated inventory ingredients used over a selected date range.",
                             "dateMode", "range")));
             response.put("latestSaleDate", latestSaleDate == null ? null : latestSaleDate.toString());
             ctx.json(response);
@@ -182,6 +182,13 @@ public final class Server {
     private static void getManagerReport(Context ctx) throws SQLException {
         String reportType = ctx.pathParam("reportType");
         switch (reportType) {
+            case "x-report" -> {
+                LocalDate date = parseReportDate(ctx.queryParam("date"), "date");
+                withDatabase(ctx, db -> ctx.json(Map.of(
+                        "type", reportType,
+                        "date", date.toString(),
+                        "data", db.getHourlySales(date))));
+            }
             case "hourly-sales" -> {
                 LocalDate date = parseReportDate(ctx.queryParam("date"), "date");
                 withDatabase(ctx, db -> ctx.json(Map.of(
