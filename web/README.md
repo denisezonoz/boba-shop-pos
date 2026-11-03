@@ -18,6 +18,7 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/health` | `{"status":"ok"}` |
 | `GET /api/menu` | drinks |
 | `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
+| `PATCH /api/menu/{id}` | updates a drink's name and price; requires sign-in |
 | `GET /api/inventory` | ingredient choices; requires sign-in |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
@@ -90,6 +91,21 @@ Manual checks on an approved development database:
 
 Access uses the existing signed-in staff session; separate manager roles are
 not currently modeled. No schema migration or JavaFX changes are required.
+
+## Updating menu items (SCRUM-72)
+
+Choose **Edit** beside a drink in Manager Dashboard, change its name and/or
+price, and select **Save changes**. The table refreshes after saving. **Cancel**
+closes the form without writing changes. Category, recipe links, stock, and
+historical sale prices are preserved. Prices follow the same limits as creation.
+
+On an approved development database, verify name-only, price-only, and combined
+changes persist after reloading. Try blank names, invalid prices, and a duplicate
+name; rejected updates must preserve the original record and keep the form open.
+Verify Cancel performs no write, missing ids return 404, and signed-out requests
+return 401. Reload Cashier to see current menu values; checkout uses current
+server prices. Separate manager roles and concurrent-edit conflict detection
+are not implemented; the latest successful update wins.
 
 ## Configuration
 

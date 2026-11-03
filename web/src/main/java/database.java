@@ -352,6 +352,25 @@ public final class database implements AutoCloseable {
         }
     }
 
+    /**
+     * Updates only a drink's name and price, preserving its category and recipe.
+     *
+     * @param id drink id
+     * @param name replacement name
+     * @param price replacement price
+     * @return whether the drink exists and was updated
+     * @throws SQLException if the update fails
+     */
+    public boolean updateDrinkDetails(int id, String name, BigDecimal price) throws SQLException {
+        String query = "UPDATE drink SET name = ?, price = ? WHERE drink_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setBigDecimal(2, price);
+            statement.setInt(3, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     // Add corresponding ingredients with new drink item
 
     /**

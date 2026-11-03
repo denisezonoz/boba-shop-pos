@@ -201,9 +201,10 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .manager-menu caption { text-align: left; color: var(--muted); padding: 0 0 12px; }
 .manager-menu th, .manager-menu td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
 .manager-menu th { background: var(--accent); }
-.manager-menu th:last-child, .manager-menu td:last-child { text-align: right; white-space: nowrap; }
+.manager-menu .menu-price { text-align: right; white-space: nowrap; }
 .manager-menu button:focus-visible, .manager-menu-scroll:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .manager-add-form { display: grid; gap: 10px; max-width: 680px; margin: 20px 0; }
+.manager-add-form[hidden] { display: none; }
 .manager-add-form h3 { margin: 0; }
 .manager-add-form > input { font: inherit; padding: 10px; border: 1px solid var(--border); border-radius: 8px; width: 100%; }
 .manager-add-form fieldset { border: 1px solid var(--border); border-radius: 8px; min-width: 0; }

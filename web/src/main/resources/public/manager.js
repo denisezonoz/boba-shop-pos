@@ -12,6 +12,64 @@
   const addStatus = document.getElementById('add-menu-status');
   let ingredientsReady = false;
   let saving = false;
+  const editForm = document.getElementById('edit-menu-item');
+  const editName = document.getElementById('edit-item-name');
+  const editPrice = document.getElementById('edit-item-price');
+  const updateButton = document.getElementById('update-menu-item');
+  const cancelEdit = document.getElementById('cancel-menu-edit');
+  const editStatus = document.getElementById('edit-menu-status');
+  let editingId = null;
+  let updating = false;
+
+  function startEditing(item) {
+    if (updating) return;
+    editingId = item.id;
+    editName.value = item.name;
+    editPrice.value = item.price;
+    editForm.hidden = false;
+    editStatus.textContent = '';
+    editName.focus();
+  }
+
+  async function updateMenuItem(event) {
+    event.preventDefault();
+    if (updating || editingId === null || !editForm.reportValidity()) return;
+    const name = editName.value.trim();
+    editStatus.className = 'status error';
+    if (!name) {
+      editStatus.textContent = 'Name is required.';
+      return;
+    }
+    updating = true;
+    updateButton.disabled = true;
+    cancelEdit.disabled = true;
+    editStatus.className = 'status';
+    editStatus.textContent = 'Saving changes...';
+    try {
+      const response = await fetch(`/api/menu/${editingId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, price: editPrice.value }),
+      });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.error || `Request failed (${response.status}).`);
+      }
+      editingId = null;
+      editForm.hidden = true;
+      editStatus.className = 'status ok';
+      editStatus.textContent = `${name} updated successfully.`;
+      await loadMenu();
+      refreshButton.focus();
+    } catch (error) {
+      editStatus.className = 'status error';
+      editStatus.textContent = `Could not confirm the update. ${error.message} Check Refresh menu before retrying.`;
+    } finally {
+      updating = false;
+      updateButton.disabled = false;
+      cancelEdit.disabled = false;
+    }
+  }
 
   async function loadIngredients() {
     ingredientsReady = false;
@@ -104,6 +162,15 @@
           cell.textContent = value;
           row.appendChild(cell);
         }
+        row.children[2].className = 'menu-price';
+        const actions = document.createElement('td');
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = 'Edit';
+        edit.setAttribute('aria-label', `Edit ${item.name}`);
+        edit.addEventListener('click', () => startEditing(item));
+        actions.appendChild(edit);
+        row.appendChild(actions);
         rows.appendChild(row);
       }
       table.hidden = items.length === 0;
@@ -121,6 +188,14 @@
   refreshButton.addEventListener('click', loadMenu);
   reloadIngredients.addEventListener('click', loadIngredients);
   form.addEventListener('submit', addMenuItem);
+  editForm.addEventListener('submit', updateMenuItem);
+  cancelEdit.addEventListener('click', () => {
+    if (updating) return;
+    editingId = null;
+    editForm.hidden = true;
+    editStatus.textContent = '';
+    refreshButton.focus();
+  });
   loadMenu();
   loadIngredients();
 })();
