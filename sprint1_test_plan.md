@@ -218,7 +218,7 @@ This plan outlines the steps in a repeatable way to verify every Sprint 1 item *
 | CSH-15 | SCRUM-29 | Submit order, then check database directly | Order record exists and matches the UI | [ ] |
 | CSH-16 | SCRUM-29 | Open `/cashier.html` signed out | Blocked (see AUTH-7) | [ ] |
 
-**Parent SCRUM-29 demo-ready when:** CSH-2 through CSH-15 pass. *(Currently 2/5 subtasks done: SCRUM-68 remains.)*
+**Parent SCRUM-29 demo-ready when:** CSH-2 through CSH-15 pass. *(Currently 5/5 subtasks done.)*
 
 ---
 
@@ -251,7 +251,7 @@ This plan outlines the steps in a repeatable way to verify every Sprint 1 item *
 | MGR-21 | SCRUM-75 | Verify chart data against the table/DB | Values match; axes and labels readable | [ ] |
 | MGR-22 | SCRUM-30 | Open `/manager.html` signed out | Blocked (see AUTH-8) | [ ] |
 
-**Parent SCRUM-30 demo-ready when:** MGR-2 through MGR-21 pass. *(Currently 1/7 subtasks done: SCRUM-70 through SCRUM-75 remain.)*
+**Parent SCRUM-30 demo-ready when:** MGR-2 through MGR-21 pass. *(Currently 7/7 subtasks done.)*
 
 ---
 
