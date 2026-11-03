@@ -15,6 +15,10 @@
     </div>
   </header>
   <main class="cashier-layout">
+    <nav class="category-filters card" aria-label="Drink categories">
+      <h2>Categories</h2>
+      <div id="category-filters"></div>
+    </nav>
     <section>
       <div id="menu"><p class="empty">Loading menu…</p></div>
     </section>
@@ -40,6 +44,14 @@
         <button class="primary" id="checkout" disabled>Checkout</button>
         <p class="status" id="status"></p>
       </div>
+      <section class="card checkout-summary" id="checkout-summary" aria-live="polite" hidden>
+        <div class="checkout-summary-header">
+          <h3 id="checkout-summary-title"></h3>
+          <button class="checkout-summary-close" id="close-checkout-summary" type="button" aria-label="Close order summary">×</button>
+        </div>
+        <ul class="checkout-summary-list" id="checkout-summary-list"></ul>
+        <div class="checkout-summary-total"><span>Total</span><span id="checkout-summary-total"></span></div>
+      </section>
     </aside>
   </main>
   <script src="/cashier.js"></script>

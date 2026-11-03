@@ -65,6 +65,14 @@ public final class Server {
     record OrderRequest(int employeeId, List<OrderLine> items) {
     }
 
+    /** Body of POST /api/menu. Ingredient ids include recipe supplies. */
+    record MenuItemRequest(String name, String category, BigDecimal price, List<Integer> ingredientIds) {
+    }
+
+    /** Body of PATCH /api/menu/{id}; category and recipe are preserved. */
+    record MenuItemUpdateRequest(String name, BigDecimal price) {
+    }
+
     /**
      * Starts the web server.
      *
@@ -106,6 +114,13 @@ public final class Server {
         app.get("/api/manager/summary", Server::getManagerSummary);
         app.get("/api/manager/reports", Server::getManagerReports);
         app.get("/api/manager/reports/{reportType}", Server::getManagerReport);
+        app.get("/api/inventory", ctx -> {
+            if (requireSignedIn(ctx)) {
+                withDatabase(ctx, db -> ctx.json(db.getInventory()));
+            }
+        });
+        app.post("/api/menu", Server::createMenuItem);
+        app.patch("/api/menu/{id}", Server::updateMenuItem);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
 
@@ -126,6 +141,102 @@ public final class Server {
         });
 
         app.start(port);
+    }
+
+    /** Rejects unauthenticated requests to manager endpoints with a JSON error. */
+    private static boolean requireSignedIn(Context ctx) {
+        if (ctx.sessionAttribute("userEmail") == null) {
+            ctx.status(401).json(Map.of("error", "Sign in before managing menu items."));
+            return false;
+        }
+        return true;
+    }
+
+    /** Updates the selected drink's name and price for a signed-in staff member. */
+    private static void updateMenuItem(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) {
+            return;
+        }
+        int id;
+        try {
+            id = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("A valid menu item id is required.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("A valid menu item id is required.");
+        }
+        MenuItemUpdateRequest request = ctx.bodyAsClass(MenuItemUpdateRequest.class);
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw new IllegalArgumentException("Name is required.");
+        }
+        BigDecimal price = request.price();
+        if (price == null || price.signum() < 0 || price.compareTo(new BigDecimal("999.99")) > 0
+                || price.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Price must be between 0.00 and 999.99 with at most two decimal places.");
+        }
+        final int drinkId = id;
+        withDatabase(ctx, db -> {
+            try {
+                if (!db.updateDrinkDetails(drinkId, request.name().trim(), price)) {
+                    ctx.status(404).json(Map.of("error", "This menu item no longer exists. Refresh the menu."));
+                    return;
+                }
+                ctx.json(Map.of("id", drinkId, "name", request.name().trim(), "price", price));
+            } catch (SQLException exception) {
+                if ("23505".equals(exception.getSQLState())) {
+                    ctx.status(409).json(Map.of("error", "A menu item with this name already exists."));
+                } else {
+                    throw exception;
+                }
+            }
+        });
+    }
+
+    /** Validates and saves a drink and its ingredient links in one transaction. */
+    private static void createMenuItem(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) {
+            return;
+        }
+        MenuItemRequest request = ctx.bodyAsClass(MenuItemRequest.class);
+        if (request == null || request.name() == null || request.name().isBlank()
+                || request.category() == null || request.category().isBlank()) {
+            throw new IllegalArgumentException("Name and category are required.");
+        }
+        BigDecimal price = request.price();
+        if (price == null || price.signum() < 0 || price.compareTo(new BigDecimal("999.99")) > 0
+                || price.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Price must be between 0.00 and 999.99 with at most two decimal places.");
+        }
+        List<Integer> ids = request.ingredientIds();
+        if (ids == null || ids.isEmpty()
+                || ids.stream().anyMatch(id -> id == null || id <= 0)
+                || new java.util.HashSet<>(ids).size() != ids.size()) {
+            throw new IllegalArgumentException("Select at least one ingredient; ingredient ids must be valid and unique.");
+        }
+        String name = request.name().trim();
+        String category = request.category().trim();
+        withDatabase(ctx, db -> {
+            Set<Integer> inventoryIds = new java.util.HashSet<>();
+            for (inventory_item item : db.getInventory()) {
+                inventoryIds.add(item.getId());
+            }
+            if (!inventoryIds.containsAll(ids)) {
+                throw new IllegalArgumentException("A selected ingredient no longer exists. Refresh the page and try again.");
+            }
+            try {
+                int id = db.insertDrinkWithIngredients(name, category, price, ids);
+                ctx.status(201).json(new menu_items(id, name, category, price));
+            } catch (SQLException exception) {
+                if ("23505".equals(exception.getSQLState())) {
+                    ctx.status(409).json(Map.of("error", "A menu item with this name already exists."));
+                } else if ("23503".equals(exception.getSQLState())) {
+                    ctx.status(400).json(Map.of("error", "A selected ingredient no longer exists. Refresh the page and try again."));
+                } else {
+                    throw exception;
+                }
+            }
+        });
     }
 
     /**

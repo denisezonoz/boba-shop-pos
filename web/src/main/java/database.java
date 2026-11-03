@@ -7,6 +7,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import java.math.BigDecimal;
 
 /**
@@ -347,6 +349,25 @@ public final class database implements AutoCloseable {
             statement.setBigDecimal(3, price);
             statement.setInt(4, id);
             statement.executeUpdate();
+        }
+    }
+
+    /**
+     * Updates only a drink's name and price, preserving its category and recipe.
+     *
+     * @param id drink id
+     * @param name replacement name
+     * @param price replacement price
+     * @return whether the drink exists and was updated
+     * @throws SQLException if the update fails
+     */
+    public boolean updateDrinkDetails(int id, String name, BigDecimal price) throws SQLException {
+        String query = "UPDATE drink SET name = ?, price = ? WHERE drink_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, name);
+            statement.setBigDecimal(2, price);
+            statement.setInt(3, id);
+            return statement.executeUpdate() == 1;
         }
     }
 
@@ -832,8 +853,9 @@ public final class database implements AutoCloseable {
     /**
      * Saves one checkout as a single order in one transaction.
      * Each drink becomes its own sales_history row sharing the same order id,
-     * and each topping is saved as a sale_topping row. If any insert fails,
-     * the whole order is rolled back.
+     * and each topping is saved as a sale_topping row. Required inventory is
+     * deducted in the same transaction. Insufficient stock or any failure
+     * rolls back both inventory deductions and sales inserts.
      *
      * @param employeeId cashier employee id
      * @param sales drinks in the order
@@ -858,6 +880,8 @@ public final class database implements AutoCloseable {
             for (SaleItem sale : sales) {
                 validateSaleExists(employeeId, sale);
             }
+
+            deductInventory(calculateInventoryRequirements(sales));
 
             int orderId;
             try (PreparedStatement statement = connection.prepareStatement(
@@ -907,7 +931,7 @@ public final class database implements AutoCloseable {
             }
             connection.commit();
             return orderId;
-        } catch (SQLException exception) {
+        } catch (SQLException | RuntimeException exception) {
             try {
                 connection.rollback();
             } catch (SQLException rollbackException) {
@@ -916,6 +940,66 @@ public final class database implements AutoCloseable {
             throw exception;
         } finally {
             connection.setAutoCommit(originalAutoCommit);
+        }
+    }
+
+    /**
+     * Totals whole servings needed by all drinks, including recipe supplies,
+     * additional toppings, and non-null sweetness and ice inventory links.
+     * A topping added to a recipe that already includes it uses an extra unit.
+     *
+     * @param sales validated drinks in the order
+     * @return inventory ids and required units, ordered by inventory id
+     * @throws SQLException if inventory requirements cannot be retrieved
+     */
+    private Map<Integer, Integer> calculateInventoryRequirements(List<SaleItem> sales) throws SQLException {
+        Map<Integer, Integer> requirements = new TreeMap<>();
+        String query = "SELECT item_id FROM drink_ingredient WHERE drink_id = ? "
+                + "UNION ALL SELECT item_id FROM topping WHERE topping_id = ANY(?) "
+                + "UNION ALL SELECT item_id FROM sweetness WHERE sweetness_id = ? AND item_id IS NOT NULL "
+                + "UNION ALL SELECT item_id FROM ice_level WHERE ice_level_id = ? AND item_id IS NOT NULL";
+
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            for (SaleItem sale : sales) {
+                statement.setInt(1, sale.getDrinkId());
+                java.sql.Array toppingIds = connection.createArrayOf("integer", sale.getToppingIds().toArray());
+                try {
+                    statement.setArray(2, toppingIds);
+                    statement.setInt(3, sale.getSweetnessId());
+                    statement.setInt(4, sale.getIceLevelId());
+                    try (ResultSet results = statement.executeQuery()) {
+                        while (results.next()) {
+                            requirements.merge(results.getInt("item_id"), 1, Math::addExact);
+                        }
+                    }
+                } finally {
+                    toppingIds.free();
+                }
+            }
+        }
+        return requirements;
+    }
+
+    /**
+     * Deducts aggregated requirements in a consistent order. Conditional updates
+     * prevent concurrent checkouts from consuming the same remaining stock.
+     * The caller owns the transaction and rolls back on failure.
+     *
+     * @param requirements inventory ids and required whole servings
+     * @throws SQLException if an item is missing, has insufficient stock, or an update fails
+     */
+    private void deductInventory(Map<Integer, Integer> requirements) throws SQLException {
+        String query = "UPDATE inventory SET stock = stock - ? WHERE item_id = ? AND stock >= ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            for (Map.Entry<Integer, Integer> entry : new TreeMap<>(requirements).entrySet()) {
+                statement.setInt(1, entry.getValue());
+                statement.setInt(2, entry.getKey());
+                statement.setInt(3, entry.getValue());
+                if (statement.executeUpdate() != 1) {
+                    throw new SQLException("Insufficient stock or missing inventory item " + entry.getKey()
+                            + "; this order requires " + entry.getValue() + " units. Order was not saved.");
+                }
+            }
         }
     }
 

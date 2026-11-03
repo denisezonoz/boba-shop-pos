@@ -20,6 +20,8 @@
 
 body {
   margin: 0;
+  width: 100vw;
+  overflow-x: hidden;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
@@ -108,17 +110,57 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 /* Cashier Screen */
 .cashier-layout {
   display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 20px;
+  max-width: 1680px;
+  grid-template-columns: 220px minmax(0, 1fr) 380px;
+  gap: 24px;
   align-items: start;
 }
-@media (max-width: 900px) { .cashier-layout { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) {
+  .cashier-layout { grid-template-columns: 170px minmax(0, 1fr); }
+  .cashier-layout > .stack { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  .stack > * + * { margin-top: 0; }
+}
+@media (max-width: 650px) {
+  .cashier-layout { grid-template-columns: 1fr; }
+  .category-filters { position: static; }
+  #category-filters { display: flex; gap: 8px; overflow-x: auto; }
+  .category-filter { flex: 0 0 auto; width: auto; }
+  .cashier-layout > .stack { grid-column: auto; grid-template-columns: 1fr; }
+}
 
-.category { margin-bottom: 20px; }
+.category {
+  --category-gradient: linear-gradient(90deg, var(--pink), var(--peach), var(--yellow));
+  margin-bottom: 20px;
+}
+.category[data-category-theme="milk-tea"] { --category-gradient: linear-gradient(90deg, #d8b08c, #9a6b45, #654321); }
+.category[data-category-theme="fruit-tea"] { --category-gradient: linear-gradient(90deg, #e7475e, #ff8a3d, #ffd34e); }
+.category[data-category-theme="matcha-tea"] { --category-gradient: linear-gradient(90deg, #d9edb5, #9fbd68, #426b36); }
+.category[data-category-theme="blended"] { --category-gradient: linear-gradient(90deg, #b99ad7, #e97878, #f2a06b, #79513b); }
+.category[data-category-theme="seasonal"] { --category-gradient: linear-gradient(90deg, #f7a34b, #9b542f, #704080); }
 .category h3 { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.menu-grid button { text-align: left; min-height: 72px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+.menu-grid button {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  min-height: 72px;
+  padding-bottom: 16px;
+}
+.menu-grid button::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  background: var(--category-gradient, linear-gradient(90deg, var(--pink), var(--peach), var(--yellow)));
+  content: "";
+}
 .menu-grid button small { display: block; color: var(--muted); margin-top: 4px; }
+.category-filters { position: sticky; top: 16px; }
+.category-filters h2 { margin: 0 0 12px; }
+#category-filters { display: grid; gap: 8px; }
+.category-filter { width: 100%; text-align: left; }
+.category-filter.selected { background: var(--pink); border-color: var(--pink-strong); font-weight: 600; }
 
 .option-group { margin-bottom: 14px; }
 .option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
@@ -133,6 +175,16 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .cart-item-edit:hover { border-color: transparent; text-decoration: underline; }
 .cart-item-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .cart-list button { padding: 2px 8px; }
+.checkout-summary { background: var(--peach); }
+.checkout-summary-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.checkout-summary h3 { margin: 0; font-size: 0.95rem; text-decoration: underline; }
+.checkout-summary-close { padding: 0; border: 0; background: transparent; color: #c0392b; font-size: 1.35rem; font-weight: 800; line-height: 1; }
+.checkout-summary-close:hover { border: 0; background: transparent; color: #a93226; }
+.checkout-summary-list { list-style: none; margin: 0; padding: 0; }
+.checkout-summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.checkout-summary-line > :last-child { white-space: nowrap; }
+.checkout-summary-modifier { padding-left: 14px; color: var(--muted); font-size: 0.9rem; }
+.checkout-summary-total { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-weight: 700; }
 .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.1rem; margin: 12px 0; }
 .stack > * + * { margin-top: 10px; }
 
@@ -331,3 +383,22 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
     padding: 8px;
   }
 }
+/* Manager menu view */
+.manager-menu-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.manager-menu-header h2 { margin: 0; }
+.manager-menu-scroll { overflow-x: auto; }
+.manager-menu table { width: 100%; border-collapse: collapse; }
+.manager-menu caption { text-align: left; color: var(--muted); padding: 0 0 12px; }
+.manager-menu th, .manager-menu td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.manager-menu th { background: var(--accent); }
+.manager-menu .menu-price { text-align: right; white-space: nowrap; }
+.manager-menu button:focus-visible, .manager-menu-scroll:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.manager-add-form { display: grid; gap: 10px; max-width: 680px; margin: 20px 0; }
+.manager-add-form[hidden] { display: none; }
+.manager-add-form h3 { margin: 0; }
+.manager-add-form > input { font: inherit; padding: 10px; border: 1px solid var(--border); border-radius: 8px; width: 100%; }
+.manager-add-form fieldset { border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+.manager-add-form fieldset p { color: var(--muted); }
+.manager-ingredients { display: grid; gap: 8px; max-height: 240px; overflow-y: auto; }
+.manager-ingredients label { display: flex; align-items: center; gap: 8px; }
+.manager-add-form input:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }

@@ -17,6 +17,9 @@ API routes (in `src/main/java/Server.java`):
 |---|---|
 | `GET /api/health` | `{"status":"ok"}` |
 | `GET /api/menu` | drinks |
+| `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
+| `PATCH /api/menu/{id}` | updates a drink's name and price; requires sign-in |
+| `GET /api/inventory` | ingredient choices; requires sign-in |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
 | `GET /oauth/login` | redirects to Google's consent screen |
@@ -24,8 +27,85 @@ API routes (in `src/main/java/Server.java`):
 | `GET /oauth/logout` | clears the session |
 | `GET /api/me` | signed-in user's `{email, name}`, or 401 |
 
-`src/main/java/database.java` is the same query code from the JavaFX app.
-The only change is that the connection URL now comes from `DB_URL`.
+`src/main/java/database.java` reuses the JavaFX query code, with the connection
+URL read from `DB_URL` and inventory deduction added to web checkout.
+
+## Checkout inventory (SCRUM-68)
+
+Checkout saves sales and deducts inventory in one transaction. Each drink uses:
+
+- One unit of every ingredient and supply linked through `drink_ingredient`.
+- One extra unit for each selected topping, even when already in the recipe.
+- One sugar-syrup unit for nonzero sweetness; none for 0%.
+- One ice unit for Less or Regular ice; none for No Ice.
+
+Sweetness and ice use their configured inventory links; a null link consumes
+nothing. Quantities are whole servings, not proportional to the selected level.
+Requirements are totaled across the order. Conditional stock updates prevent
+overselling during concurrent checkout. Insufficient stock or a save failure
+rolls back all stock changes and sales inserts; the cashier retains the cart.
+This change does not add inventory deduction to the legacy JavaFX application.
+Product-usage reports still estimate recipe ingredients only, excluding extras.
+
+### Manual verification
+
+Use a development database with the existing schema and known stock. These
+checkout checks write sales and consume stock; do not run them on the shared
+database without approval. Do not reseed or run destructive setup scripts.
+
+1. Record stock for a drink's recipe, selected toppings, sugar syrup, and ice.
+2. Check out two drinks sharing ingredients, including a topping already in
+   one recipe. Verify aggregated stock deductions and matching `sales_history`
+   and `sale_topping` records under the returned order id.
+3. Compare orders with 0% versus nonzero sweetness, and No Ice versus Less or
+   Regular ice. Verify the rules above.
+4. Attempt an order requiring more than available stock. Verify an error,
+   unchanged stock for every ingredient, no new sales/toppings, and retained cart.
+5. On isolated test data, submit competing orders for the last available stock.
+   Verify that only orders with enough stock succeed and stock never goes negative.
+6. To verify rollback after deduction, use a development-only failure fixture
+   that rejects a sales insert. Verify neither stock nor sales changes persist.
+
+Build validation: run `mvn package` from `web/`. No automated database tests
+are included; the checks above require a configured development database.
+
+## Adding menu items (SCRUM-71)
+
+In Manager Dashboard, enter a name, category, and price (0.00–999.99, at most
+two decimal places). Select at least one recipe ingredient or supply, including
+packaging that checkout should consume, then choose **Add menu item**. The
+drink and ingredient links save together, and the menu table refreshes.
+Extra toppings, sweetness, and ice are still chosen at checkout.
+
+Manual checks on an approved development database:
+
+- Add a uniquely named drink and verify it appears immediately, persists after
+  reloading, and appears in Cashier after reloading that page.
+- Verify blank fields, negative/out-of-range prices, excessive decimal places,
+  and missing ingredients are rejected. Duplicate names should show an error
+  without creating a second drink. Server-side duplicate matching follows the
+  database's case-sensitive unique-name constraint.
+- Verify selected links in `drink_ingredient` and check out the new drink to
+  confirm linked stock is deducted. These checks write database records.
+- While signed out, verify the two new routes return 401 without changes.
+
+Access uses the existing signed-in staff session; separate manager roles are
+not currently modeled. No schema migration or JavaFX changes are required.
+
+## Updating menu items (SCRUM-72)
+
+Choose **Edit** beside a drink in Manager Dashboard, change its name and/or
+price, and select **Save changes**. The table refreshes after saving. **Cancel**
+closes the form without writing changes. Category, recipe links, stock, and
+historical sale prices are preserved. Prices follow the same limits as creation.
+
+On an approved development database, verify name-only, price-only, and combined
+changes persist after reloading. Try blank names, invalid prices, and a duplicate
+name; rejected updates must preserve the original record and keep the form open.
+Verify Cancel performs no write, missing ids return 404, and signed-out requests
+return 401. Reload Cashier to see current menu values; checkout uses current
+server prices. Separate manager roles and concurrent-edit conflict detection
+are not implemented; the latest successful update wins.
 
 ## Configuration
 

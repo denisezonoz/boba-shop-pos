@@ -1,76 +1,92 @@
-SPRINT BOARD SNAPSHOT
-=====================
-All cards due: Nov 2, 2026
-Assignees: Denise, Elisa, Will, Andy, Alan
-Priority key: Highest (double up arrow), High (up arrow), Medium (=)
+TEAM 31 - CSCE 331 PROJECT 3 - ALL SCRUM ITEMS
+As of November 2, 2026
+(Titles ending in "..." were cut off in the Jira screenshots.)
 
+==================================================
+SPRINT 1 (ended November 2, 2026)
+==================================================
 
-IN PROGRESS
------------
+SCRUM-40 | User story planning (finish Scrum board)                  | Denise | Completed
+SCRUM-41 | GitHub Repo Setup                                         | Elisa  | Completed
+SCRUM-42 | Task Assigning (assign subtasks to everyone)              | Denise | Completed
+SCRUM-43 | Sprint 1 Repo Todo                                        | Elisa  | Completed
+SCRUM-45 | Meeting 1 Documentation                                   | Elisa  | Completed
+SCRUM-46 | Meeting 2 Documentation                                   | Elisa  | Completed
+SCRUM-47 | Meeting 3 Documentation                                   | Elisa  | Completed
+SCRUM-48 | Meeting Scheduling                                        | Elisa  | Completed
+SCRUM-49 | Sprint 2 Planning                                         | Elisa  | Completed
+SCRUM-50 | Everyone updates their Jira statuses and logs time spent  | Will   | Completed
+SCRUM-51 | Meeting Documentation in Template                         | Elisa  | Completed
+SCRUM-52 | Make Base Program Outline                                 | Denise | Completed
+SCRUM-53 | Deploy Base Website on Render                             | Denise | Completed
+SCRUM-54 | Archive Old Code Files                                    | Elisa  | Completed
+SCRUM-55 | Base Portal Hub Deployed                                  | Denise | Completed
+SCRUM-56 | UI Polishing                                              | Denise | Completed
+SCRUM-57 | Test Portal Hub                                           | Elisa  | Completed
+SCRUM-58 | Acquire Google OAuth API variables                        | Elisa  | Completed
+SCRUM-59 | Implement Google OAuth Backend                            | Elisa  | Completed
+SCRUM-60 | Test Google OAuth                                         | Denise | Completed
+SCRUM-61 | Implement Google OAuth Frontend                           | Elisa  | Completed
+SCRUM-62 | Add Editing Items in Current Order                        | Will   | Completed
+SCRUM-63 | Cashier Frontend Styling                                  | Will   | Completed
+SCRUM-64 | Review existing manager features                          | Alan   | Completed
+SCRUM-65 | Display Order Summary after Checkout                      | Will   | Completed
+SCRUM-66 | Build Order Entry UI                                      | Will   | Completed
+SCRUM-67 | Submit Order Action                                       | Andy   | Completed
+SCRUM-68 | Wire Order Submission to Sales Reporting & Inventory      | Andy   | Not completed (carried over)
+SCRUM-69 | Review existing cashier features                          | Will   | Completed
+SCRUM-70 | Menu Item View                                            | Alan   | Not completed (carried over)
+SCRUM-71 | Menu Item Add                                             | Andy   | Not completed (carried over)
+SCRUM-72 | Menu Item Update                                          | Andy   | Not completed (carried over)
+SCRUM-73 | Reports: View Existing Reports                            | Alan   | Not completed (carried over)
+SCRUM-74 | Reports: Create New Report                                | Alan   | Not completed (carried over)
+SCRUM-75 | Reports: Visualization                                    | Alan   | Not completed (carried over)
+SCRUM-76 | Jira Board Planning                                       | Elisa  | Completed
+SCRUM-77 | Subtask Assigning                                         | Elisa  | Completed
+SCRUM-79 | Cashier Display PR 1                                      | Elisa  | Completed
+SCRUM-80 | Google OAuth PR Review 1                                  | Denise | Completed
+SCRUM-81 | Session ID fix                                            | Elisa  | Completed
+SCRUM-82 | Allow list fix                                            | Elisa  | Completed
+SCRUM-83 | Profile Feature                                           | Elisa  | Completed
+SCRUM-84 | Update Render env variables                               | Denise | Completed
+SCRUM-85 | Add sign-out Capability                                   | Elisa  | Completed
+SCRUM-86 | Retrospective Summary                                     | Andy   | Completed
+SCRUM-87 | Product Backlog                                           | Elisa  | Completed
+SCRUM-88 | Sprint Backlog                                            | Elisa  | Completed
+SCRUM-89 | Burndown Charts                                           | Andy   | Completed
+SCRUM-90 | Sprint Test Plan                                          | Will   | Completed
 
-SCRUM-16  Portal Hub
-  Due: Nov 2, 2026 | Priority: High | Assignee: Denise
-  Subtasks (2/3 done):
-    [x] SCRUM-55  Base Portal Hub Deployed ............ Done   (Denise)
-    [x] SCRUM-56  UI Polishing ........................ Done   (Denise)
-    [ ] SCRUM-57  Test Portal Hub ..................... To Do  (Elisa)
+==================================================
+SPRINT 2 (due November 16, 2026)
+==================================================
 
+SCRUM-17 | Kitchen Display                    | Unassigned | To Do | Priority: High
+  SCRUM-24 | Kitchen Display: list open orders from...   | Elisa | To Do
+  SCRUM-25 | Kitchen Display: new orders appear...       | Will  | To Do
+  SCRUM-26 | Kitchen Display: mark order complete        | Will  | To Do
 
-OTHER CARDS (column not shown in screenshots)
----------------------------------------------
+SCRUM-31 | Customer Kiosk                     | Elisa      | To Do | Priority: Medium
+  SCRUM-33 | Menu endpoint: GET /menu returns item...    | Denise | To Do
+  SCRUM-34 | Menu screen: category tabs +...             | Denise | To Do
+  SCRUM-35 | Cart: add, remove, and edit items;...       | Elisa  | To Do
+  SCRUM-36 | Order endpoint: POST /orders save...        | Elisa  | To Do
+  SCRUM-37 | Checkout + confirmation scree...            | Denise | To Do
+  SCRUM-38 | Customization screen: size, sugar...        | Elisa  | To Do
+  SCRUM-39 | Kiosk visual design: theme, colors, larg... | Denise | To Do
 
-SCRUM-18  API: Google OAuth login
-  Due: Nov 2, 2026 | Story points: 5 | Priority: Medium | Assignee: Elisa
-  Subtasks (0/4 done):
-    [ ] SCRUM-58  Acquire Google OAuth API variables .. To Do  (Elisa)
-    [ ] SCRUM-61  Implement Google OAuth Frontend ..... To Do  (Elisa)
-    [ ] SCRUM-59  Implement Google OAuth Backend ...... To Do  (Elisa)
-    [ ] SCRUM-60  Test Google OAuth ................... To Do  (Elisa)
+SCRUM-20 | API: Weather display               | Andy       | To Do | Priority: Medium
+  (no subtasks)
 
-SCRUM-29  Cashier Display
-  Due: Nov 2, 2026 | Priority: Medium | Assignee: Will
-  No subtasks
+==================================================
+SPRINT 3 (due November 30, 2026)
+==================================================
 
-SCRUM-30  Manager Display
-  Due: Nov 2, 2026 | Priority: Medium | Assignee: Alan
-  No subtasks
+SCRUM-19 | API: Translation on ...            | Unassigned | To Do | Priority: Medium
+  SCRUM-27 | Translation: Express route that calls the... | Andy | Idea
+  SCRUM-28 | Translation: language selector ...           | Will | Idea
 
-SCRUM-32  Project Setup
-  Due: Nov 2, 2026 | Story points: 4 | Priority: Medium | Assignee: Elisa
-  Subtasks (1/4 done):
-    [~] SCRUM-40  User story planning ................. In Progress  (Denise)
-    [x] SCRUM-41  GitHub Repo Setup ................... Done         (Elisa)
-    [~] SCRUM-42  Task Assigning ...................... In Progress  (Denise)
-    [~] SCRUM-43  Sprint 1 Repo Todo .................. In Progress  (Elisa)
+SCRUM-21 | API: AI chatbot for men...         | Elisa      | To Do | Priority: Medium
+  (no subtasks)
 
-SCRUM-44  Written Materials
-  Due: Nov 2, 2026 | Story points: none | Priority: Medium | Assignee: Andy
-  Subtasks (0/7 done):
-    [ ] SCRUM-45  Schedule meeting: 15 min max, not on the day the backlog was set... ... To Do  (Elisa)
-    [ ] SCRUM-46  Write agenda as a bulleted list ........................................ To Do  (Elisa)
-    [ ] SCRUM-47  Take attendance + write minutes in paragraph form ...................... To Do  (Denise)
-    [ ] SCRUM-48  Fill in task assignment table (bordered) ............................... To Do  (Denise)
-    [ ] SCRUM-49  Mark "Previous meeting minutes: N/A, first meeting" .................... To Do  (Denise)
-    [ ] SCRUM-50  Everyone updates their Jira statuses and logs time spent... ............ To Do  (Andy)
-    [ ] SCRUM-51  Paste agenda, minutes, and table into the Sprint Materials Template appendi... ... To Do  (Denise)
-  (Titles ending in "..." were cut off on the board.)
-
-
-DONE
-----
-
-SCRUM-23  Deployment
-  Due: Nov 2, 2026 | Story points: 5 | Priority: Highest | Assignee: Denise
-  Subtasks (3/3 done):
-    [x] SCRUM-54  Archive Old Code Files .............. Done   (Elisa)
-    [x] SCRUM-52  Make Base Program Outline ........... Done   (Denise)
-    [x] SCRUM-53  Deploy Base Website on Render ....... Done   (Denise)
-
-
-SUMMARY BY ASSIGNEE (subtasks not yet done)
--------------------------------------------
-Andy: SCRUM-50
-Denise: SCRUM-40, 42, 47, 48, 49, 51
-Elisa: SCRUM-43, 45, 46, 57, 58, 59, 60, 61
-Will: (no open subtasks; owns SCRUM-29)
-Alan: (no open subtasks; owns SCRUM-30)
+SCRUM-22 | Accessibility                      | Will       | To Do | Priority: Medium
+  (no subtasks)
