@@ -396,7 +396,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: None
   - Story points: 3
-  - Est. time / Actual time: 3h / 4h
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - Cashier can change the quantity of or remove an item already added to the current order
     - Changes are reflected in the order total before checkout
@@ -418,7 +418,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: SCRUM-62
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
@@ -427,7 +427,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 0.5h / 0.5h
   - Acceptance criteria:
     - Layout is legible and usable via touch on a behind-the-counter screen
     - Visual style is consistent with the rest of the site (colors, fonts, spacing)
@@ -437,7 +437,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 5
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 3h / 2.5h
   - Acceptance criteria:
     - Cashier can browse/select menu items and add them to the current order
     - Works with touch input on a behind-the-counter layout
