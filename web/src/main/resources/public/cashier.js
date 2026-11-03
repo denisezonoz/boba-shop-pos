@@ -2,6 +2,7 @@
 
 const state = {
   menu: [],
+  selectedCategory: 'All',
   options: { sweetness: [], iceLevels: [], toppings: [], employees: [] },
   cart: [],      // { drink, sweetness, ice, toppings: [] }
   editing: null, // drink currently being customized
@@ -26,14 +27,59 @@ function setStatus(message, kind = '') {
 
 // ---- Menu ----
 
+function categoryTheme(category) {
+  const themes = {
+    'milk tea': 'milk-tea',
+    'fruit tea': 'fruit-tea',
+    'matcha tea': 'matcha-tea',
+    blended: 'blended',
+    seasonal: 'seasonal',
+  };
+  return themes[category.trim().toLowerCase()] || 'default';
+}
+
+function renderCategoryFilters() {
+  const categories = ['All', ...new Set(state.menu.map((drink) => drink.category))];
+  const filters = $('category-filters');
+  filters.innerHTML = '';
+
+  for (const category of categories) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = category;
+    button.className = 'category-filter';
+    button.dataset.category = category;
+    button.onclick = () => {
+      state.selectedCategory = category;
+      updateCategoryFilterSelection();
+      renderMenu();
+    };
+    filters.appendChild(button);
+  }
+
+  updateCategoryFilterSelection();
+}
+
+function updateCategoryFilterSelection() {
+  for (const filter of $('category-filters').querySelectorAll('.category-filter')) {
+    const isSelected = filter.dataset.category === state.selectedCategory;
+    filter.setAttribute('aria-pressed', String(isSelected));
+    filter.classList.toggle('selected', isSelected);
+  }
+}
+
 function renderMenu() {
   const byCategory = {};
-  for (const drink of state.menu) (byCategory[drink.category] ||= []).push(drink);
+  const visibleDrinks = state.selectedCategory === 'All'
+    ? state.menu
+    : state.menu.filter((drink) => drink.category === state.selectedCategory);
+  for (const drink of visibleDrinks) (byCategory[drink.category] ||= []).push(drink);
 
   $('menu').innerHTML = '';
   for (const [category, drinks] of Object.entries(byCategory)) {
     const section = document.createElement('div');
     section.className = 'category';
+    section.dataset.categoryTheme = categoryTheme(category);
     section.innerHTML = `<h3>${category}</h3><div class="menu-grid"></div>`;
     for (const drink of drinks) {
       const button = document.createElement('button');
@@ -162,6 +208,45 @@ function renderCart() {
   $('checkout').disabled = state.cart.length === 0;
 }
 
+function renderCheckoutSummary(orderId, cart) {
+  const summary = $('checkout-summary');
+  const list = $('checkout-summary-list');
+  list.innerHTML = '';
+  $('checkout-summary-title').textContent = `Order #${orderId} Summary`;
+
+  for (const line of cart) {
+    const drink = document.createElement('li');
+    drink.className = 'checkout-summary-line';
+    const drinkName = document.createElement('span');
+    drinkName.textContent = line.drink.name;
+    const drinkPrice = document.createElement('span');
+    drinkPrice.textContent = money(line.drink.price);
+    drink.append(drinkName, drinkPrice);
+    list.appendChild(drink);
+
+    const modifiers = [
+      `${line.sweetness.percent}% sweetness`,
+      `${line.ice.name} ice`,
+      ...line.toppings.map((topping) => topping.name),
+    ];
+    for (const [index, label] of modifiers.entries()) {
+      const modifier = document.createElement('li');
+      modifier.className = 'checkout-summary-line checkout-summary-modifier';
+      const modifierName = document.createElement('span');
+      modifierName.textContent = label;
+      const modifierPrice = document.createElement('span');
+      modifierPrice.textContent = index >= 2 ? money(line.toppings[index - 2].price) : '';
+      modifier.append(modifierName, modifierPrice);
+      list.appendChild(modifier);
+    }
+  }
+
+  $('checkout-summary-total').textContent = money(
+    cart.reduce((sum, line) => sum + lineTotal(line), 0),
+  );
+  summary.hidden = false;
+}
+
 async function checkout() {
   $('checkout').disabled = true;
   setStatus('Saving order…');
@@ -179,6 +264,7 @@ async function checkout() {
         })),
       }),
     });
+    renderCheckoutSummary(result.orderId, state.cart);
     state.cart = [];
     renderCart();
     setStatus(`Order #${result.orderId} saved.`, 'ok');
@@ -194,10 +280,12 @@ async function init() {
   $('add-to-order').onclick = addToOrder;
   $('cancel-customize').onclick = cancelCustomize;
   $('checkout').onclick = checkout;
+  $('close-checkout-summary').onclick = () => { $('checkout-summary').hidden = true; };
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     $('employee').innerHTML = state.options.employees
       .map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
+    renderCategoryFilters();
     renderMenu();
     renderCart();
   } catch (error) {

@@ -50,10 +50,10 @@ SCRUM-82 | Allow list fix                                            | Elisa  | 
 SCRUM-83 | Profile Feature                                           | Elisa  | Completed
 SCRUM-84 | Update Render env variables                               | Denise | Completed
 SCRUM-85 | Add sign-out Capability                                   | Elisa  | Completed
-SCRUM-86 | Retrospective Summary                                     | Denise | Completed
+SCRUM-86 | Retrospective Summary                                     | Andy   | Completed
 SCRUM-87 | Product Backlog                                           | Elisa  | Completed
 SCRUM-88 | Sprint Backlog                                            | Elisa  | Completed
-SCRUM-89 | Burndown Charts                                           | Denise | Completed
+SCRUM-89 | Burndown Charts                                           | Andy   | Completed
 SCRUM-90 | Sprint Test Plan                                          | Will   | Completed
 
 ==================================================

@@ -370,28 +370,6 @@ _None yet._
     - PR reviewed against the Google OAuth backend/frontend subtasks' acceptance criteria
     - Comments/change requests left, or PR approved and merged
 
-**SCRUM-44 — Written Materials**
-
-- **SCRUM-86 — Retrospective Summary**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
-    - Pasted into `sprint1_materials_template.md`'s Retrospective Summary section
-
-- **SCRUM-89 — Burndown Charts**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: TBD
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
-    - Product burndown chart (ideal + actual) generated and pasted in
-
 ---
 
 ## WILL
@@ -417,7 +395,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: None
   - Story points: 3
-  - Est. time / Actual time: 3h / 4h
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - Cashier can change the quantity of or remove an item already added to the current order
     - Changes are reflected in the order total before checkout
@@ -439,7 +417,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: SCRUM-62
   - Story points: 2
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 2h / 2h
   - Acceptance criteria:
     - After checkout, cashier sees a summary of the submitted order (items, quantities, total)
 
@@ -448,7 +426,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 3
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 0.5h / 0.5h
   - Acceptance criteria:
     - Layout is legible and usable via touch on a behind-the-counter screen
     - Visual style is consistent with the rest of the site (colors, fonts, spacing)
@@ -458,7 +436,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: TBD
   - Story points: 5
-  - Est. time / Actual time: TBD / TBD
+  - Est. time / Actual time: 3h / 2.5h
   - Acceptance criteria:
     - Cashier can browse/select menu items and add them to the current order
     - Works with touch input on a behind-the-counter layout
@@ -546,7 +524,27 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-44 — Written Materials**
+
+- **SCRUM-86 — Retrospective Summary**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
+    - Pasted into `sprint1_materials_template.md`'s Retrospective Summary section
+
+- **SCRUM-89 — Burndown Charts**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: TBD
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
+    - Product burndown chart (ideal + actual) generated and pasted in
 
 ---
 
