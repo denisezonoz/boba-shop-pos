@@ -471,20 +471,17 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-29 — Cashier Display**
+**SCRUM-30 — Manager Display**
 
-- **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
+- **SCRUM-70 — Menu Item View**
   - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: SCRUM-67
-  - Story points: 5
+  - Dependencies: TBD
+  - Story points: 3
   - Est. time / Actual time: TBD / TBD
   - Acceptance criteria:
-    - Every submitted order writes to the sales reporting data
-    - Every submitted order decrements inventory for the items ordered
-  - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
-
-**SCRUM-30 — Manager Display**
+    - Manager can see a list/table of current menu items and their prices
+    - Works with keyboard-and-mouse input on a regular office screen
 
 - **SCRUM-71 — Menu Item Add**
   - Status: [ ] To Do
@@ -520,7 +517,19 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-29 — Cashier Display**
+
+- **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-67
+  - Story points: 5
+  - Est. time / Actual time: 2hr / 1hr
+  - Acceptance criteria:
+    - Every submitted order writes to the sales reporting data
+    - Every submitted order decrements inventory for the items ordered
+  - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
+
 
 ### Done by Meeting 3
 
@@ -563,17 +572,7 @@ _None yet._
     - Users can view, add, and update menu items and prices
     - Users can view and create multiple day-to-day reports
     - At least one report is presented as a visualization
-
-- **SCRUM-70 — Menu Item View**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can see a list/table of current menu items and their prices
-    - Works with keyboard-and-mouse input on a regular office screen
-
+    - 
 - **SCRUM-73 — Reports: View Existing Reports**
   - Status: [ ] To Do
   - Priority: Medium
