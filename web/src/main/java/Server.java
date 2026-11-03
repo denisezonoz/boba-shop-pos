@@ -5,6 +5,7 @@ import io.javalin.http.staticfiles.Location;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -92,11 +93,17 @@ public final class Server {
             if (PROTECTED_PAGES.contains(ctx.path()) && ctx.sessionAttribute("userEmail") == null) {
                 ctx.redirect("/login.html");
                 ctx.skipRemainingHandlers();
+            } else if (ctx.path().startsWith("/api/manager/")
+                    && ctx.sessionAttribute("userEmail") == null) {
+                ctx.status(401).json(Map.of("error", "Not signed in"));
+                ctx.skipRemainingHandlers();
             }
         });
 
         app.get("/api/health", ctx -> ctx.json(Map.of("status", "ok")));
         app.get("/api/menu", ctx -> withDatabase(ctx, db -> ctx.json(db.getMenuItems())));
+        app.get("/api/manager/reports", Server::getManagerReports);
+        app.get("/api/manager/reports/{reportType}", Server::getManagerReport);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
 
@@ -117,6 +124,89 @@ public final class Server {
         });
 
         app.start(port);
+    }
+
+    /**
+     * GET /api/manager/reports: lists report types and the latest available sales date.
+     */
+    private static void getManagerReports(Context ctx) throws SQLException {
+        withDatabase(ctx, db -> {
+            LocalDate latestSaleDate = db.getSalesHistorySummary().getLastDate();
+            Map<String, Object> response = new HashMap<>();
+            response.put("reports", List.of(
+                    Map.of(
+                            "id", "hourly-sales",
+                            "name", "Daily sales by hour",
+                            "description", "Order counts, sales, and tips for each store hour.",
+                            "dateMode", "single"),
+                    Map.of(
+                            "id", "sales-by-drink",
+                            "name", "Sales by drink",
+                            "description", "Drink sales and order counts over a selected date range.",
+                            "dateMode", "range"),
+                    Map.of(
+                            "id", "inventory-usage",
+                            "name", "Inventory usage",
+                            "description", "Estimated ingredient usage over a selected date range.",
+                            "dateMode", "range")));
+            response.put("latestSaleDate", latestSaleDate == null ? null : latestSaleDate.toString());
+            ctx.json(response);
+        });
+    }
+
+    /**
+     * GET /api/manager/reports/{reportType}: runs a read-only report for the requested period.
+     */
+    private static void getManagerReport(Context ctx) throws SQLException {
+        String reportType = ctx.pathParam("reportType");
+        switch (reportType) {
+            case "hourly-sales" -> {
+                LocalDate date = parseReportDate(ctx.queryParam("date"), "date");
+                withDatabase(ctx, db -> ctx.json(Map.of(
+                        "type", reportType,
+                        "date", date.toString(),
+                        "data", db.getHourlySales(date))));
+            }
+            case "sales-by-drink" -> {
+                LocalDate start = parseReportDate(ctx.queryParam("startDate"), "startDate");
+                LocalDate end = parseReportDate(ctx.queryParam("endDate"), "endDate");
+                validateReportRange(start, end);
+                withDatabase(ctx, db -> ctx.json(Map.of(
+                        "type", reportType,
+                        "startDate", start.toString(),
+                        "endDate", end.toString(),
+                        "data", db.getSalesByItem(start, end))));
+            }
+            case "inventory-usage" -> {
+                LocalDate start = parseReportDate(ctx.queryParam("startDate"), "startDate");
+                LocalDate end = parseReportDate(ctx.queryParam("endDate"), "endDate");
+                validateReportRange(start, end);
+                withDatabase(ctx, db -> ctx.json(Map.of(
+                        "type", reportType,
+                        "startDate", start.toString(),
+                        "endDate", end.toString(),
+                        "data", db.getInventoryUsage(start, end))));
+            }
+            default -> throw new IllegalArgumentException("Unknown report type: " + reportType);
+        }
+    }
+
+    private static LocalDate parseReportDate(String value, String parameterName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("A " + parameterName + " is required.");
+        }
+        try {
+            return LocalDate.parse(value);
+        } catch (java.time.format.DateTimeParseException exception) {
+            throw new IllegalArgumentException(
+                    parameterName + " must be a valid date in YYYY-MM-DD format.", exception);
+        }
+    }
+
+    private static void validateReportRange(LocalDate start, LocalDate end) {
+        if (end.isBefore(start)) {
+            throw new IllegalArgumentException("The end date cannot be before the start date.");
+        }
     }
 
     /**

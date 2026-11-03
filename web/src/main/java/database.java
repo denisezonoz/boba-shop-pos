@@ -749,7 +749,7 @@ public final class database implements AutoCloseable {
         }
 
         List<TopSellingDrink> drinks = new ArrayList<>();
-        String query = "SELECT drink.name, COUNT(*) AS order_count, "
+        String query = "SELECT drink.name, COUNT(DISTINCT sale.order_id) AS order_count, "
                 + "SUM(sale.total_price) AS sales_total "
                 + "FROM sales_history AS sale "
                 + "JOIN drink ON drink.drink_id = sale.drink_id "

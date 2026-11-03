@@ -3,20 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manager Dashboard</title>
+  <title>Manager Reports</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header>
-    <h1>Manager Dashboard</h1>
+    <h1>Manager Reports</h1>
     <div class="header-right">
       <a href="/">← Portal</a>
       <div id="user-badge" class="user-badge"></div>
     </div>
   </header>
-  <main>
-    <div class="card"><p class="empty">Coming soon: inventory, menu, employees, and reports.</p></div>
+  <main class="manager-reports">
+    <section class="card">
+      <h2>Available reports</h2>
+      <p class="empty">Choose a report and date range. Reports are read-only and use the latest sales and inventory data.</p>
+      <div id="report-types" class="report-types">
+        <p class="empty">Loading reports…</p>
+      </div>
+      <form id="report-form" class="report-controls">
+        <label id="single-date-field">
+          Report date
+          <input id="report-date" type="date">
+        </label>
+        <label id="start-date-field">
+          From
+          <input id="report-start-date" type="date">
+        </label>
+        <label id="end-date-field">
+          Through
+          <input id="report-end-date" type="date">
+        </label>
+        <button id="generate-report" class="primary" type="submit" disabled>Generate report</button>
+      </form>
+      <p id="report-status" class="status" role="status" aria-live="polite">Loading reports…</p>
+    </section>
+
+    <section class="card" aria-labelledby="generated-heading">
+      <h2 id="generated-heading">Generated this session</h2>
+      <p class="empty">Select a report you have already run to view its results again. This list clears when you close or reload the page.</p>
+      <ul id="generated-reports" class="generated-reports"></ul>
+    </section>
+
+    <section id="report-results" class="card report-results" hidden>
+      <h2 id="report-results-title"></h2>
+      <div class="table-wrap">
+        <table class="manager-table">
+          <thead id="report-head"></thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+      <div id="report-chart-container" class="report-chart-container" hidden>
+        <h3 id="report-chart-title"></h3>
+        <div id="report-chart"></div>
+      </div>
+    </section>
   </main>
+  <script src="/manager.js"></script>
   <script src="/user-badge.js"></script>
 </body>
 </html>
