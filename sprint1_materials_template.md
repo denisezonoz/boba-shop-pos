@@ -141,8 +141,8 @@
 - Elisa: acquire Google OAuth API variables (SCRUM-58); test the Portal Hub (SCRUM-57); review the first Cashier Display PR (SCRUM-79); begin implementing the Google OAuth backend (SCRUM-59) and frontend (SCRUM-61); document Meeting 1 and schedule the remaining meetings (SCRUM-45, SCRUM-48)
 - Denise: finish deploying and polishing the Portal Hub (SCRUM-55, SCRUM-56)
 - Will: finish the remaining Cashier Display subtasks — post-checkout order summary (SCRUM-65), frontend styling (SCRUM-63), order entry UI (SCRUM-66)
-- Andy: wire order submission to sales reporting and inventory (SCRUM-68)
-- Alan: build out the Manager Display's menu item view (SCRUM-70) and start the reports view (SCRUM-73)
+- Andy: wire order submission to sales reporting and inventory (SCRUM-68); build out the Manager Display's menu item view (SCRUM-70)
+- Alan: start the reports view (SCRUM-73)
 
 **Task Assignments:**
 
@@ -161,7 +161,7 @@
 | SCRUM-63 — Cashier Frontend Styling | Will |
 | SCRUM-66 — Build Order Entry UI | Will |
 | SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy |
-| SCRUM-70 — Menu Item View | Alan |
+| SCRUM-70 — Menu Item View | Andy |
 | SCRUM-73 — Reports: View Existing Reports | Alan |
 
 #### Minutes from Previous Meeting
@@ -221,10 +221,10 @@ N/A, first meeting.
 **Plans:**
 
 - Elisa: finish implementing the Google OAuth backend (SCRUM-59) and frontend (SCRUM-61) — carried over from Meeting 1; document Meeting 3, write Sprint 2 Planning, paste meeting docs into the template, and write up the Product/Sprint Backlog sections (SCRUM-47, SCRUM-49, SCRUM-51, SCRUM-87, SCRUM-88)
-- Denise: test the full Google OAuth flow end-to-end (SCRUM-60); update the Render environment variables (SCRUM-84); start the retrospective summary and burndown charts (SCRUM-86, SCRUM-89)
+- Denise: test the full Google OAuth flow end-to-end (SCRUM-60); update the Render environment variables (SCRUM-84)
 - Will: keep Jira statuses and time spent up to date (SCRUM-50); write the Sprint Test Plan (SCRUM-90)
-- Andy: wire order submission to sales reporting and inventory (SCRUM-68) — carried over from Meeting 1
-- Alan: finish the Manager Display's menu item view (SCRUM-70) and reports view (SCRUM-73) — carried over from Meeting 1
+- Andy: wire order submission to sales reporting and inventory (SCRUM-68) — carried over from Meeting 1; finish the Manager Display's menu item view (SCRUM-70); start the retrospective summary and burndown charts (SCRUM-86, SCRUM-89)
+- Alan: finish the reports view (SCRUM-73) — carried over from Meeting 1
 
 **Task Assignments:**
 
@@ -239,12 +239,12 @@ N/A, first meeting.
 | SCRUM-88 — Sprint Backlog | Elisa |
 | SCRUM-60 — Test Google OAuth | Denise |
 | SCRUM-84 — Update Render env variables | Denise |
-| SCRUM-86 — Retrospective Summary | Denise |
-| SCRUM-89 — Burndown Charts | Denise |
 | SCRUM-50 — Everyone updates their Jira statuses and logs time spent | Will |
 | SCRUM-90 — Sprint Test Plan | Will |
 | SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy |
-| SCRUM-70 — Menu Item View | Alan |
+| SCRUM-70 — Menu Item View | Andy |
+| SCRUM-86 — Retrospective Summary | Andy |
+| SCRUM-89 — Burndown Charts | Andy |
 | SCRUM-73 — Reports: View Existing Reports | Alan |
 
 #### Minutes from Previous Meeting
@@ -285,6 +285,7 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 - First Google OAuth PR reviewed; OAuth flow tested end-to-end and Render environment variables updated for production
 - Meeting 3 documented, meeting docs pasted into the template, and Sprint 2 planning started
 - Product Backlog, Sprint Backlog, Retrospective Summary, Burndown Charts, and Sprint Test Plan sections written up
+- Order submission now writes to sales reporting and decrements inventory atomically
 
 **Tasks Completed:**
 
@@ -304,8 +305,9 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 | SCRUM-80 — Google OAuth PR Review 1 | Denise | yes |
 | SCRUM-60 — Test Google OAuth | Denise | yes |
 | SCRUM-84 — Update Render env variables | Denise | yes |
-| SCRUM-86 — Retrospective Summary | Denise | yes |
-| SCRUM-89 — Burndown Charts | Denise | yes |
+| SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory | Andy | yes |
+| SCRUM-86 — Retrospective Summary | Andy | yes |
+| SCRUM-89 — Burndown Charts | Andy | yes |
 | SCRUM-50 — Everyone updates their Jira statuses and logs time spent | Will | yes |
 | SCRUM-90 — Sprint Test Plan | Will | yes |
 

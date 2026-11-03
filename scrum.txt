@@ -33,9 +33,9 @@ SCRUM-64 | Review existing manager features                          | Alan   | 
 SCRUM-65 | Display Order Summary after Checkout                      | Will   | Completed
 SCRUM-66 | Build Order Entry UI                                      | Will   | Completed
 SCRUM-67 | Submit Order Action                                       | Andy   | Completed
-SCRUM-68 | Wire Order Submission to Sales Reporting & Inventory      | Andy   | Not completed (carried over)
+SCRUM-68 | Wire Order Submission to Sales Reporting & Inventory      | Andy   | Completed
 SCRUM-69 | Review existing cashier features                          | Will   | Completed
-SCRUM-70 | Menu Item View                                            | Alan   | Not completed (carried over)
+SCRUM-70 | Menu Item View                                            | Andy   | Not completed (carried over)
 SCRUM-71 | Menu Item Add                                             | Andy   | Not completed (carried over)
 SCRUM-72 | Menu Item Update                                          | Andy   | Not completed (carried over)
 SCRUM-73 | Reports: View Existing Reports                            | Alan   | Not completed (carried over)
