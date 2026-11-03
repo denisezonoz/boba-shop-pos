@@ -67,6 +67,10 @@ public final class Server {
     record MenuItemRequest(String name, String category, BigDecimal price, List<Integer> ingredientIds) {
     }
 
+    /** Body of PATCH /api/menu/{id}; category and recipe are preserved. */
+    record MenuItemUpdateRequest(String name, BigDecimal price) {
+    }
+
     /**
      * Starts the web server.
      *
@@ -107,6 +111,7 @@ public final class Server {
             }
         });
         app.post("/api/menu", Server::createMenuItem);
+        app.patch("/api/menu/{id}", Server::updateMenuItem);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
 
@@ -136,6 +141,47 @@ public final class Server {
             return false;
         }
         return true;
+    }
+
+    /** Updates the selected drink's name and price for a signed-in staff member. */
+    private static void updateMenuItem(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) {
+            return;
+        }
+        int id;
+        try {
+            id = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("A valid menu item id is required.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("A valid menu item id is required.");
+        }
+        MenuItemUpdateRequest request = ctx.bodyAsClass(MenuItemUpdateRequest.class);
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw new IllegalArgumentException("Name is required.");
+        }
+        BigDecimal price = request.price();
+        if (price == null || price.signum() < 0 || price.compareTo(new BigDecimal("999.99")) > 0
+                || price.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Price must be between 0.00 and 999.99 with at most two decimal places.");
+        }
+        final int drinkId = id;
+        withDatabase(ctx, db -> {
+            try {
+                if (!db.updateDrinkDetails(drinkId, request.name().trim(), price)) {
+                    ctx.status(404).json(Map.of("error", "This menu item no longer exists. Refresh the menu."));
+                    return;
+                }
+                ctx.json(Map.of("id", drinkId, "name", request.name().trim(), "price", price));
+            } catch (SQLException exception) {
+                if ("23505".equals(exception.getSQLState())) {
+                    ctx.status(409).json(Map.of("error", "A menu item with this name already exists."));
+                } else {
+                    throw exception;
+                }
+            }
+        });
     }
 
     /** Validates and saves a drink and its ingredient links in one transaction. */
