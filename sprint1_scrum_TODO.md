@@ -471,39 +471,9 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-30 — Manager Display**
-
-- **SCRUM-70 — Menu Item View**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: TBD
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can see a list/table of current menu items and their prices
-    - Works with keyboard-and-mouse input on a regular office screen
-
-- **SCRUM-71 — Menu Item Add**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-70
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can add a new menu item with a name and price
-    - New item appears in the menu item view immediately after saving
-
-- **SCRUM-72 — Menu Item Update**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-70
-  - Story points: 3
-  - Est. time / Actual time: TBD / TBD
-  - Acceptance criteria:
-    - Manager can edit an existing menu item's name and/or price
-    - Updated values persist and reflect in the menu item view
-
 ### Done by Meeting 1
+
+**SCRUM-29 — Cashier Display**
 
 - **SCRUM-67 — Submit Order Action**
   - Status: [x] Done
@@ -514,10 +484,6 @@ _None yet._
   - Acceptance criteria:
     - A clear "submit order" action finalizes and sends the current order
     - Submitted order is confirmed back to the cashier (success state)
-
-### Done by Meeting 2
-
-**SCRUM-29 — Cashier Display**
 
 - **SCRUM-68 — Wire Order Submission to Sales Reporting & Inventory**
   - Status: [ ] To Do
@@ -530,6 +496,27 @@ _None yet._
     - Every submitted order decrements inventory for the items ordered
   - Reviewer (if pushed): Elisa or Alan (backend/DB touch)
 
+### Done by Meeting 2
+
+- **SCRUM-70 — Menu Item View**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: TBD
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can see a list/table of current menu items and their prices
+    - Works with keyboard-and-mouse input on a regular office screen
+      
+- **SCRUM-71 — Menu Item Add**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-70
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can add a new menu item with a name and price
+    - New item appears in the menu item view immediately after saving
 
 ### Done by Meeting 3
 
@@ -554,6 +541,17 @@ _None yet._
   - Acceptance criteria:
     - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
     - Product burndown chart (ideal + actual) generated and pasted in
+
+- **SCRUM-72 — Menu Item Update**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-70
+  - Story points: 3
+  - Est. time / Actual time: TBD / TBD
+  - Acceptance criteria:
+    - Manager can edit an existing menu item's name and/or price
+    - Updated values persist and reflect in the menu item view
+
 
 ---
 
