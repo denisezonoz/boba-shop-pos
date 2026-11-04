@@ -415,11 +415,11 @@ _None yet._
 **SCRUM-17 — Kitchen Display**
 
 - **SCRUM-133 — Make Kitchen Display Base Outline**
-  - Status: [ ] To Do
+  - Status: [x] Done
   - Priority: Highest
   - Dependencies: None
   - Story points: 2
-  - Est. time / Actual time: 1h / TBD
+  - Est. time / Actual time: 1h / 1h
   - Acceptance criteria:
     - Base Kitchen Display page scaffolded (page shell, routing, layout grid for order tickets) with no real order data yet
     - Page loads and is reachable before any of the other Kitchen Display subtasks are built on top of it
