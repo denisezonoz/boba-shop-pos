@@ -327,14 +327,27 @@ In Meeting 1, the team finalized the Sprint 1 product backlog on Jira and broke 
 
 **Plans:**
 
--
+- Elisa: lead the Customer Kiosk (SCRUM-31) — build the cart (SCRUM-35), order endpoint (SCRUM-36), and customization screen (SCRUM-38); start the Kitchen Display's open-orders list (SCRUM-24)
+- Denise: build the Kiosk's menu endpoint (SCRUM-33) and menu screen (SCRUM-34), checkout + confirmation screen (SCRUM-37), and kiosk visual design (SCRUM-39)
+- Will: build the Kitchen Display's new-order notifications (SCRUM-25) and mark-order-complete action (SCRUM-26)
+- Andy: start the Weather Display API (SCRUM-20)
+- Alan: no Sprint 2 backlog items assigned yet — needs a subtask before Sprint 2 planning is finalized
 
 **Task Assignments:**
 
 | Task Description | Assigned to |
 | --- | --- |
-|  |  |
-|  |  |
+| SCRUM-24 — Kitchen Display: list open orders | Elisa |
+| SCRUM-35 — Cart: add, remove, and edit items | Elisa |
+| SCRUM-36 — Order endpoint: POST /orders | Elisa |
+| SCRUM-38 — Customization screen | Elisa |
+| SCRUM-33 — Menu endpoint: GET /menu | Denise |
+| SCRUM-34 — Menu screen: category tabs | Denise |
+| SCRUM-37 — Checkout + confirmation screen | Denise |
+| SCRUM-39 — Kiosk visual design | Denise |
+| SCRUM-25 — Kitchen Display: new orders appear | Will |
+| SCRUM-26 — Kitchen Display: mark order complete | Will |
+| SCRUM-20 — API: Weather display | Andy |
 
 #### Minutes from Previous Meeting
 
