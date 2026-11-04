@@ -23,17 +23,6 @@ Due: Nov 16, 2026
 
 **SCRUM-31 — Customer Kiosk**
 
-- **SCRUM-130 — Make Base Customer Kiosk Screen**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - `kiosk.html` scaffolded with a working `kiosk.js` (currently a "Coming soon" stub with no JS)
-    - Fetches and renders the menu from the existing `GET /api/menu` endpoint, the same `api()` fetch pattern `cashier.js` uses
-    - Page loads and is reachable without login (kiosk is a public page, not in `PROTECTED_PAGES`)
-
 - **SCRUM-35 — Cart: add, remove, and edit items**
   - Status: [ ] To Do
   - Priority: Medium
@@ -132,6 +121,21 @@ Due: Nov 16, 2026
     - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
 
 ### Done by Meeting 1
+
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-130 — Make Base Customer Kiosk Screen**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - `kiosk.html` scaffolded with a working `kiosk.js` (currently a "Coming soon" stub with no JS)
+    - Fetches and renders the menu from the existing `GET /api/menu` endpoint, the same `api()` fetch pattern `cashier.js` uses
+    - Page loads and is reachable without login (kiosk is a public page, not in `PROTECTED_PAGES`)
+
+**SCRUM-119 — Written Materials**
 
 - **SCRUM-134 — Sprint2 TODO in Repo**
   - Status: [x] Done
