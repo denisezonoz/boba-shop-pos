@@ -8,12 +8,12 @@ Due: Nov 16, 2026
 
 | Person | Story Points |
 | --- | --- |
-| Elisa | 23 |
+| Elisa | 25 |
 | Denise | 21 |
 | Will | 26 |
 | Andy | 25 |
 | Alan | 18 |
-| **Total** | **113** |
+| **Total** | **115** |
 
 ---
 
@@ -133,7 +133,15 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-134 — Sprint2 TODO in Repo**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - `sprint2_scrum_TODO.md` created and populated with the per-person task breakdown
+    - `sprint2_materials_template.md` created and populated as the sprint's written-materials scaffold
 
 ### Done by Meeting 2
 
