@@ -18,7 +18,8 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/health` | `{"status":"ok"}` |
 | `GET /api/menu` | drinks |
 | `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
-| `PATCH /api/menu/{id}` | updates a drink's name and price; requires sign-in |
+| `PATCH /api/menu/{id}` | updates name, price, and optional replacement `ingredientIds`; requires sign-in |
+| `GET /api/menu/{id}/recipe` | returns saved ingredient IDs; requires sign-in |
 | `GET /api/inventory` | ingredient choices; requires sign-in |
 | `POST /api/inventory` | creates an ingredient from `name` and whole-serving `stock`; requires sign-in; returns the created ingredient (201) |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
@@ -97,8 +98,9 @@ not currently modeled. No schema migration or JavaFX changes are required.
 
 Choose **Edit** beside a drink in Manager Dashboard, change its name and/or
 price, and select **Save changes**. The table refreshes after saving. **Cancel**
-closes the form without writing changes. Category, recipe links, stock, and
-historical sale prices are preserved. Prices follow the same limits as creation.
+closes the form without writing changes. Category, stock, and historical sale
+prices are preserved. Recipe editing is described below (SCRUM-131).
+Prices follow the same limits as creation.
 
 On an approved development database, verify name-only, price-only, and combined
 changes persist after reloading. Try blank names, invalid prices, and a duplicate
@@ -176,3 +178,41 @@ Manual verification (use a disposable test database for writes):
    submit an order, and confirm stock decreases by one serving per drink.
 5. Without signing in, POST /api/inventory must return 401 and insert nothing.
 6. Check the form with keyboard input and at narrow and desktop widths.
+
+## Edit recipe ingredients (SCRUM-131)
+
+No database migration is required. Recipes use the existing `drink_ingredient`
+links, and each linked ingredient or supply always uses one serving per drink.
+
+In Manager Dashboard, choose Edit beside an existing item. Its saved recipe
+loads alongside all available inventory ingredients. Check ingredients to add
+them or uncheck to remove them, then Save changes. At least one
+ingredient is required. Cancel discards edits. Reopen the editor to load newly
+created inventory ingredients. Ingredient quantities are not configurable.
+
+`GET /api/menu/{id}/recipe` returns an ingredient ID array, such as `[1, 2]`.
+`PATCH /api/menu/{id}` accepts `name`, `price`, and optional `ingredientIds`,
+such as `{"name":"Milk Tea","price":4.50,"ingredientIds":[1,2]}`.
+Omitting/null `ingredientIds` preserves existing links for older clients;
+an empty list is rejected. Updates to details and recipe commit together;
+invalid or missing ingredients roll the whole update back. Category is preserved.
+Checkout totals one serving per linked ingredient across all ordered drinks;
+selected extras still add one serving apiece. Insufficient stock rolls back
+the order as before.
+Concurrent edits use the latest successful save; no edit conflict detection.
+
+Manual verification on an approved disposable test database:
+1. Edit a drink: remove an ingredient, add another, and save.
+   Reopen and reload the page to verify persistence, including name/price edits.
+2. Cancel an edit and confirm no changes persist. Try an empty ingredient list,
+   null/nonpositive IDs, duplicate IDs, and nonexistent IDs
+   through the API. Verify errors preserve both the recipe and item details.
+3. Order two copies of the drink and another drink sharing the ingredient;
+   confirm one serving per drink is deducted for each linked ingredient and
+   the removed ingredient is no longer deducted. Include an extra topping
+   also in the recipe and verify it adds one more serving per selected topping.
+4. With insufficient stock, verify no sales or inventory changes are saved.
+5. Verify signed-out recipe GET/PATCH return 401; nonexistent drinks return 404.
+   Send a name/price-only PATCH and confirm the recipe stays unchanged.
+6. Check keyboard input, narrow/desktop widths, loading/error states, and quick
+   switching between Edit buttons; stale responses must not replace the editor.

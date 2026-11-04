@@ -433,36 +433,90 @@ loadReportTypes();
   const editStatus = document.getElementById('edit-menu-status');
   let editingId = null;
   let updating = false;
+  const editIngredientChoices = document.getElementById('edit-ingredient-choices');
+  const editRecipeFields = document.getElementById('edit-recipe-fields');
+  let recipeReady = false;
+  let recipeLoadVersion = 0;
 
-  function startEditing(item) {
+  async function startEditing(item) {
     if (updating) return;
+    const version = ++recipeLoadVersion;
     editingId = item.id;
+    recipeReady = false;
     editName.value = item.name;
     editPrice.value = item.price;
     editForm.hidden = false;
-    editStatus.textContent = '';
+    editStatus.className = 'status';
+    editStatus.textContent = 'Loading recipe...';
+    editIngredientChoices.textContent = '';
+    updateButton.disabled = true;
+    editRecipeFields.disabled = true;
     editName.focus();
+    try {
+      const responses = await Promise.all([
+        fetch('/api/inventory', { cache: 'no-store' }),
+        fetch(`/api/menu/${item.id}/recipe`, { cache: 'no-store' }),
+      ]);
+      for (const response of responses) {
+        if (!response.ok) {
+          const body = await response.json();
+          throw new Error(body.error || `Request failed (${response.status}).`);
+        }
+      }
+      const [inventory, recipe] = await Promise.all(responses.map(response => response.json()));
+      if (version !== recipeLoadVersion) return;
+      if (!Array.isArray(inventory) || !Array.isArray(recipe)) throw new Error('Unexpected recipe response.');
+      const selectedIds = new Set(recipe);
+      for (const ingredient of inventory) {
+        const row = document.createElement('div');
+        const selectLabel = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = ingredient.id;
+        checkbox.checked = selectedIds.has(ingredient.id);
+        selectLabel.append(checkbox, document.createTextNode(ingredient.name));
+        row.append(selectLabel);
+        editIngredientChoices.appendChild(row);
+      }
+      recipeReady = inventory.length > 0;
+      editStatus.textContent = recipeReady ? '' : 'No ingredients available. Add an ingredient, then reopen the editor.';
+    } catch (error) {
+      if (version !== recipeLoadVersion) return;
+      editStatus.className = 'status error';
+      editStatus.textContent = `Could not load the recipe. ${error.message} Select Edit again to retry.`;
+    } finally {
+      if (version === recipeLoadVersion) {
+        updateButton.disabled = !recipeReady;
+        editRecipeFields.disabled = !recipeReady;
+      }
+    }
   }
 
   async function updateMenuItem(event) {
     event.preventDefault();
-    if (updating || editingId === null || !editForm.reportValidity()) return;
+    if (updating || !recipeReady || editingId === null || !editForm.reportValidity()) return;
     const name = editName.value.trim();
+    const ingredientIds = [...editIngredientChoices.children]
+      .filter(row => row.querySelector('input[type="checkbox"]').checked)
+      .map(row => Number(row.querySelector('input[type="checkbox"]').value));
     editStatus.className = 'status error';
-    if (!name) {
-      editStatus.textContent = 'Name is required.';
+    if (!name || ingredientIds.length === 0) {
+      editStatus.textContent = 'Enter a name and select at least one ingredient or supply.';
       return;
     }
     updating = true;
     updateButton.disabled = true;
     cancelEdit.disabled = true;
+    editRecipeFields.disabled = true;
+    editName.disabled = true;
+    editPrice.disabled = true;
     editStatus.className = 'status';
     editStatus.textContent = 'Saving changes...';
     try {
       const response = await fetch(`/api/menu/${editingId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, price: editPrice.value }),
+        body: JSON.stringify({ name, price: editPrice.value, ingredientIds }),
       });
       if (!response.ok) {
         const body = await response.json();
@@ -481,6 +535,9 @@ loadReportTypes();
       updating = false;
       updateButton.disabled = false;
       cancelEdit.disabled = false;
+      editRecipeFields.disabled = false;
+      editName.disabled = false;
+      editPrice.disabled = false;
     }
   }
 
@@ -647,6 +704,8 @@ loadReportTypes();
   editForm.addEventListener('submit', updateMenuItem);
   cancelEdit.addEventListener('click', () => {
     if (updating) return;
+    ++recipeLoadVersion;
+    recipeReady = false;
     editingId = null;
     editForm.hidden = true;
     editStatus.textContent = '';
