@@ -294,29 +294,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-98 — Carryover Sprint 1**
-
-- **SCRUM-132 — Move Cashier Selector Drop-Down to Top of Screen**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Cashier selector drop-down is repositioned to the top of the Cashier Display screen
-    - Repositioning doesn't disrupt the existing order-entry/checkout touch layout
-
 **SCRUM-17 — Kitchen Display**
-
-- **SCRUM-133 — Make Kitchen Display Base Outline**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Base Kitchen Display page scaffolded (page shell, routing, layout grid for order tickets) with no real order data yet
-    - Page loads and is reachable before any of the other Kitchen Display subtasks are built on top of it
 
 - **SCRUM-24 — List Open Orders from the DB**
   - Status: [ ] To Do
@@ -422,7 +400,29 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-98 — Carryover Sprint 1**
+
+- **SCRUM-132 — Move Cashier Selector Drop-Down to Top of Screen**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Cashier selector drop-down is repositioned to the top of the Cashier Display screen
+    - Repositioning doesn't disrupt the existing order-entry/checkout touch layout
+
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-133 — Make Kitchen Display Base Outline**
+  - Status: [ ] To Do
+  - Priority: Highest
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Base Kitchen Display page scaffolded (page shell, routing, layout grid for order tickets) with no real order data yet
+    - Page loads and is reachable before any of the other Kitchen Display subtasks are built on top of it
 
 ### Done by Meeting 2
 
