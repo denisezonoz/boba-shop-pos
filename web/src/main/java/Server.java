@@ -73,6 +73,10 @@ public final class Server {
     record MenuItemUpdateRequest(String name, BigDecimal price) {
     }
 
+    /** Stock is measured in whole servings, matching checkout deductions. */
+    record InventoryItemRequest(String name, BigDecimal stock) {
+    }
+
     /**
      * Starts the web server.
      *
@@ -120,6 +124,7 @@ public final class Server {
             }
         });
         app.post("/api/menu", Server::createMenuItem);
+        app.post("/api/inventory", Server::createInventoryItem);
         app.patch("/api/menu/{id}", Server::updateMenuItem);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
@@ -150,6 +155,32 @@ public final class Server {
             return false;
         }
         return true;
+    }
+
+    /** Creates an ingredient available to the existing menu recipe and checkout flow. */
+    private static void createInventoryItem(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) return;
+        InventoryItemRequest request = ctx.bodyAsClass(InventoryItemRequest.class);
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw new IllegalArgumentException("Ingredient name is required.");
+        }
+        BigDecimal stock = request.stock();
+        if (stock == null || stock.signum() < 0
+                || stock.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) > 0
+                || stock.stripTrailingZeros().scale() > 0) {
+            throw new IllegalArgumentException("Starting stock must be a whole number between 0 and 2147483647 servings.");
+        }
+        withDatabase(ctx, db -> {
+            try {
+                ctx.status(201).json(db.insertInventoryItem(request.name().trim(), stock.intValueExact()));
+            } catch (SQLException exception) {
+                if ("23505".equals(exception.getSQLState())) {
+                    ctx.status(409).json(Map.of("error", "An ingredient with this name already exists."));
+                } else {
+                    throw exception;
+                }
+            }
+        });
     }
 
     /** Updates the selected drink's name and price for a signed-in staff member. */

@@ -261,14 +261,18 @@ public final class database implements AutoCloseable {
      *
      * @param name display name
      * @param stock stock quantity
+     * @return the newly created inventory item
      * @throws SQLException if the database operation fails
      */
-    public void insertInventoryItem(String name, int stock) throws SQLException {
-        String query = "INSERT INTO inventory (name, stock) VALUES (?, ?)";
+    public inventory_item insertInventoryItem(String name, int stock) throws SQLException {
+        String query = "INSERT INTO inventory (name, stock) VALUES (?, ?) RETURNING item_id";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, name);
             statement.setInt(2, stock);
-            statement.executeUpdate();
+            try (ResultSet result = statement.executeQuery()) {
+                result.next();
+                return new inventory_item(result.getInt("item_id"), name, stock);
+            }
         }
     }
 

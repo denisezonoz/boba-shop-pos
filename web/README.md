@@ -20,6 +20,7 @@ API routes (in `src/main/java/Server.java`):
 | `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
 | `PATCH /api/menu/{id}` | updates a drink's name and price; requires sign-in |
 | `GET /api/inventory` | ingredient choices; requires sign-in |
+| `POST /api/inventory` | creates an ingredient from `name` and whole-serving `stock`; requires sign-in; returns the created ingredient (201) |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
 | `GET /oauth/login` | redirects to Google's consent screen |
@@ -155,3 +156,23 @@ Free services sleep after ~15 minutes idle; the first request afterwards takes
 1. Add the page in `src/main/resources/public/` (copy `kiosk.html` as a start).
 2. Add any routes it needs in `Server.java`, calling methods in `database.java`.
 3. Link it from `index.html` if it isn't already.
+
+## Add an ingredient (SCRUM-112)
+
+In Manager Dashboard > Menu items, use Add ingredient to enter a name and
+starting stock. The unit is fixed to whole servings; zero stock is allowed.
+After saving, ingredient choices refresh without clearing existing selections.
+Select the new ingredient when creating a menu item to use the existing
+checkout deduction of one serving per linked ingredient per drink.
+No schema migration is required. Existing ingredient names are unique.
+
+Manual verification (use a disposable test database for writes):
+1. Sign in, add a uniquely named ingredient, and confirm it appears in choices.
+2. Refresh the page to confirm it persisted; check that existing selections
+   survive adding another ingredient without a page refresh.
+3. Try blank names, negative/fractional stock, and a duplicate name; verify
+   errors do not clear the entered values. Zero starting stock should work.
+4. Create a test menu item linked to the new ingredient with positive stock,
+   submit an order, and confirm stock decreases by one serving per drink.
+5. Without signing in, POST /api/inventory must return 401 and insert nothing.
+6. Check the form with keyboard input and at narrow and desktop widths.
