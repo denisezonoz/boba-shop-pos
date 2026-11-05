@@ -69,8 +69,12 @@ public final class Server {
     record MenuItemRequest(String name, String category, BigDecimal price, List<Integer> ingredientIds) {
     }
 
-    /** Body of PATCH /api/menu/{id}; category and recipe are preserved. */
-    record MenuItemUpdateRequest(String name, BigDecimal price) {
+    /** Body of PATCH /api/menu/{id}; omitting ingredientIds preserves existing links. */
+    record MenuItemUpdateRequest(String name, BigDecimal price, List<Integer> ingredientIds) {
+    }
+
+    /** Stock is measured in whole servings, matching checkout deductions. */
+    record InventoryItemRequest(String name, BigDecimal stock) {
     }
 
     /**
@@ -120,7 +124,9 @@ public final class Server {
             }
         });
         app.post("/api/menu", Server::createMenuItem);
+        app.post("/api/inventory", Server::createInventoryItem);
         app.patch("/api/menu/{id}", Server::updateMenuItem);
+        app.get("/api/menu/{id}/recipe", Server::getMenuItemRecipe);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
 
@@ -152,7 +158,61 @@ public final class Server {
         return true;
     }
 
-    /** Updates the selected drink's name and price for a signed-in staff member. */
+    /** Creates an ingredient available to the existing menu recipe and checkout flow. */
+    private static void createInventoryItem(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) return;
+        InventoryItemRequest request = ctx.bodyAsClass(InventoryItemRequest.class);
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw new IllegalArgumentException("Ingredient name is required.");
+        }
+        BigDecimal stock = request.stock();
+        if (stock == null || stock.signum() < 0
+                || stock.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE)) > 0
+                || stock.stripTrailingZeros().scale() > 0) {
+            throw new IllegalArgumentException("Starting stock must be a whole number between 0 and 2147483647 servings.");
+        }
+        withDatabase(ctx, db -> {
+            try {
+                ctx.status(201).json(db.insertInventoryItem(request.name().trim(), stock.intValueExact()));
+            } catch (SQLException exception) {
+                if ("23505".equals(exception.getSQLState())) {
+                    ctx.status(409).json(Map.of("error", "An ingredient with this name already exists."));
+                } else {
+                    throw exception;
+                }
+            }
+        });
+    }
+
+    /** Retrieves a recipe only for signed-in staff. */
+    private static void getMenuItemRecipe(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) return;
+        int id = Integer.parseInt(ctx.pathParam("id"));
+        if (id <= 0) throw new IllegalArgumentException("A valid menu item id is required.");
+        withDatabase(ctx, db -> {
+            List<Integer> recipe = db.getDrinkRecipe(id);
+            if (recipe == null) {
+                ctx.status(404).json(Map.of("error", "This menu item no longer exists. Refresh the menu."));
+            } else {
+                ctx.json(recipe);
+            }
+        });
+    }
+
+    /** Validates a replacement recipe, preserving the recipe when omitted. */
+    static List<Integer> validateRecipe(List<Integer> recipe) {
+        if (recipe == null) return null;
+        if (recipe.isEmpty()) throw new IllegalArgumentException("Select at least one ingredient.");
+        Set<Integer> ids = new java.util.HashSet<>();
+        for (Integer id : recipe) {
+            if (id == null || id <= 0 || !ids.add(id)) {
+                throw new IllegalArgumentException("Ingredient ids must be valid and unique.");
+            }
+        }
+        return List.copyOf(recipe);
+    }
+
+    /** Updates item details and, when supplied, its recipe in one transaction. */
     private static void updateMenuItem(Context ctx) throws SQLException {
         if (!requireSignedIn(ctx)) {
             return;
@@ -175,10 +235,14 @@ public final class Server {
                 || price.stripTrailingZeros().scale() > 2) {
             throw new IllegalArgumentException("Price must be between 0.00 and 999.99 with at most two decimal places.");
         }
+        List<Integer> recipe = validateRecipe(request.ingredientIds());
         final int drinkId = id;
         withDatabase(ctx, db -> {
             try {
-                if (!db.updateDrinkDetails(drinkId, request.name().trim(), price)) {
+                boolean updated = recipe == null
+                        ? db.updateDrinkDetails(drinkId, request.name().trim(), price)
+                        : db.updateDrinkWithRecipe(drinkId, request.name().trim(), price, recipe);
+                if (!updated) {
                     ctx.status(404).json(Map.of("error", "This menu item no longer exists. Refresh the menu."));
                     return;
                 }
@@ -186,6 +250,8 @@ public final class Server {
             } catch (SQLException exception) {
                 if ("23505".equals(exception.getSQLState())) {
                     ctx.status(409).json(Map.of("error", "A menu item with this name already exists."));
+                } else if ("23503".equals(exception.getSQLState())) {
+                    ctx.status(400).json(Map.of("error", "A selected ingredient no longer exists. Reopen the editor and try again."));
                 } else {
                     throw exception;
                 }

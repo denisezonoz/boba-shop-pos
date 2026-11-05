@@ -452,28 +452,6 @@ _None yet._
     - Checked on touch input and at large public kiosk widths; keyboard-and-mouse accessibility path also checked
     - Any bugs found are filed as GitHub issues
 
-**SCRUM-98 — Carryover Sprint 1**
-
-- **SCRUM-112 — Add Ingredient in Manager Dashboard**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: SCRUM-70 (Sprint 1 Manager Display menu item view)
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Manager can add a new ingredient (name, unit, starting stock quantity) to the inventory from the Manager Dashboard
-    - New ingredient is immediately available to associate with menu items and to decrement via order submission (SCRUM-68)
-
-- **SCRUM-131 — Edit Ingredient in Existing Item in Manager Dashboard**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: SCRUM-112
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Manager can edit the ingredients (and quantities) associated with an existing menu item from the Manager Dashboard
-    - Updated ingredient associations persist and are reflected in inventory deduction the next time that item is ordered
-
 **SCRUM-20 — API: Weather display**
 
 - **SCRUM-100 — Weather Endpoint: GET /weather**
@@ -583,7 +561,27 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-98 — Carryover Sprint 1**
+
+- **SCRUM-112 — Add Ingredient in Manager Dashboard**
+  - Status: [ ] To Do
+  - Priority: Highest
+  - Dependencies: SCRUM-70 (Sprint 1 Manager Display menu item view)
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Manager can add a new ingredient (name, unit, starting stock quantity) to the inventory from the Manager Dashboard
+    - New ingredient is immediately available to associate with menu items and to decrement via order submission (SCRUM-68)
+
+- **SCRUM-131 — Edit Ingredient in Existing Item in Manager Dashboard**
+  - Status: [ ] To Do
+  - Priority: Highest
+  - Dependencies: SCRUM-112
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Manager can edit the ingredients (and quantities) associated with an existing menu item from the Manager Dashboard
+    - Updated ingredient associations persist and are reflected in inventory deduction the next time that item is ordered
 
 ### Done by Meeting 2
 

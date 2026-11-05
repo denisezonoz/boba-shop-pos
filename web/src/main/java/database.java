@@ -261,14 +261,18 @@ public final class database implements AutoCloseable {
      *
      * @param name display name
      * @param stock stock quantity
+     * @return the newly created inventory item
      * @throws SQLException if the database operation fails
      */
-    public void insertInventoryItem(String name, int stock) throws SQLException {
-        String query = "INSERT INTO inventory (name, stock) VALUES (?, ?)";
+    public inventory_item insertInventoryItem(String name, int stock) throws SQLException {
+        String query = "INSERT INTO inventory (name, stock) VALUES (?, ?) RETURNING item_id";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, name);
             statement.setInt(2, stock);
-            statement.executeUpdate();
+            try (ResultSet result = statement.executeQuery()) {
+                result.next();
+                return new inventory_item(result.getInt("item_id"), name, stock);
+            }
         }
     }
 
@@ -368,6 +372,69 @@ public final class database implements AutoCloseable {
             statement.setBigDecimal(2, price);
             statement.setInt(3, id);
             return statement.executeUpdate() == 1;
+        }
+    }
+
+    /** Returns the saved recipe, or null if the drink does not exist. */
+    public List<Integer> getDrinkRecipe(int drinkId) throws SQLException {
+        String sql = "SELECT recipe.item_id FROM drink "
+                + "LEFT JOIN drink_ingredient recipe ON recipe.drink_id = drink.drink_id "
+                + "WHERE drink.drink_id = ? ORDER BY recipe.item_id";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, drinkId);
+            try (ResultSet results = statement.executeQuery()) {
+                if (!results.next()) return null;
+                List<Integer> recipe = new ArrayList<>();
+                do {
+                    if (results.getObject("item_id") != null) {
+                        recipe.add(results.getInt("item_id"));
+                    }
+                } while (results.next());
+                return recipe;
+            }
+        }
+    }
+
+    /** Saves item details and replaces its recipe atomically; false means missing drink. */
+    public boolean updateDrinkWithRecipe(int drinkId, String name, BigDecimal price,
+                                         List<Integer> recipe) throws SQLException {
+        if (recipe == null || recipe.isEmpty()
+                || recipe.stream().anyMatch(id -> id == null || id <= 0)
+                || recipe.stream().distinct().count() != recipe.size()) {
+            throw new IllegalArgumentException("Select at least one ingredient; ingredient ids must be valid and unique.");
+        }
+        boolean originalAutoCommit = connection.getAutoCommit();
+        try {
+            connection.setAutoCommit(false);
+            if (!updateDrinkDetails(drinkId, name, price)) {
+                connection.rollback();
+                return false;
+            }
+            try (PreparedStatement delete = connection.prepareStatement(
+                    "DELETE FROM drink_ingredient WHERE drink_id = ?")) {
+                delete.setInt(1, drinkId);
+                delete.executeUpdate();
+            }
+            try (PreparedStatement insert = connection.prepareStatement(
+                    "INSERT INTO drink_ingredient (drink_id, item_id) VALUES (?, ?)")) {
+                for (int itemId : recipe) {
+                    insert.setInt(1, drinkId);
+                    insert.setInt(2, itemId);
+                    insert.addBatch();
+                }
+                insert.executeBatch();
+            }
+            connection.commit();
+            return true;
+        } catch (SQLException | RuntimeException exception) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackError) {
+                exception.addSuppressed(rollbackError);
+            }
+            throw exception;
+        } finally {
+            connection.setAutoCommit(originalAutoCommit);
         }
     }
 
