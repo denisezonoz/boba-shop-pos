@@ -22,6 +22,7 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/inventory` | ingredient choices; requires sign-in |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
+| `POST /translate` | translates kiosk strings through DeepL; requires `DEEPL_AUTH_KEY` |
 | `GET /oauth/login` | redirects to Google's consent screen |
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
@@ -110,12 +111,17 @@ are not implemented; the latest successful update wins.
 ## Configuration
 
 The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`, and
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`,
+`DEEPL_AUTH_KEY`, and
 optionally `PORT` from the process environment. For local development, it
 also reads these values from `web/.env`; real environment variables take
 precedence. Keep `.env` private and do not commit it. Values may be
 unquoted or wrapped in matching single or double quotes. `PORT` defaults to
 7070 locally and is set automatically by Render.
+
+The kiosk sends text to the Java server, which calls DeepL; never put the
+DeepL key in browser code. Use the DeepL API Free key in `.env` for the Free
+endpoint.
 
 `ALLOWED_EMAILS` is a comma-separated allowlist (case-insensitive) of the
 only Google accounts permitted to sign in; anyone else gets a 403 at

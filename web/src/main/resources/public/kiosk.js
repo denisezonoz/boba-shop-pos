@@ -18,20 +18,24 @@ function selectLanguageButton(language) {
   }
 }
 
-async function translateText(text, targetLanguage) {
+async function translateTexts(texts, targetLanguage) {
   const response = await fetch('/translate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, targetLanguage }),
+    body: JSON.stringify({ texts, targetLanguage }),
   });
-  if (!response.ok) {
-    throw new Error(`Translation request failed (${response.status}).`);
-  }
   const result = await response.json();
-  if (typeof result.translatedText !== 'string' || !result.translatedText.trim()) {
+  if (!response.ok) {
+    throw new Error(typeof result.error === 'string'
+      ? result.error
+      : `Translation request failed (${response.status}).`);
+  }
+  if (!Array.isArray(result.translatedTexts)
+      || result.translatedTexts.length !== texts.length
+      || result.translatedTexts.some((text) => typeof text !== 'string' || !text.trim())) {
     throw new Error('The translation service returned an invalid response.');
   }
-  return result.translatedText;
+  return result.translatedTexts;
 }
 
 async function changeLanguage(language) {
@@ -54,12 +58,10 @@ async function changeLanguage(language) {
 
   languageStatus.textContent = 'Translating…';
   try {
-    const translatedText = await Promise.all(
-      originalText.map((text) => translateText(text, language)),
-    );
+    const translatedTexts = await translateTexts(originalText, language);
     if (request !== translationRequest) return;
     translatableElements.forEach((element, index) => {
-      element.textContent = translatedText[index];
+      element.textContent = translatedTexts[index];
     });
     document.documentElement.lang = language;
     languageStatus.textContent = '';

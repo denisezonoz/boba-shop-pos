@@ -218,6 +218,8 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
   right: 0;
   display: grid;
   width: min(240px, calc(100vw - 32px));
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
   gap: 6px;
   padding: 8px;
   border: 1px solid var(--border);
@@ -262,7 +264,7 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .language-status {
   position: absolute;
   z-index: 6;
-  top: calc(100% + 252px);
+  top: calc(100% + 428px);
   right: 0;
   width: min(320px, calc(100vw - 32px));
   margin: 0;
