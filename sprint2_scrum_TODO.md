@@ -23,18 +23,6 @@ Due: Nov 16, 2026
 
 **SCRUM-31 — Customer Kiosk**
 
-- **SCRUM-34 — Menu screen: category tabs**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-130 (base kiosk screen) ✅ done
-  - Story points: 3
-  - Est. time / Actual time: 2h / TBD
-  - Acceptance criteria:
-    - The full menu (all items, not an abbreviated subset) is browsable by category via tabs/filters, fetched from the existing `GET /api/menu`
-    - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
-    - Simple/self-explanatory enough for a casual, non-staff customer with no training
-  - Note: reassigned from Denise to Elisa on 2026-11-04 — it's a hard dependency blocking Elisa's own SCRUM-38/92, Denise's SCRUM-37, and Andy's SCRUM-105, so Elisa is picking it up directly rather than waiting on Denise (who is traveling and only has bandwidth for SCRUM-113 before Meeting 2). SCRUM-38 (equal story points) moved to Denise in exchange to keep point totals even.
-
 - **SCRUM-35 — Cart: add, remove, and edit items**
   - Status: [ ] To Do
   - Priority: Medium
@@ -164,7 +152,19 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-34 — Menu screen: category tabs**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-130 (base kiosk screen) ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 2h / 2h
+  - Acceptance criteria:
+    - The full menu (all items, not an abbreviated subset) is browsable by category via tabs/filters, fetched from the existing `GET /api/menu`
+    - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
+    - Simple/self-explanatory enough for a casual, non-staff customer with no training
+  - Note: reassigned from Denise to Elisa on 2026-11-04 — it's a hard dependency blocking Elisa's own SCRUM-38/92, Denise's SCRUM-37, and Andy's SCRUM-105, so Elisa is picking it up directly rather than waiting on Denise (who is traveling and only has bandwidth for SCRUM-113 before Meeting 2). SCRUM-38 (equal story points) moved to Denise in exchange to keep point totals even.
 
 ### Done by Meeting 3
 

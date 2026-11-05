@@ -162,6 +162,11 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .category-filter { width: 100%; text-align: left; }
 .category-filter.selected { background: var(--pink); border-color: var(--pink-strong); font-weight: 600; }
 
+/* Customer Kiosk */
+.kiosk-tabs { margin-bottom: 20px; }
+.kiosk-tabs #category-filters { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.kiosk-tabs .category-filter { flex: 0 0 auto; width: auto; text-align: center; padding: 14px 24px; font-size: 1.05rem; min-height: 48px; }
+
 .option-group { margin-bottom: 14px; }
 .option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
