@@ -361,7 +361,27 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 
 .report-results {
   display: grid;
+  gap: 12px;
+}
+
+.report-results > h2 {
+  grid-column: 1 / -1;
+}
+
+.report-results-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 18px;
+}
+
+.report-results-layout:not(.has-chart) {
+  grid-template-columns: 1fr;
+}
+
+.report-results-layout .table-wrap {
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .report-chart-container {
@@ -400,6 +420,10 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 
   .summary-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-results-layout {
+    grid-template-columns: 1fr;
   }
 
   .manager-table th,
