@@ -150,6 +150,11 @@
           <input id="edit-item-name" type="text" required>
           <label for="edit-item-price">Price ($)</label>
           <input id="edit-item-price" type="number" min="0" max="999.99" step="0.01" required>
+          <fieldset id="edit-recipe-fields">
+            <legend>Recipe ingredients and supplies</legend>
+            <p id="edit-recipe-help">Check ingredients to add them; uncheck to remove them. Each drink uses one serving of each selected ingredient or supply. At least one is required.</p>
+            <div id="edit-ingredient-choices" class="manager-ingredients" aria-describedby="edit-recipe-help"></div>
+          </fieldset>
           <button id="update-menu-item" class="primary" type="submit">Save changes</button>
           <button id="cancel-menu-edit" type="button">Cancel</button>
         </form>
