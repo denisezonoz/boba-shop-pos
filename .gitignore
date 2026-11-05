@@ -3,3 +3,4 @@ gui_cashier_manager/out/
 *.json
 /web/target/
 /web/.env
+__pycache__/
