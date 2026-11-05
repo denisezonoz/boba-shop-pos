@@ -421,6 +421,10 @@ loadReportTypes();
   const addStatus = document.getElementById('add-menu-status');
   let ingredientsReady = false;
   let saving = false;
+  const ingredientForm = document.getElementById('add-ingredient');
+  const ingredientButton = document.getElementById('save-ingredient');
+  const ingredientStatus = document.getElementById('add-ingredient-status');
+  let savingIngredient = false;
   const editForm = document.getElementById('edit-menu-item');
   const editName = document.getElementById('edit-item-name');
   const editPrice = document.getElementById('edit-item-price');
@@ -481,6 +485,7 @@ loadReportTypes();
   }
 
   async function loadIngredients() {
+    const selected = new Set([...ingredientChoices.querySelectorAll('input:checked')].map(input => input.value));
     ingredientsReady = false;
     saveButton.disabled = true;
     reloadIngredients.disabled = true;
@@ -497,6 +502,7 @@ loadReportTypes();
         checkbox.type = 'checkbox';
         checkbox.name = 'ingredientIds';
         checkbox.value = item.id;
+        checkbox.checked = selected.has(checkbox.value);
         label.append(checkbox, document.createTextNode(item.name));
         ingredientChoices.appendChild(label);
       }
@@ -506,13 +512,13 @@ loadReportTypes();
       ingredientChoices.textContent = `${error.message} Use Reload ingredients to retry.`;
     } finally {
       reloadIngredients.disabled = false;
-      saveButton.disabled = !ingredientsReady || saving;
+      saveButton.disabled = !ingredientsReady || saving || savingIngredient;
     }
   }
 
   async function addMenuItem(event) {
     event.preventDefault();
-    if (saving || !ingredientsReady || !form.reportValidity()) return;
+    if (saving || savingIngredient || !ingredientsReady || !form.reportValidity()) return;
     const ingredientIds = [...ingredientChoices.querySelectorAll('input:checked')].map(input => Number(input.value));
     const name = document.getElementById('item-name').value.trim();
     const category = document.getElementById('item-category').value.trim();
@@ -547,6 +553,46 @@ loadReportTypes();
       saving = false;
       saveButton.disabled = !ingredientsReady;
       reloadIngredients.disabled = false;
+    }
+  }
+
+  async function addIngredient(event) {
+    event.preventDefault();
+    if (savingIngredient || saving || !ingredientForm.reportValidity()) return;
+    const name = document.getElementById('ingredient-name').value.trim();
+    const stock = Number(document.getElementById('ingredient-stock').value);
+    ingredientStatus.className = 'status error';
+    if (!name || !Number.isInteger(stock) || stock < 0 || stock > 2147483647) {
+      ingredientStatus.textContent = 'Enter an ingredient name and a valid whole number of servings.';
+      return;
+    }
+    savingIngredient = true;
+    ingredientButton.disabled = true;
+    saveButton.disabled = true;
+    ingredientStatus.className = 'status';
+    ingredientStatus.textContent = 'Saving ingredient...';
+    try {
+      const response = await fetch('/api/inventory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, stock }),
+      });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.error || `Request failed (${response.status}).`);
+      }
+      ingredientForm.reset();
+      ingredientStatus.className = 'status ok';
+      ingredientStatus.textContent = `${name} added successfully. Reloading ingredient choices...`;
+      await loadIngredients();
+      ingredientStatus.textContent = `${name} saved. Available ingredient choices have been refreshed; check below for any loading errors.`;
+    } catch (error) {
+      ingredientStatus.className = 'status error';
+      ingredientStatus.textContent = `Could not confirm the save. ${error.message} Use Reload ingredients to check before retrying.`;
+    } finally {
+      savingIngredient = false;
+      ingredientButton.disabled = false;
+      saveButton.disabled = !ingredientsReady || saving;
     }
   }
 
@@ -597,6 +643,7 @@ loadReportTypes();
   refreshButton.addEventListener('click', loadMenu);
   reloadIngredients.addEventListener('click', loadIngredients);
   form.addEventListener('submit', addMenuItem);
+  ingredientForm.addEventListener('submit', addIngredient);
   editForm.addEventListener('submit', updateMenuItem);
   cancelEdit.addEventListener('click', () => {
     if (updating) return;
