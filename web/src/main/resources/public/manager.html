@@ -45,6 +45,8 @@
     <div class="manager-tabs" role="tablist" aria-label="Manager dashboard">
       <button id="reports-tab" class="manager-tab" type="button" role="tab"
               aria-controls="reports-panel" aria-selected="true" tabindex="0">Reports</button>
+      <button id="daily-reports-tab" class="manager-tab" type="button" role="tab"
+              aria-controls="daily-reports-panel" aria-selected="false" tabindex="-1">Daily Reports</button>
       <button id="menu-tab" class="manager-tab" type="button" role="tab"
               aria-controls="menu-panel" aria-selected="false" tabindex="-1">Menu Items</button>
     </div>
@@ -74,24 +76,32 @@
         </form>
         <p id="report-status" class="status" role="status" aria-live="polite">Loading reports…</p>
       </div>
+    </section>
 
+    <section id="daily-reports-panel" class="manager-tab-panel" role="tabpanel"
+             aria-labelledby="daily-reports-tab" hidden>
+      <p id="daily-reports-status" class="status" role="status" aria-live="polite">
+        Daily reports will be generated automatically when this dashboard opens.
+      </p>
       <section class="card" aria-labelledby="generated-heading">
-        <h2 id="generated-heading">Generated this session</h2>
-        <p class="empty">Select a report you have already run to view its results again. This list clears when you close or reload the page.</p>
+        <h2 id="generated-heading">Daily reports</h2>
+        <p class="empty">Automatically generated reports for each day, plus reports generated manually during this session.</p>
         <ul id="generated-reports" class="generated-reports"></ul>
       </section>
 
       <section id="report-results" class="card report-results" hidden>
         <h2 id="report-results-title"></h2>
-        <div class="table-wrap">
-          <table class="manager-table">
-            <thead id="report-head"></thead>
-            <tbody id="report-rows"></tbody>
-          </table>
-        </div>
-        <div id="report-chart-container" class="report-chart-container" hidden>
-          <h3 id="report-chart-title"></h3>
-          <div id="report-chart"></div>
+        <div class="report-results-layout">
+          <div class="table-wrap">
+            <table class="manager-table">
+              <thead id="report-head"></thead>
+              <tbody id="report-rows"></tbody>
+            </table>
+          </div>
+          <div id="report-chart-container" class="report-chart-container" hidden>
+            <h3 id="report-chart-title"></h3>
+            <div id="report-chart"></div>
+          </div>
         </div>
       </section>
     </section>
