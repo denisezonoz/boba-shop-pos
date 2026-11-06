@@ -319,20 +319,6 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-24 — List Open Orders from the DB**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk)
-  - Story points: 5
-  - Est. time / Actual time: 2.5h / TBD
-  - Acceptance criteria:
-    - Kitchen Display shows all currently open (not-yet-completed) orders
-    - Syncs with orders from every menu-ordering interface — Cashier Display and Customer Kiosk both appear, not just one source
-    - Each listed order shows more than just the item list: order/ticket number, source (cashier vs. kiosk), submission time, and any customizations
-    - Works on a kitchen-facing screen, no login friction beyond the existing OAuth gate
-
 - **SCRUM-25 — New Orders Appear Automatically**
   - Status: [ ] To Do
   - Priority: High
@@ -440,7 +426,19 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-24 — List Open Orders from the DB**
+  - Status: [X] Done
+  - Priority: High
+  - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk)
+  - Story points: 5
+  - Est. time / Actual time: 2.5h / 3h
+  - Acceptance criteria:
+    - Kitchen Display shows all currently open (not-yet-completed) orders
+    - Syncs with orders from every menu-ordering interface — Cashier Display and Customer Kiosk both appear, not just one source
+    - Each listed order shows more than just the item list: order/ticket number, source (cashier vs. kiosk), submission time, and any customizations
+    - Works on a kitchen-facing screen, no login friction beyond the existing OAuth gate
 
 ### Done by Meeting 3
 
