@@ -8,7 +8,13 @@
 </head>
 <body>
   <header>
-    <h1>Cashier Screen</h1>
+    <div class="header-left">
+      <h1>Cashier Screen</h1>
+      <div class="cashier-selector">
+        <label for="employee">Cashier</label>
+        <select id="employee"></select>
+      </div>
+    </div>
     <div class="header-right">
       <a href="/">← Portal</a>
       <div id="user-badge" class="user-badge"></div>
@@ -33,14 +39,11 @@
         <button id="cancel-customize">Cancel</button>
       </div>
 
-      <div class="card">
+      <div class="card order-card">
         <h2>Current order</h2>
         <ul class="cart-list" id="cart"></ul>
         <p class="empty" id="cart-empty">No drinks yet. Pick one from the menu.</p>
         <div class="total"><span>Total</span><span id="total">$0.00</span></div>
-        <label for="employee">Cashier</label>
-        <select id="employee"></select>
-        <p></p>
         <button class="primary" id="checkout" disabled>Checkout</button>
         <p class="status" id="status"></p>
       </div>
