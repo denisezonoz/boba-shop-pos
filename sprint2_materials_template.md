@@ -82,11 +82,11 @@
 
 ## Appendix 1: SCRUM Meeting Agendas and Minutes
 
-### SCRUM Meeting 1 for ProjectName
+### SCRUM Meeting 1 for Project 3
 
 **Prepared by:** Elisa Bibb
 
-**Meeting Date:** [Date]
+**Meeting Date:** November 4, 2026
 
 #### Meeting Attendees
 
@@ -98,29 +98,68 @@
 
 #### Meeting Agenda Items
 
--
+- Finalize the Sprint 2 per-person task breakdown (`sprint2_scrum_TODO.md`)
+- Review status of Sprint 1 carryover items (Manager Dashboard ingredients, auto-generated reports, Cashier selector position)
+- Review status of Customer Kiosk and Kitchen Display base scaffolding
+- Assign Sprint 2 backlog tasks and confirm dependencies between them
+- Add a 4th SCRUM meeting to the sprint schedule; Meeting 4 will cover all written materials (Retrospective Summary, Product Backlog, Sprint Backlog, Burndown Charts, Sprint Test Plan) plus anything else not finished by then
+- Note Denise's reduced availability (out of town at a conference) through Meeting 2; reassign SCRUM-34 (a hard dependency for other Customer Kiosk tasks) from Denise to Elisa, and give Denise Elisa's SCRUM-38 in exchange (equal story points, due by Meeting 3) to keep point totals even
+- Set task assignments for before Meeting 2
 
 #### Status Update Since Last Meeting
 
 **Accomplishments:**
 
--
+- Sprint 2 backlog and per-person task breakdown written up in `sprint2_scrum_TODO.md`
+- Base Customer Kiosk screen scaffolded and reachable without login
+- Kitchen Display base outline scaffolded (page shell, layout grid for tickets)
+- Manager Dashboard: add-ingredient and edit-ingredient-on-existing-item features implemented
+- Manager reports now auto-generate instead of requiring a manual trigger
+- Cashier selector drop-down repositioned to the top of the Cashier Display
+- Project 2's customer-facing ordering features reviewed and notes taken on what carries over to the Customer Kiosk
+- Manager Dashboard PR reviewed against the carryover subtasks' acceptance criteria (reassigned from Will to Elisa, who actually did the review)
 
 **Tasks Completed:**
 
 | Task Description | Assigned to | Completed? (yes/no) |
 | --- | --- | --- |
+| SCRUM-99 — Manager Reports auto-generate | Alan | Yes |
+| SCRUM-112 — Add Ingredient in Manager Dashboard | Andy | Yes |
+| SCRUM-115 — Manager Dashboard PR Review | Elisa | Yes |
+| SCRUM-120 — Meeting 1 Materials | Elisa | Yes |
+| SCRUM-129 — Review Past Features | Denise | Yes |
+| SCRUM-130 — Make Base Customer Kiosk Screen | Elisa | Yes |
+| SCRUM-131 — Edit Ingredient in Existing Item in Manager Dashboard | Andy | Yes |
+| SCRUM-132 — Move Cashier Selector Drop-Down to Top of Screen | Will | Yes |
+| SCRUM-133 — Make Kitchen Display Base Outline | Will | Yes |
+| SCRUM-134 — Sprint2 TODO in Repo | Elisa | Yes |
 
 #### Before The Next Meeting
 
 **Plans:**
 
--
+- Elisa picks up SCRUM-34 (reassigned from Denise) so Denise's reduced availability doesn't block the rest of the Customer Kiosk work
+- Denise focuses solely on SCRUM-113 before Meeting 2 given her travel; her other planned item (SCRUM-39) and the SCRUM-38 swap are pushed to Meeting 3
+- Andy continues the weather feature (endpoint, then display UI) instead of starting the burndown charts; also picks up two more weather subtasks that only depend on the endpoint, to pull some load forward from the heavier Meeting 3 window
+- Will continues Kitchen Display work now that the base outline is done, picking up two more ticket features right after order listing to pull some load forward from the heavier Meeting 3 window
+- All written-materials tasks (SCRUM-123 Retrospective Summary, SCRUM-124 Product Backlog, SCRUM-125 Sprint Backlog, SCRUM-126 Burndown Charts, SCRUM-127 Sprint Test Plan) are held until Meeting 4 rather than assigned earlier
 
 **Task Assignments:**
 
 | Task Description | Assigned to |
 | --- | --- |
+| SCRUM-34 — Menu screen: category tabs | Elisa |
+| SCRUM-36 — Order Attribution for Kiosk | Elisa |
+| SCRUM-113 — Verify Manager Dashboard is Complete | Denise |
+| SCRUM-24 — List Open Orders from the DB | Will |
+| SCRUM-25 — New Orders Appear Automatically | Will |
+| SCRUM-26 — Mark Order Complete | Will |
+| SCRUM-100 — Weather Endpoint: GET /weather | Andy |
+| SCRUM-101 — Weather Display UI | Andy |
+| SCRUM-103 — Weather Location Setting | Andy |
+| SCRUM-128 — Weather Caching / Rate-Limit Handling | Andy |
+| SCRUM-27 — Translation: Express route | Alan |
+| SCRUM-109 — Acquire API credentials | Alan |
 
 #### Minutes from Previous Meeting
 
@@ -128,11 +167,11 @@ N/A, first meeting of Sprint 2.
 
 ---
 
-### SCRUM Meeting 2 for ProjectName
+### SCRUM Meeting 2 for Project 3
 
 **Prepared by:** Elisa Bibb
 
-**Meeting Date:** [Date]
+**Meeting Date:** November 7, 2026
 
 #### Meeting Attendees
 
@@ -161,12 +200,31 @@ N/A, first meeting of Sprint 2.
 
 **Plans:**
 
--
+- Elisa and Denise clear the rest of the Customer Kiosk chain that was blocked on SCRUM-34 (now done): cart, sold-out, customization, visual design
+- Will finishes the remaining Kitchen Display features now that order listing, auto-refresh, and mark-complete already exist: recipes, timer, polish (the Manager Dashboard PR review is already done — Elisa did it at Meeting 1, not Will)
+- Andy continues the weather feature now that the endpoint, display, location, and caching already exist: error handling, visual design, weather-based suggestion
+- Alan continues the translation feature now that the Express route exists: language selector, caching
+- Denise also picks up the Render translation credentials task now that Alan's API credentials are acquired
+- Written-materials tasks (SCRUM-121 excepted) remain held for Meeting 4
 
 **Task Assignments:**
 
 | Task Description | Assigned to |
 | --- | --- |
+| SCRUM-35 — Cart: add, remove, and edit items | Elisa |
+| SCRUM-92 — Sold-Out Feature | Elisa |
+| SCRUM-121 — Meeting 2 Materials | Elisa |
+| SCRUM-38 — Customization screen | Denise |
+| SCRUM-39 — Kiosk visual design | Denise |
+| SCRUM-110 — Add API credentials to Render | Denise |
+| SCRUM-94 — Recipe per Order | Will |
+| SCRUM-95 — Order Timer | Will |
+| SCRUM-96 — UI Polishing | Will |
+| SCRUM-102 — Weather API Error Handling | Andy |
+| SCRUM-104 — Weather Display Visual Design | Andy |
+| SCRUM-105 — Weather-Based Menu Suggestion | Andy |
+| SCRUM-28 — Translation: language selector | Alan |
+| SCRUM-106 — Translation Caching | Alan |
 
 #### Minutes from Previous Meeting
 
@@ -174,11 +232,11 @@ N/A, first meeting of Sprint 2.
 
 ---
 
-### SCRUM Meeting 3 for ProjectName
+### SCRUM Meeting 3 for Project 3
 
 **Prepared by:** Elisa Bibb
 
-**Meeting Date:** [Date]
+**Meeting Date:** November 11, 2026
 
 #### Meeting Attendees
 
@@ -207,7 +265,75 @@ N/A, first meeting of Sprint 2.
 
 **Plans:**
 
+- This is the final work window of Sprint 2 — every remaining backlog item across all five people must be complete by Meeting 4, including all written materials
+- Denise closes out the Customer Kiosk flow: checkout/confirmation and payment selection, then the Translation PR review once the remaining translation subtasks land
+- Will finishes Translation testing and writes the Sprint Test Plan
+- Andy finishes the Customer Kiosk PR review and kiosk testing once the full kiosk flow is done, and writes the Retrospective Summary and Burndown Charts
+- Alan closes out translation error handling (the language selector's visual design, SCRUM-108, is already done)
+- Elisa writes up Meeting 3's materials, the Kitchen Display test pass, and the Weather API PR review
+- Denise also writes up the Product Backlog and Sprint Backlog (dependent on everyone's final status)
+
+**Task Assignments:**
+
+| Task Description | Assigned to |
+| --- | --- |
+| SCRUM-97 — Test Kitchen Display | Elisa |
+| SCRUM-117 — Weather API PR Review | Elisa |
+| SCRUM-122 — Meeting 3 Materials | Elisa |
+| SCRUM-37 — Checkout + confirmation screen | Denise |
+| SCRUM-93 — Payment Selection Feature | Denise |
+| SCRUM-118 — Translation API PR Review | Denise |
+| SCRUM-124 — Product Backlog | Denise |
+| SCRUM-125 — Sprint Backlog | Denise |
+| SCRUM-111 — Test Translation | Will |
+| SCRUM-127 — Sprint Test Plan | Will |
+| SCRUM-116 — Customer Kiosk PR Review | Andy |
+| SCRUM-33 — Kiosk Testing | Andy |
+| SCRUM-123 — Retrospective Summary | Andy |
+| SCRUM-126 — Burndown Charts | Andy |
+| SCRUM-107 — Translation API Error Handling | Alan |
+
+#### Minutes from Previous Meeting
+
+[Summarize Meeting 2.]
+
+---
+
+### SCRUM Meeting 4 for Project 3
+
+**Prepared by:** Elisa Bibb
+
+**Meeting Date:** November 14, 2026
+
+#### Meeting Attendees
+
+- Denise
+- Will
+- Alan
+- Andy
+- Elisa
+
+#### Meeting Agenda Items
+
+- Finalize all written materials: Retrospective Summary, Product Backlog, Sprint Backlog, Burndown Charts, Sprint Test Plan
+- Close out anything not completed by Meeting 3
+
+#### Status Update Since Last Meeting
+
+**Accomplishments:**
+
 -
+
+**Tasks Completed:**
+
+| Task Description | Assigned to | Completed? (yes/no) |
+| --- | --- | --- |
+
+#### Before The Next Meeting
+
+**Plans:**
+
+- N/A, last meeting of Sprint 2.
 
 **Task Assignments:**
 
@@ -216,8 +342,8 @@ N/A, first meeting of Sprint 2.
 
 #### Minutes from Previous Meeting
 
-[Summarize Meeting 2.]
+[Summarize Meeting 3.]
 
 ---
 
-> Include additional SCRUM Agendas and Minutes if necessary (if you have more than 3 SCRUM meetings in a sprint).
+> Include additional SCRUM Agendas and Minutes if necessary (if you have more than 4 SCRUM meetings in a sprint).

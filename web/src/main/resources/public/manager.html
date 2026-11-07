@@ -114,6 +114,16 @@
           <button id="refresh-menu" type="button">Refresh menu</button>
         </div>
         <p id="menu-status" class="status" role="status" aria-live="polite">Loading menu...</p>
+        <form id="add-ingredient" class="manager-add-form">
+          <h3>Add ingredient</h3>
+          <label for="ingredient-name">Ingredient name</label>
+          <input id="ingredient-name" type="text" required>
+          <label for="ingredient-stock">Starting stock (servings)</label>
+          <input id="ingredient-stock" type="number" min="0" max="2147483647" step="1" required>
+          <p>Stock is measured in whole servings. Each drink deducts one serving of each linked ingredient or supply.</p>
+          <button id="save-ingredient" class="primary" type="submit">Add ingredient</button>
+          <p id="add-ingredient-status" class="status" role="status" aria-live="polite"></p>
+        </form>
         <form id="add-menu-item" class="manager-add-form">
           <h3>Add menu item</h3>
           <label for="item-name">Name</label>
@@ -150,6 +160,11 @@
           <input id="edit-item-name" type="text" required>
           <label for="edit-item-price">Price ($)</label>
           <input id="edit-item-price" type="number" min="0" max="999.99" step="0.01" required>
+          <fieldset id="edit-recipe-fields">
+            <legend>Recipe ingredients and supplies</legend>
+            <p id="edit-recipe-help">Check ingredients to add them; uncheck to remove them. Each drink uses one serving of each selected ingredient or supply. At least one is required.</p>
+            <div id="edit-ingredient-choices" class="manager-ingredients" aria-describedby="edit-recipe-help"></div>
+          </fieldset>
           <button id="update-menu-item" class="primary" type="submit">Save changes</button>
           <button id="cancel-menu-edit" type="button">Cancel</button>
         </form>
