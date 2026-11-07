@@ -16,6 +16,7 @@ API routes (in `src/main/java/Server.java`):
 | Route | Returns |
 |---|---|
 | `GET /api/health` | `{"status":"ok"}` |
+| `GET /weather` | current restaurant weather; public, no sign-in required |
 | `GET /api/menu` | drinks |
 | `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
 | `PATCH /api/menu/{id}` | updates name, price, and optional replacement `ingredientIds`; requires sign-in |
@@ -113,6 +114,41 @@ return 401. Reload Cashier to see current menu values; checkout uses current
 server prices. Separate manager roles and concurrent-edit conflict detection
 are not implemented; the latest successful update wins.
 
+## Weather endpoint (SCRUM-100)
+
+`GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
+conditions at restaurant coordinates `30.6214971, -96.3401547`. These are named
+constants in `WeatherService.java`; configurable location settings are deferred
+to SCRUM-103. No API key or additional environment variables are required.
+
+Example response (values are illustrative):
+
+```json
+{"temperature":78.2,"unit":"°F","condition":"Partly cloudy","weatherCode":2,"icon":"partly-cloudy-day"}
+```
+
+`weatherCode` is the provider's WMO code. `icon` is a semantic identifier for
+the future weather UI, not an image URL. Identifiers are `sun`, `moon`,
+`partly-cloudy-day`, `partly-cloudy-night`, `cloud`, `fog`, `rain`, `snow`,
+`thunderstorm`, and `unknown`. Unrecognized codes return condition `Unknown`
+and icon `unknown`. A UI displaying these results should credit
+[Weather data by Open-Meteo.com](https://open-meteo.com/).
+
+Provider connection timeout is 5 seconds and request timeout is 10 seconds.
+Failed requests or invalid provider data return HTTP 502 with
+`{"error":"Weather temporarily unavailable"}`; interrupted requests return
+503. No database access is performed by this endpoint. Each request fetches
+fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
+
+Manual verification:
+
+1. Run `mvn package` and start the app using the existing local configuration.
+2. While signed out, open `http://localhost:7070/weather`. Verify HTTP 200,
+   a numeric temperature, unit `°F`, condition, weather code, and icon identifier.
+3. Compare the result with Open-Meteo's current response for the coordinates
+   above; weather values change over time.
+4. With outbound access to the weather provider blocked in a local test
+   environment, verify a JSON 502 response rather than a Google sign-in error.
 ## Kitchen Display: open orders (SCRUM-24)
 
 Every order gets one row in the `orders` table: `order_id`, `source`

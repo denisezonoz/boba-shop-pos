@@ -137,6 +137,7 @@ public final class Server {
         });
 
         app.get("/api/health", ctx -> ctx.json(Map.of("status", "ok")));
+        app.get("/weather", Server::getWeather);
         app.get("/api/menu", ctx -> withDatabase(ctx, db -> ctx.json(db.getMenuItems())));
         app.get("/api/manager/summary", Server::getManagerSummary);
         app.get("/api/manager/reports", Server::getManagerReports);
@@ -172,6 +173,18 @@ public final class Server {
         });
 
         app.start(port);
+    }
+
+    /** Public weather endpoint; provider failures must not use the OAuth error handler. */
+    static void getWeather(Context ctx) {
+        try {
+            ctx.json(WeatherService.fetchCurrent());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            ctx.status(503).json(Map.of("error", "Weather temporarily unavailable"));
+        } catch (IOException e) {
+            ctx.status(502).json(Map.of("error", "Weather temporarily unavailable"));
+        }
     }
 
     /** Rejects unauthenticated requests to manager endpoints with a JSON error. */
