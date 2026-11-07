@@ -14,9 +14,22 @@
       <div id="user-badge" class="user-badge"></div>
     </div>
   </header>
-  <main>
-    <div class="card"><p class="empty">Coming soon: orders waiting to be made.</p></div>
+  <main class="kitchen-layout">
+    <div class="kitchen-toolbar">
+      <div class="kitchen-views" role="group" aria-label="Ticket view">
+        <button type="button" class="kitchen-view selected" id="view-active" aria-pressed="true">Active</button>
+        <button type="button" class="kitchen-view" id="view-completed" aria-pressed="false">Completed</button>
+      </div>
+      <time class="kitchen-clock" id="clock" aria-live="off"></time>
+      <nav class="kitchen-pager" aria-label="Ticket pages">
+        <button type="button" id="prev-page" aria-label="Previous page">‹ Prev</button>
+        <span id="page-indicator">Page 1 of 1</span>
+        <button type="button" id="next-page" aria-label="Next page">Next ›</button>
+      </nav>
+    </div>
+    <section class="ticket-grid" id="tickets" aria-label="Open orders"></section>
   </main>
+  <script src="/kitchen.js"></script>
   <script src="/user-badge.js"></script>
 </body>
 </html>

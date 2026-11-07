@@ -8,7 +8,7 @@ One Java (Javalin) server that serves every view and the JSON API.
 | `/cashier.html` | Cashier Screen (working) |
 | `/kiosk.html` | Customer Kiosk (placeholder) |
 | `/manager.html` | Manager Dashboard (placeholder) |
-| `/kitchen.html` | Kitchen Display (placeholder) |
+| `/kitchen.html` | Kitchen Display (open orders; SCRUM-24) |
 | `/login.html` | Google sign-in (SCRUM-18) |
 
 API routes (in `src/main/java/Server.java`):
@@ -25,6 +25,8 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
 | `POST /translate` | translates kiosk strings through DeepL; requires `DEEPL_AUTH_KEY` |
+| `POST /api/orders` | saves an order from `source` `cashier` or `kiosk` (default `cashier`); returns `{"orderId": n}` |
+| `GET /api/kitchen/orders?view=active\|completed` | Kitchen Display tickets; requires sign-in |
 | `GET /oauth/login` | redirects to Google's consent screen |
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
@@ -110,6 +112,88 @@ Verify Cancel performs no write, missing ids return 404, and signed-out requests
 return 401. Reload Cashier to see current menu values; checkout uses current
 server prices. Separate manager roles and concurrent-edit conflict detection
 are not implemented; the latest successful update wins.
+
+## Kitchen Display: open orders (SCRUM-24)
+
+Every order gets one row in the `orders` table: `order_id`, `source`
+(`cashier` or `kiosk`), `payment_method` (reserved for SCRUM-93),
+`created_at`, and `completed_at` (NULL means the order is active on the
+Kitchen Display). `database.insertOrder` creates this row first, inside the
+existing checkout transaction, and it supplies the order number. A failed
+checkout leaves no ticket behind. The drinks stay in `sales_history` and
+`sale_topping` as before, linked by `order_id`.
+
+### Sending orders from the Customer Kiosk
+
+POST to `/api/orders` with the same body the Cashier sends, plus
+`source: 'kiosk'`:
+
+```json
+{
+  "employeeId": 1,
+  "source": "kiosk",
+  "items": [{ "drinkId": 4, "iceLevelId": 2, "sweetnessId": 3, "toppingIds": [1, 5] }]
+}
+```
+
+The returned `orderId` is the ticket number shown on the Kitchen Display, so the
+kiosk confirmation screen (SCRUM-37) should show the same number. Kiosk orders
+need nothing else to appear in the kitchen. How `employeeId` works for kiosk
+orders is SCRUM-36; only `source` matters to the Kitchen Display.
+
+### Ticket data
+
+`GET /api/kitchen/orders?view=active` returns open orders, oldest first.
+`view=completed` returns orders completed today, newest first. Each ticket:
+
+```json
+{
+  "orderId": 171609, "source": "cashier",
+  "createdAt": "2026-11-06T14:32:07", "completedAt": null, "ageSeconds": 95,
+  "items": [
+    { "saleId": 171620, "drinkId": 4, "drink": "Taro Milk Tea",
+      "sweetness": 50, "ice": "Less", "toppings": ["Boba", "Pudding"] }
+  ]
+}
+```
+
+`ageSeconds` is measured by the database, so the page works out when the
+order was placed (and later, SCRUM-95's timer) without relying on the screen's
+clock or time zone. `drinkId` is included for recipe lookups (SCRUM-94).
+In `kitchen.js`, `loadOrders()` is the single function that loads tickets.
+SCRUM-25 (live updates) and SCRUM-26 (mark complete) should call it.
+
+### Database migration status
+
+- `sql_scripts/add_orders_table.sql` has been run on the shared database. It
+  created `orders` and backfilled one row per existing order, all marked
+  completed so history never appears as active tickets.
+- **Not yet done:** a foreign key from `sales_history.order_id` to
+  `orders(order_id)`. It must be added only *after* this code is deployed;
+  otherwise every checkout from older running code fails. That script will
+  also backfill any orders placed between the migration and the deploy.
+- `sql_scripts/tables.sql` does not include `orders` yet. Do not rebuild the
+  database from it without adding the table first, or checkout will fail.
+
+### Manual verification
+
+These checks place real orders, which write sales and deduct stock on the
+shared database. Use inexpensive drinks and note the order numbers.
+
+1. Sign in and place a Cashier order with several drinks, including one with
+   multiple toppings, one with no toppings, 0% sweetness, and No Ice. Reload
+   `/kitchen.html`: the ticket shows the order number, a Cashier badge, the
+   time placed, and each drink's customizations.
+2. POST an order with `source: 'kiosk'` (for example from the browser console)
+   and confirm the ticket shows a Kiosk badge.
+3. Verify `source: 'other'` returns 400 and that an out-of-stock order returns
+   an error without creating a ticket.
+4. While signed out, `GET /api/kitchen/orders` must return 401.
+5. With more than 8 open orders, verify the page controls.
+6. The Completed view stays empty until SCRUM-26 adds marking orders complete.
+
+The Kitchen Display does not refresh on its own yet (SCRUM-25); reload the
+page to see new orders.
 
 ## Configuration
 

@@ -77,8 +77,11 @@ public final class Server {
     record OrderLine(int drinkId, int iceLevelId, int sweetnessId, List<Integer> toppingIds) {
     }
 
-    /** Body of POST /api/orders. */
-    record OrderRequest(int employeeId, List<OrderLine> items) {
+    /**
+     * Body of POST /api/orders. source is "cashier" or "kiosk" and defaults to
+     * "cashier" when omitted; the Kitchen Display shows it on each ticket.
+     */
+    record OrderRequest(int employeeId, String source, List<OrderLine> items) {
     }
 
     /** Body of POST /api/menu. Ingredient ids include recipe supplies. */
@@ -126,7 +129,7 @@ public final class Server {
             if (PROTECTED_PAGES.contains(ctx.path()) && ctx.sessionAttribute("userEmail") == null) {
                 ctx.redirect("/login.html");
                 ctx.skipRemainingHandlers();
-            } else if (ctx.path().startsWith("/api/manager/")
+            } else if ((ctx.path().startsWith("/api/manager/") || ctx.path().startsWith("/api/kitchen/"))
                     && ctx.sessionAttribute("userEmail") == null) {
                 ctx.status(401).json(Map.of("error", "Not signed in"));
                 ctx.skipRemainingHandlers();
@@ -150,6 +153,7 @@ public final class Server {
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
         app.post("/translate", Server::translateKioskText);
+        app.get("/api/kitchen/orders", Server::getKitchenOrders);
 
         app.get("/oauth/login", Server::startGoogleLogin);
         app.get("/oauth/callback", Server::handleGoogleCallback);
@@ -553,6 +557,10 @@ public final class Server {
         if (request.items() == null || request.items().isEmpty()) {
             throw new IllegalArgumentException("An order needs at least one drink.");
         }
+        String source = request.source() == null ? "cashier" : request.source();
+        if (!source.equals("cashier") && !source.equals("kiosk")) {
+            throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
+        }
 
         withDatabase(ctx, db -> {
             Map<Integer, BigDecimal> drinkPrices = new HashMap<>();
@@ -584,9 +592,23 @@ public final class Server {
                         toppingIds, drinkPrice, prices));
             }
 
-            int orderId = db.insertOrder(request.employeeId(), sales);
+            int orderId = db.insertOrder(request.employeeId(), source, sales);
             ctx.status(201).json(Map.of("orderId", orderId));
         });
+    }
+
+    /**
+     * GET /api/kitchen/orders?view=active|completed: Kitchen Display tickets (SCRUM-24).
+     * Active (the default) is every open order, oldest first; completed is today's
+     * completed orders, newest first. Requires a signed-in session (see app.before).
+     */
+    private static void getKitchenOrders(Context ctx) throws SQLException {
+        String view = ctx.queryParam("view");
+        if (view != null && !view.equals("active") && !view.equals("completed")) {
+            throw new IllegalArgumentException("view must be 'active' or 'completed'.");
+        }
+        boolean completed = "completed".equals(view);
+        withDatabase(ctx, db -> ctx.json(db.getKitchenOrders(completed)));
     }
 
     /**
