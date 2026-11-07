@@ -1,3 +1,5 @@
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.staticfiles.Location;
@@ -5,11 +7,17 @@ import io.javalin.http.staticfiles.Location;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,6 +40,14 @@ import java.util.UUID;
 public final class Server {
     /** Port used when PORT is not set (local development). */
     private static final int DEFAULT_PORT = 7070;
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final HttpClient DEEPL_HTTP_CLIENT = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
+    private static final Set<String> TRANSLATION_LANGUAGES = Set.of(
+            "ES", "ZH", "FR", "DE", "JA", "KO", "IT", "PT-BR", "NL");
+    private static final int MAX_TRANSLATION_TEXTS = 20;
+    private static final int MAX_TRANSLATION_TEXT_LENGTH = 1000;
 
     /**
      * Pages that require a signed-in Google session. The Portal Hub and
@@ -78,6 +94,10 @@ public final class Server {
 
     /** Stock is measured in whole servings, matching checkout deductions. */
     record InventoryItemRequest(String name, BigDecimal stock) {
+    }
+
+    /** Body of POST /translate. */
+    record TranslationRequest(List<String> texts, String targetLanguage) {
     }
 
     /**
@@ -132,6 +152,7 @@ public final class Server {
         app.get("/api/menu/{id}/recipe", Server::getMenuItemRecipe);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
+        app.post("/translate", Server::translateKioskText);
         app.get("/api/kitchen/orders", Server::getKitchenOrders);
 
         app.get("/oauth/login", Server::startGoogleLogin);
@@ -162,6 +183,98 @@ public final class Server {
         return true;
     }
 
+    /** Translates the kiosk's visible strings in one request without exposing the API key. */
+    private static void translateKioskText(Context ctx) {
+        TranslationRequest request = ctx.bodyAsClass(TranslationRequest.class);
+        if (request == null || request.texts() == null || request.texts().isEmpty()
+                || request.texts().size() > MAX_TRANSLATION_TEXTS
+                || request.texts().stream().anyMatch(text -> text == null || text.isBlank()
+                        || text.length() > MAX_TRANSLATION_TEXT_LENGTH)) {
+            throw new IllegalArgumentException("Provide between 1 and " + MAX_TRANSLATION_TEXTS
+                    + " non-empty text values, each no longer than " + MAX_TRANSLATION_TEXT_LENGTH + " characters.");
+        }
+
+        String targetLanguage = request.targetLanguage() == null
+                ? "" : request.targetLanguage().trim().toUpperCase(Locale.ROOT);
+        if (!TRANSLATION_LANGUAGES.contains(targetLanguage)) {
+            throw new IllegalArgumentException("Select a supported kiosk language.");
+        }
+
+        String authKey = AppConfig.get("DEEPL_AUTH_KEY");
+        if (authKey == null || authKey.isBlank()) {
+            ctx.status(503).json(Map.of("error", "Translation is not configured. Set DEEPL_AUTH_KEY on the server."));
+            return;
+        }
+
+        String apiBase = authKey.endsWith(":fx")
+                ? "https://api-free.deepl.com" : "https://api.deepl.com";
+        String requestBody;
+        try {
+            requestBody = JSON.writeValueAsString(Map.of(
+                    "text", request.texts(),
+                    "target_lang", targetLanguage));
+        } catch (IOException exception) {
+            ctx.status(500).json(Map.of("error", "Could not prepare the translation request."));
+            return;
+        }
+        HttpRequest deeplRequest = HttpRequest.newBuilder()
+                .uri(URI.create(apiBase + "/v2/translate"))
+                .timeout(Duration.ofSeconds(20))
+                .header("Authorization", "DeepL-Auth-Key " + authKey)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                .build();
+
+        HttpResponse<String> response;
+        try {
+            response = DEEPL_HTTP_CLIENT.send(deeplRequest, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            ctx.status(502).json(Map.of("error", "Translation request was interrupted. Please try again."));
+            return;
+        } catch (IOException exception) {
+            ctx.status(502).json(Map.of("error", "Could not reach the translation service. Please try again."));
+            return;
+        }
+
+        if (response.statusCode() == 456) {
+            ctx.status(429).json(Map.of("error", "The DeepL API quota has been reached."));
+            return;
+        }
+        if (response.statusCode() == 401 || response.statusCode() == 403) {
+            ctx.status(503).json(Map.of("error", "DeepL rejected the API key. Check DEEPL_AUTH_KEY on the server."));
+            return;
+        }
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            ctx.status(502).json(Map.of(
+                    "error", "The translation service returned an error (HTTP " + response.statusCode() + ")."));
+            return;
+        }
+
+        JsonNode translations;
+        try {
+            translations = JSON.readTree(response.body()).path("translations");
+        } catch (IOException exception) {
+            ctx.status(502).json(Map.of("error", "The translation service returned an invalid response."));
+            return;
+        }
+        if (!translations.isArray() || translations.size() != request.texts().size()) {
+            ctx.status(502).json(Map.of("error", "The translation service returned an invalid response."));
+            return;
+        }
+        List<String> translatedTexts = new ArrayList<>();
+        for (JsonNode translation : translations) {
+            JsonNode translatedText = translation.path("text");
+            if (!translatedText.isTextual() || translatedText.asText().isBlank()) {
+                ctx.status(502).json(Map.of("error", "The translation service returned an invalid response."));
+                return;
+            }
+            translatedTexts.add(translatedText.asText());
+        }
+        ctx.json(Map.of("translatedTexts", translatedTexts));
+    }
+
+    /** Updates the selected drink's name and price for a signed-in staff member. */
     /** Creates an ingredient available to the existing menu recipe and checkout flow. */
     private static void createInventoryItem(Context ctx) throws SQLException {
         if (!requireSignedIn(ctx)) return;
