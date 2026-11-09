@@ -15,8 +15,21 @@
     </div>
   </header>
   <main>
+    <section class="card weather-card" aria-labelledby="weather-heading">
+      <div class="weather-details">
+        <h2 id="weather-heading">Weather at the shop</h2>
+        <p id="weather-status" role="status">Loading weather…</p>
+        <div id="weather-current" class="weather-current" hidden>
+          <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+          <span id="weather-temperature" class="weather-temperature"></span>
+          <span id="weather-condition"></span>
+        </div>
+      </div>
+      <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>
+    </section>
     <div class="card"><p class="empty">Coming soon: customers building their own orders.</p></div>
   </main>
+  <script src="/weather.js"></script>
   <script src="/user-badge.js"></script>
 </body>
 </html>

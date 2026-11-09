@@ -147,6 +147,33 @@ Manual verification:
 4. With outbound access to the weather provider blocked in a local test
    environment, verify a JSON 502 response rather than a Google sign-in error.
 
+## Weather display (SCRUM-101)
+
+The Customer Kiosk (`/kiosk.html`) shows a weather card above its existing
+content. `weather.js` fetches `/weather` once on page load and displays the
+rounded Fahrenheit temperature, condition text, and a matching weather symbol.
+Symbols use the device's emoji font; condition text provides the meaning even
+when a symbol looks different across devices. The card includes Open-Meteo
+attribution and uses the existing shared theme. No API key is required.
+
+While the request is pending, the card says "Loading weather…". Failed,
+invalid, or stalled responses show "Weather temporarily unavailable." without
+blocking the rest of the kiosk. The browser request times out after 15 seconds.
+There is no polling or automatic retry; reload the page to fetch again.
+
+Manual verification:
+
+1. From `web/`, run `mvn package`, stop the old server, and start
+   `java -jar .\target\app.jar`.
+2. Open `http://localhost:7070/kiosk.html` while signed out. Verify temperature,
+   condition, a weather symbol, and the provider attribution are visible.
+3. Compare with `/weather`; the displayed temperature is rounded to a whole
+   degree. Verify the browser Network panel shows a request to `/weather`.
+4. Block `/weather` in browser developer tools and reload. Verify the unavailable
+   message appears and the rest of the page remains usable. Unblock it afterward.
+5. Check desktop and narrow mobile widths, and use Tab to reach the attribution
+   link. Confirm the card wraps without overlapping the kiosk content.
+
 ## Configuration
 
 The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,
