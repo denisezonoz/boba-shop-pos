@@ -256,6 +256,7 @@ async function checkout() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         employeeId: Number($('employee').value),
+        source: 'cashier',
         items: state.cart.map((line) => ({
           drinkId: line.drink.id,
           sweetnessId: line.sweetness.id,

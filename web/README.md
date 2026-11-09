@@ -8,7 +8,7 @@ One Java (Javalin) server that serves every view and the JSON API.
 | `/cashier.html` | Cashier Screen (working) |
 | `/kiosk.html` | Customer Kiosk (placeholder) |
 | `/manager.html` | Manager Dashboard (placeholder) |
-| `/kitchen.html` | Kitchen Display (placeholder) |
+| `/kitchen.html` | Kitchen Display (open orders; SCRUM-24) |
 | `/login.html` | Google sign-in (SCRUM-18) |
 
 API routes (in `src/main/java/Server.java`):
@@ -16,6 +16,7 @@ API routes (in `src/main/java/Server.java`):
 | Route | Returns |
 |---|---|
 | `GET /api/health` | `{"status":"ok"}` |
+| `GET /weather` | current restaurant weather; public, no sign-in required |
 | `GET /api/menu` | drinks |
 | `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
 | `PATCH /api/menu/{id}` | updates name, price, and optional replacement `ingredientIds`; requires sign-in |
@@ -24,6 +25,9 @@ API routes (in `src/main/java/Server.java`):
 | `POST /api/inventory` | creates an ingredient from `name` and whole-serving `stock`; requires sign-in; returns the created ingredient (201) |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
 | `POST /api/orders` | saves an order, returns `{"orderId": n}` |
+| `POST /translate` | translates kiosk strings through DeepL; requires `DEEPL_AUTH_KEY` |
+| `POST /api/orders` | saves an order from `source` `cashier` or `kiosk` (default `cashier`); returns `{"orderId": n}` |
+| `GET /api/kitchen/orders?view=active\|completed` | Kitchen Display tickets; requires sign-in |
 | `GET /oauth/login` | redirects to Google's consent screen |
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
@@ -110,15 +114,164 @@ return 401. Reload Cashier to see current menu values; checkout uses current
 server prices. Separate manager roles and concurrent-edit conflict detection
 are not implemented; the latest successful update wins.
 
+## Weather endpoint (SCRUM-100)
+
+`GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
+conditions at restaurant coordinates `30.6214971, -96.3401547`. These are named
+constants in `WeatherService.java`; configurable location settings are deferred
+to SCRUM-103. No API key or additional environment variables are required.
+
+Example response (values are illustrative):
+
+```json
+{"temperature":78.2,"unit":"°F","condition":"Partly cloudy","weatherCode":2,"icon":"partly-cloudy-day"}
+```
+
+`weatherCode` is the provider's WMO code. `icon` is a semantic identifier for
+the future weather UI, not an image URL. Identifiers are `sun`, `moon`,
+`partly-cloudy-day`, `partly-cloudy-night`, `cloud`, `fog`, `rain`, `snow`,
+`thunderstorm`, and `unknown`. Unrecognized codes return condition `Unknown`
+and icon `unknown`. A UI displaying these results should credit
+[Weather data by Open-Meteo.com](https://open-meteo.com/).
+
+Provider connection timeout is 5 seconds and request timeout is 10 seconds.
+Failed requests or invalid provider data return HTTP 502 with
+`{"error":"Weather temporarily unavailable"}`; interrupted requests return
+503. No database access is performed by this endpoint. Each request fetches
+fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
+
+Manual verification:
+
+1. Run `mvn package` and start the app using the existing local configuration.
+2. While signed out, open `http://localhost:7070/weather`. Verify HTTP 200,
+   a numeric temperature, unit `°F`, condition, weather code, and icon identifier.
+3. Compare the result with Open-Meteo's current response for the coordinates
+   above; weather values change over time.
+4. With outbound access to the weather provider blocked in a local test
+   environment, verify a JSON 502 response rather than a Google sign-in error.
+## Kitchen Display: open orders (SCRUM-24)
+
+Every order gets one row in the `orders` table: `order_id`, `source`
+(`cashier` or `kiosk`), `payment_method` (reserved for SCRUM-93),
+`created_at`, and `completed_at` (NULL means the order is active on the
+Kitchen Display). `database.insertOrder` creates this row first, inside the
+existing checkout transaction, and it supplies the order number. A failed
+checkout leaves no ticket behind. The drinks stay in `sales_history` and
+`sale_topping` as before, linked by `order_id`.
+
+### Sending orders from the Customer Kiosk
+
+POST to `/api/orders` with the same body the Cashier sends, plus
+`source: 'kiosk'`:
+
+```json
+{
+  "employeeId": 1,
+  "source": "kiosk",
+  "items": [{ "drinkId": 4, "iceLevelId": 2, "sweetnessId": 3, "toppingIds": [1, 5] }]
+}
+```
+
+The returned `orderId` is the ticket number shown on the Kitchen Display, so the
+kiosk confirmation screen (SCRUM-37) should show the same number. Kiosk orders
+need nothing else to appear in the kitchen. How `employeeId` works for kiosk
+orders is SCRUM-36; only `source` matters to the Kitchen Display.
+
+### Ticket data
+
+`GET /api/kitchen/orders?view=active` returns open orders, oldest first.
+`view=completed` returns orders completed today, newest first. Each ticket:
+
+```json
+{
+  "orderId": 171609, "source": "cashier",
+  "createdAt": "2026-11-06T14:32:07", "completedAt": null, "ageSeconds": 95,
+  "items": [
+    { "saleId": 171620, "drinkId": 4, "drink": "Taro Milk Tea",
+      "sweetness": 50, "ice": "Less", "toppings": ["Boba", "Pudding"] }
+  ]
+}
+```
+
+`ageSeconds` is measured by the database, so the page works out when the
+order was placed (and later, SCRUM-95's timer) without relying on the screen's
+clock or time zone. `drinkId` is included for recipe lookups (SCRUM-94).
+In `kitchen.js`, `loadOrders()` is the single function that loads tickets.
+SCRUM-25 (live updates) and SCRUM-26 (mark complete) should call it.
+
+### Database migration status
+
+- `sql_scripts/add_orders_table.sql` has been run on the shared database. It
+  created `orders` and backfilled one row per existing order, all marked
+  completed so history never appears as active tickets.
+- **Not yet done:** a foreign key from `sales_history.order_id` to
+  `orders(order_id)`. It must be added only *after* this code is deployed;
+  otherwise every checkout from older running code fails. That script will
+  also backfill any orders placed between the migration and the deploy.
+- `sql_scripts/tables.sql` does not include `orders` yet. Do not rebuild the
+  database from it without adding the table first, or checkout will fail.
+
+### Manual verification
+
+These checks place real orders, which write sales and deduct stock on the
+shared database. Use inexpensive drinks and note the order numbers.
+
+1. Sign in and place a Cashier order with several drinks, including one with
+   multiple toppings, one with no toppings, 0% sweetness, and No Ice. Reload
+   `/kitchen.html`: the ticket shows the order number, a Cashier badge, the
+   time placed, and each drink's customizations.
+2. POST an order with `source: 'kiosk'` (for example from the browser console)
+   and confirm the ticket shows a Kiosk badge.
+3. Verify `source: 'other'` returns 400 and that an out-of-stock order returns
+   an error without creating a ticket.
+4. While signed out, `GET /api/kitchen/orders` must return 401.
+5. With more than 8 open orders, verify the page controls.
+6. The Completed view stays empty until SCRUM-26 adds marking orders complete.
+
+The Kitchen Display does not refresh on its own yet (SCRUM-25); reload the
+page to see new orders.
+
+## Weather display (SCRUM-101)
+
+The Customer Kiosk (`/kiosk.html`) shows a weather card above its existing
+content. `weather.js` fetches `/weather` once on page load and displays the
+rounded Fahrenheit temperature, condition text, and a matching weather symbol.
+Symbols use the device's emoji font; condition text provides the meaning even
+when a symbol looks different across devices. The card includes Open-Meteo
+attribution and uses the existing shared theme. No API key is required.
+
+While the request is pending, the card says "Loading weather…". Failed,
+invalid, or stalled responses show "Weather temporarily unavailable." without
+blocking the rest of the kiosk. The browser request times out after 15 seconds.
+There is no polling or automatic retry; reload the page to fetch again.
+
+Manual verification:
+
+1. From `web/`, run `mvn package`, stop the old server, and start
+   `java -jar .\target\app.jar`.
+2. Open `http://localhost:7070/kiosk.html` while signed out. Verify temperature,
+   condition, a weather symbol, and the provider attribution are visible.
+3. Compare with `/weather`; the displayed temperature is rounded to a whole
+   degree. Verify the browser Network panel shows a request to `/weather`.
+4. Block `/weather` in browser developer tools and reload. Verify the unavailable
+   message appears and the rest of the page remains usable. Unblock it afterward.
+5. Check desktop and narrow mobile widths, and use Tab to reach the attribution
+   link. Confirm the card wraps without overlapping the kiosk content.
+
 ## Configuration
 
 The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`, and
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`,
+`DEEPL_AUTH_KEY`, and
 optionally `PORT` from the process environment. For local development, it
 also reads these values from `web/.env`; real environment variables take
 precedence. Keep `.env` private and do not commit it. Values may be
 unquoted or wrapped in matching single or double quotes. `PORT` defaults to
 7070 locally and is set automatically by Render.
+
+The kiosk sends text to the Java server, which calls DeepL; never put the
+DeepL key in browser code. Use the DeepL API Free key in `.env` for the Free
+endpoint.
 
 `ALLOWED_EMAILS` is a comma-separated allowlist (case-insensitive) of the
 only Google accounts permitted to sign in; anyone else gets a 403 at

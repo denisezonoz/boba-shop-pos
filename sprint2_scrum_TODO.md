@@ -435,7 +435,7 @@ _None yet._
   - Priority: High
   - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk) ✅ done
   - Story points: 5
-  - Est. time / Actual time: 2.5h / 2.5h
+  - Est. time / Actual time: 2.5h / 3h
   - Acceptance criteria:
     - Kitchen Display shows all currently open (not-yet-completed) orders
     - Syncs with orders from every menu-ordering interface — Cashier Display and Customer Kiosk both appear, not just one source

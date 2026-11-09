@@ -941,14 +941,20 @@ public final class database implements AutoCloseable {
      * and each topping is saved as a sale_topping row. Required inventory is
      * deducted in the same transaction. Insufficient stock or any failure
      * rolls back both inventory deductions and sales inserts.
+     * The order's row in the orders table (SCRUM-24) is created first; it
+     * supplies the order id and is what the Kitchen Display lists as a ticket.
      *
      * @param employeeId cashier employee id, or null for a self-serve kiosk order
+     * @param source where the order was placed: "cashier" or "kiosk"
      * @param sales drinks in the order
      * @return generated order id
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
-    public int insertOrder(Integer employeeId, List<SaleItem> sales) throws SQLException {
+    public int insertOrder(Integer employeeId, String source, List<SaleItem> sales) throws SQLException {
+        if (!"cashier".equals(source) && !"kiosk".equals(source)) {
+            throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
+        }
         if (sales == null || sales.isEmpty()) {
             throw new IllegalArgumentException("An order needs at least one drink.");
         }
@@ -968,12 +974,16 @@ public final class database implements AutoCloseable {
 
             deductInventory(calculateInventoryRequirements(sales));
 
+            // The orders row draws its id from sales_order_id_seq and starts active
+            // (completed_at NULL), so it appears on the Kitchen Display once committed.
             int orderId;
             try (PreparedStatement statement = connection.prepareStatement(
-                    "SELECT nextval('sales_order_id_seq') AS order_id");
-                 ResultSet results = statement.executeQuery()) {
-                results.next();
-                orderId = results.getInt("order_id");
+                    "INSERT INTO orders (source) VALUES (?) RETURNING order_id")) {
+                statement.setString(1, source);
+                try (ResultSet results = statement.executeQuery()) {
+                    results.next();
+                    orderId = results.getInt("order_id");
+                }
             }
 
             String saleQuery = "INSERT INTO sales_history "
@@ -1166,6 +1176,72 @@ public final class database implements AutoCloseable {
     }
 
     /**
+     * Retrieves Kitchen Display tickets (SCRUM-24): either every open order,
+     * oldest first, or the orders completed today, newest first. Each order
+     * lists its drinks with their customizations; toppings are collected per
+     * drink in SQL so the query returns one row per drink.
+     *
+     * @param completed true for today's completed orders, false for open orders
+     * @return orders with their drinks, in display order
+     * @throws SQLException if the database operation fails
+     */
+    public List<KitchenOrder> getKitchenOrders(boolean completed) throws SQLException {
+        // Both filters are fixed SQL chosen by the boolean, never built from request text.
+        // The completed filter is a date range so idx_orders_completed can be used.
+        String filter = completed
+                ? "WHERE o.completed_at >= CURRENT_DATE AND o.completed_at < CURRENT_DATE + 1 "
+                : "WHERE o.completed_at IS NULL ";
+        String order = completed
+                ? "ORDER BY o.completed_at DESC, o.order_id DESC, s.sale_id"
+                : "ORDER BY o.created_at, o.order_id, s.sale_id";
+        String query = "SELECT o.order_id, o.source, o.created_at, o.completed_at, "
+                + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
+                + "s.sale_id, s.drink_id, d.name AS drink, sw.percent AS sweetness, i.name AS ice, "
+                + "COALESCE(array_agg(tp.name ORDER BY tp.name) FILTER (WHERE tp.name IS NOT NULL), "
+                + "'{}') AS toppings "
+                + "FROM orders o "
+                + "JOIN sales_history s ON s.order_id = o.order_id "
+                + "JOIN drink d ON d.drink_id = s.drink_id "
+                + "JOIN sweetness sw ON sw.sweetness_id = s.sweetness_id "
+                + "JOIN ice_level i ON i.ice_level_id = s.ice_level_id "
+                + "LEFT JOIN sale_topping st ON st.sale_id = s.sale_id "
+                + "LEFT JOIN topping tp ON tp.topping_id = st.topping_id "
+                + filter
+                + "GROUP BY o.order_id, s.sale_id, d.name, sw.percent, i.name "
+                + order;
+
+        // Rows arrive one per drink, already sorted; group them into orders in that order.
+        Map<Integer, KitchenOrder> orders = new java.util.LinkedHashMap<>();
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                int orderId = results.getInt("order_id");
+                KitchenOrder ticket = orders.get(orderId);
+                if (ticket == null) {
+                    java.sql.Timestamp completedAt = results.getTimestamp("completed_at");
+                    ticket = new KitchenOrder(
+                            orderId,
+                            results.getString("source"),
+                            results.getTimestamp("created_at").toLocalDateTime().toString(),
+                            completedAt == null ? null : completedAt.toLocalDateTime().toString(),
+                            results.getInt("age_seconds"),
+                            new ArrayList<>());
+                    orders.put(orderId, ticket);
+                }
+                String[] toppings = (String[]) results.getArray("toppings").getArray();
+                ticket.items().add(new KitchenItem(
+                        results.getInt("sale_id"),
+                        results.getInt("drink_id"),
+                        results.getString("drink"),
+                        results.getInt("sweetness"),
+                        results.getString("ice"),
+                        List.of(toppings)));
+            }
+        }
+        return new ArrayList<>(orders.values());
+    }
+
+    /**
      * Retrieves sales history coverage, totals, and menu item count.
      *
      * @return sales history summary
@@ -1208,6 +1284,36 @@ public final class database implements AutoCloseable {
     @Override
     public void close() throws SQLException {
         connection.close();
+    }
+
+    /**
+     * One Kitchen Display ticket. Timestamps are ISO-8601 local date-time
+     * strings; ageSeconds is measured by the database so the ticket timer
+     * doesn't depend on the kitchen screen's clock.
+     *
+     * @param orderId order id, shown as the ticket number
+     * @param source "cashier" or "kiosk"
+     * @param createdAt when the order was placed
+     * @param completedAt when the kitchen completed it, or null while open
+     * @param ageSeconds seconds since the order was placed, as of the query
+     * @param items drinks in the order, in the order they were rung up
+     */
+    public record KitchenOrder(int orderId, String source, String createdAt, String completedAt,
+                               int ageSeconds, List<KitchenItem> items) {
+    }
+
+    /**
+     * One drink on a Kitchen Display ticket, with its customizations.
+     *
+     * @param saleId sales_history row id
+     * @param drinkId drink id, used to look up recipes
+     * @param drink drink name
+     * @param sweetness sweetness percent
+     * @param ice ice level name
+     * @param toppings topping names, alphabetical; empty when none
+     */
+    public record KitchenItem(int saleId, int drinkId, String drink, int sweetness, String ice,
+                              List<String> toppings) {
     }
 
     /**
