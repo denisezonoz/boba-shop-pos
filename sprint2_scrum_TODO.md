@@ -8,12 +8,12 @@ Due: Nov 16, 2026
 
 | Person | Story Points |
 | --- | --- |
-| Elisa | 25 |
+| Elisa | 26 |
 | Denise | 21 |
-| Will | 26 |
+| Will | 25 |
 | Andy | 25 |
-| Alan | 18 |
-| **Total** | **115** |
+| Alan | 16 |
+| **Total** | **113** |
 
 ---
 
@@ -22,6 +22,18 @@ Due: Nov 16, 2026
 ### Backlog
 
 **SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-34 — Menu screen: category tabs**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-130 (base kiosk screen) ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 2h / TBD
+  - Acceptance criteria:
+    - The full menu (all items, not an abbreviated subset) is browsable by category via tabs/filters, fetched from the existing `GET /api/menu`
+    - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
+    - Simple/self-explanatory enough for a casual, non-staff customer with no training
+  - Note: reassigned from Denise to Elisa on 2026-11-04 — it's a hard dependency blocking Elisa's own SCRUM-38/92, Denise's SCRUM-37, and Andy's SCRUM-105, so Elisa is picking it up directly rather than waiting on Denise (who is traveling and only has bandwidth for SCRUM-113 before Meeting 2). SCRUM-38 (equal story points) moved to Denise in exchange to keep point totals even.
 
 - **SCRUM-35 — Cart: add, remove, and edit items**
   - Status: [ ] To Do
@@ -44,16 +56,6 @@ Due: Nov 16, 2026
     - `POST /api/orders` already exists and works (`Server.java` / `database.insertOrder`) — reused as-is, not rebuilt
     - It currently requires an `employeeId` (set by the Cashier's logged-in session); a kiosk order has no signed-in employee, so make `employeeId` optional or add a "kiosk" pseudo-employee so self-serve orders can still be submitted
     - Existing Cashier order submission is unaffected by this change
-
-- **SCRUM-38 — Customization screen (size, sugar, etc.)**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-34
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer can set applicable customization options (e.g. size, sugar/ice level) for an item before adding it to the cart
-    - Selected customizations are carried through to the cart, order endpoint, and kitchen view
 
 - **SCRUM-92 — Sold-Out Feature**
   - Status: [ ] To Do
@@ -93,15 +95,6 @@ Due: Nov 16, 2026
 
 **SCRUM-119 — Written Materials**
 
-- **SCRUM-120 — Meeting 1 Materials**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Meeting 1's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
-
 - **SCRUM-121 — Meeting 2 Materials**
   - Status: [ ] To Do
   - Priority: Medium
@@ -135,7 +128,29 @@ Due: Nov 16, 2026
     - Fetches and renders the menu from the existing `GET /api/menu` endpoint, the same `api()` fetch pattern `cashier.js` uses
     - Page loads and is reachable without login (kiosk is a public page, not in `PROTECTED_PAGES`)
 
+**SCRUM-114 — PR Reviews**
+
+- **SCRUM-115 — Manager Dashboard PR Review**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-99, SCRUM-112, SCRUM-113
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - PR reviewed against the Manager Dashboard carryover subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
+  - Note: reassigned from Will to Elisa — Will didn't do this, Elisa did, by Meeting 1.
+
 **SCRUM-119 — Written Materials**
+
+- **SCRUM-120 — Meeting 1 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Meeting 1's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
 
 - **SCRUM-134 — Sprint2 TODO in Repo**
   - Status: [x] Done
@@ -155,6 +170,10 @@ _None yet._
 
 _None yet._
 
+### Done by Meeting 4
+
+_None yet._
+
 ---
 
 ## DENISE
@@ -163,16 +182,16 @@ _None yet._
 
 **SCRUM-31 — Customer Kiosk**
 
-- **SCRUM-34 — Menu screen: category tabs**
+- **SCRUM-38 — Customization screen (size, sugar, etc.)**
   - Status: [ ] To Do
   - Priority: Medium
-  - Dependencies: SCRUM-130 (base kiosk screen)
+  - Dependencies: SCRUM-34 (will be unblocked once Elisa completes it by Meeting 2)
   - Story points: 3
-  - Est. time / Actual time: 2h / TBD
+  - Est. time / Actual time: 1.5h / TBD
   - Acceptance criteria:
-    - The full menu (all items, not an abbreviated subset) is browsable by category via tabs/filters, fetched from the existing `GET /api/menu`
-    - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
-    - Simple/self-explanatory enough for a casual, non-staff customer with no training
+    - Customer can set applicable customization options (e.g. size, sugar/ice level) for an item before adding it to the cart
+    - Selected customizations are carried through to the cart, order endpoint, and kitchen view
+  - Note: reassigned from Elisa to Denise on 2026-11-04 in exchange for SCRUM-34, to keep story point totals even. Targeted for completion by Meeting 3.
 
 - **SCRUM-37 — Checkout + confirmation screen**
   - Status: [ ] To Do
@@ -254,6 +273,7 @@ _None yet._
   - Acceptance criteria:
     - Product backlog table (id, description, priority, dependencies, story points, status) is current as of the end of the sprint
     - Pasted into `sprint2_materials_template.md`'s Product Backlog section as a real table, not a screenshot
+  - Note: held for Meeting 4 along with the rest of the written materials — needs the sprint's final state, so it's not assigned until then.
 
 - **SCRUM-125 — Sprint Backlog**
   - Status: [ ] To Do
@@ -265,6 +285,7 @@ _None yet._
     - Sprint backlog table (story points, assignee, actual time spent, status) is current as of the end of the sprint
     - Includes the per-member completed-story-points summary table
     - Pasted into `sprint2_materials_template.md`'s Sprint Backlog section as a real table, not a screenshot
+  - Note: held for Meeting 4 along with the rest of the written materials — needs the sprint's final state, so it's not assigned until then.
 
 ### Done by Meeting 1
 
@@ -288,47 +309,15 @@ _None yet._
 
 _None yet._
 
+### Done by Meeting 4
+
+_None yet._
+
 ---
 
 ## WILL
 
 ### Backlog
-
-**SCRUM-98 — Carryover Sprint 1**
-
-- **SCRUM-132 — Move Cashier Selector Drop-Down to Top of Screen**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Cashier selector drop-down is repositioned to the top of the Cashier Display screen
-    - Repositioning doesn't disrupt the existing order-entry/checkout touch layout
-
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-133 — Make Kitchen Display Base Outline**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Base Kitchen Display page scaffolded (page shell, routing, layout grid for order tickets) with no real order data yet
-    - Page loads and is reachable before any of the other Kitchen Display subtasks are built on top of it
-
-- **SCRUM-24 — List Open Orders from the DB**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk)
-  - Story points: 5
-  - Est. time / Actual time: 2.5h / TBD
-  - Acceptance criteria:
-    - Kitchen Display shows all currently open (not-yet-completed) orders
-    - Syncs with orders from every menu-ordering interface — Cashier Display and Customer Kiosk both appear, not just one source
-    - Each listed order shows more than just the item list: order/ticket number, source (cashier vs. kiosk), submission time, and any customizations
-    - Works on a kitchen-facing screen, no login friction beyond the existing OAuth gate
 
 - **SCRUM-25 — New Orders Appear Automatically**
   - Status: [ ] To Do
@@ -396,18 +385,6 @@ _None yet._
     - Translation API error-handling fallback (SCRUM-107) verified by simulating a failed/slow API call
     - Any bugs found are filed as GitHub issues
 
-**SCRUM-114 — PR Reviews**
-
-- **SCRUM-115 — Manager Dashboard PR Review**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-99, SCRUM-112, SCRUM-113
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - PR reviewed against the Manager Dashboard carryover subtasks' acceptance criteria
-    - Comments/change requests left, or PR approved and merged
-
 **SCRUM-119 — Written Materials**
 
 - **SCRUM-127 — Sprint Test Plan**
@@ -419,16 +396,55 @@ _None yet._
   - Acceptance criteria:
     - Testing approach and acceptance criteria for each Sprint 2 backlog item are written up
     - Pasted into `sprint2_materials_template.md`'s Sprint Test Plan section
+  - Note: held for Meeting 4 along with the rest of the written materials, rather than assigned for Meeting 2.
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-98 — Carryover Sprint 1**
+
+- **SCRUM-132 — Move Cashier Selector Drop-Down to Top of Screen**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Cashier selector drop-down is repositioned to the top of the Cashier Display screen
+    - Repositioning doesn't disrupt the existing order-entry/checkout touch layout
+
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-133 — Make Kitchen Display Base Outline**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Base Kitchen Display page scaffolded (page shell, routing, layout grid for order tickets) with no real order data yet
+    - Page loads and is reachable before any of the other Kitchen Display subtasks are built on top of it
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-24 — List Open Orders from the DB**
+  - Status: [X] Done
+  - Priority: High
+  - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk)
+  - Story points: 5
+  - Est. time / Actual time: 2.5h / 3h
+  - Acceptance criteria:
+    - Kitchen Display shows all currently open (not-yet-completed) orders
+    - Syncs with orders from every menu-ordering interface — Cashier Display and Customer Kiosk both appear, not just one source
+    - Each listed order shows more than just the item list: order/ticket number, source (cashier vs. kiosk), submission time, and any customizations
+    - Works on a kitchen-facing screen, no login friction beyond the existing OAuth gate
 
 ### Done by Meeting 3
+
+_None yet._
+
+### Done by Meeting 4
 
 _None yet._
 
@@ -451,28 +467,6 @@ _None yet._
     - Sold-out items verified unselectable; submitted order verified to show up correctly on the Kitchen Display and affect sales reporting/inventory
     - Checked on touch input and at large public kiosk widths; keyboard-and-mouse accessibility path also checked
     - Any bugs found are filed as GitHub issues
-
-**SCRUM-98 — Carryover Sprint 1**
-
-- **SCRUM-112 — Add Ingredient in Manager Dashboard**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: SCRUM-70 (Sprint 1 Manager Display menu item view)
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Manager can add a new ingredient (name, unit, starting stock quantity) to the inventory from the Manager Dashboard
-    - New ingredient is immediately available to associate with menu items and to decrement via order submission (SCRUM-68)
-
-- **SCRUM-131 — Edit Ingredient in Existing Item in Manager Dashboard**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: SCRUM-112
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Manager can edit the ingredients (and quantities) associated with an existing menu item from the Manager Dashboard
-    - Updated ingredient associations persist and are reflected in inventory deduction the next time that item is ordered
 
 **SCRUM-20 — API: Weather display**
 
@@ -570,6 +564,7 @@ _None yet._
   - Acceptance criteria:
     - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
     - Pasted into `sprint2_materials_template.md`'s Retrospective Summary section
+  - Note: held for Meeting 4 — a sprint retrospective needs the sprint's actual end state, so it's written up then along with the rest of the written materials.
 
 - **SCRUM-126 — Burndown Charts**
   - Status: [ ] To Do
@@ -580,10 +575,31 @@ _None yet._
   - Acceptance criteria:
     - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
     - Product burndown chart (ideal + actual) generated and pasted in
+  - Note: held for Meeting 4 (the sprint's written-materials meeting) rather than assigned for Meeting 2 — needs the fullest possible data series, so it's pasted in at the very end alongside the rest of the written materials.
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-98 — Carryover Sprint 1**
+
+- **SCRUM-112 — Add Ingredient in Manager Dashboard**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: SCRUM-70 (Sprint 1 Manager Display menu item view)
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Manager can add a new ingredient (name, unit, starting stock quantity) to the inventory from the Manager Dashboard
+    - New ingredient is immediately available to associate with menu items and to decrement via order submission (SCRUM-68)
+
+- **SCRUM-131 — Edit Ingredient in Existing Item in Manager Dashboard**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: SCRUM-112
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Manager can edit the ingredients (and quantities) associated with an existing menu item from the Manager Dashboard
+    - Updated ingredient associations persist and are reflected in inventory deduction the next time that item is ordered
 
 ### Done by Meeting 2
 
@@ -593,23 +609,15 @@ _None yet._
 
 _None yet._
 
+### Done by Meeting 4
+
+_None yet._
+
 ---
 
 ## ALAN
 
 ### Backlog
-
-**SCRUM-98 — Carryover Sprint 1**
-
-- **SCRUM-99 — Manager Reports auto-generate**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: SCRUM-73, SCRUM-74 (Sprint 1 Manager Display reports)
-  - Story points: 5
-  - Est. time / Actual time: 2.5h / TBD
-  - Acceptance criteria:
-    - Day-to-day manager reports are generated automatically (e.g. on a schedule or at day-end) instead of requiring a manual trigger every time
-    - Auto-generated reports still show up in the existing reports view (SCRUM-73) and visualization (SCRUM-75)
 
 **SCRUM-19 — API: Translation on Customer Kiosk**
 
@@ -653,16 +661,6 @@ _None yet._
     - If the translation API is unavailable, slow, or rate-limited, the kiosk falls back to the original (untranslated) text instead of breaking
     - A clear but unobtrusive indicator shows the translation failed, without blocking ordering
 
-- **SCRUM-108 — Language Selector Visual Design**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-28
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Language selector is touch-friendly (large tap targets) and consistent with the kiosk's overall visual design (SCRUM-39)
-    - Currently-selected language is clearly indicated
-
 - **SCRUM-109 — Acquire API credentials**
   - Status: [ ] To Do
   - Priority: Medium
@@ -675,12 +673,37 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-98 — Carryover Sprint 1**
+
+- **SCRUM-99 — Manager Reports auto-generate**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: SCRUM-73, SCRUM-74 (Sprint 1 Manager Display reports)
+  - Story points: 3
+  - Est. time / Actual time: 2.5h / 2.5h
+  - Acceptance criteria:
+    - Day-to-day manager reports are generated automatically (e.g. on a schedule or at day-end) instead of requiring a manual trigger every time
+    - Auto-generated reports still show up in the existing reports view (SCRUM-73) and visualization (SCRUM-75)
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-19 — API: Translation on Customer Kiosk**
+
+- **SCRUM-108 — Language Selector Visual Design**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-28
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Language selector is touch-friendly (large tap targets) and consistent with the kiosk's overall visual design (SCRUM-39)
+    - Currently-selected language is clearly indicated
+  - Note: finished ahead of schedule — Alan completed this before Meeting 2, despite SCRUM-28 (its listed dependency) not being done yet.
 
 ### Done by Meeting 3
+
+_None yet._
+
+### Done by Meeting 4
 
 _None yet._
