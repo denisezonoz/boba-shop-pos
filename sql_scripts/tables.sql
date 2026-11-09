@@ -56,7 +56,7 @@ CREATE TABLE customers (
 CREATE TABLE sales_history (
     sale_id       SERIAL PRIMARY KEY,
     order_id      INT,                                     -- drinks in the same order share this
-    employee_id   INT NOT NULL REFERENCES employees(employee_id),
+    employee_id   INT REFERENCES employees(employee_id),          -- NULL = self-serve kiosk order
     customer_id   INT REFERENCES customers(cus_id),         -- NULL = walk-in (0..1)
     sale_date     TIMESTAMP NOT NULL,
     drink_id      INT NOT NULL REFERENCES drink(drink_id),

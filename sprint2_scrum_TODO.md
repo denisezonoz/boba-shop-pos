@@ -23,28 +23,6 @@ Due: Nov 16, 2026
 
 **SCRUM-31 — Customer Kiosk**
 
-- **SCRUM-35 — Cart: add, remove, and edit items**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-34 (menu screen must exist to add items from)
-  - Story points: 5
-  - Est. time / Actual time: 2.5h / TBD
-  - Acceptance criteria:
-    - Customer can add a menu item to the cart from the menu screen
-    - Customer can remove an item or change its quantity from the cart
-    - Cart total updates immediately after any add/remove/edit
-
-- **SCRUM-36 — Order Attribution for Kiosk (no employeeId)**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - `POST /api/orders` already exists and works (`Server.java` / `database.insertOrder`) — reused as-is, not rebuilt
-    - It currently requires an `employeeId` (set by the Cashier's logged-in session); a kiosk order has no signed-in employee, so make `employeeId` optional or add a "kiosk" pseudo-employee so self-serve orders can still be submitted
-    - Existing Cashier order submission is unaffected by this change
-
 - **SCRUM-92 — Sold-Out Feature**
   - Status: [ ] To Do
   - Priority: Medium
@@ -154,6 +132,18 @@ Due: Nov 16, 2026
 
 **SCRUM-31 — Customer Kiosk**
 
+- **SCRUM-36 — Order Attribution for Kiosk (no employeeId)**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - `POST /api/orders` already exists and works (`Server.java` / `database.insertOrder`) — reused as-is, not rebuilt
+    - It currently requires an `employeeId` (set by the Cashier's logged-in session); a kiosk order has no signed-in employee, so make `employeeId` optional or add a "kiosk" pseudo-employee so self-serve orders can still be submitted
+    - Existing Cashier order submission is unaffected by this change
+  - Note: implemented by making `employeeId` optional end-to-end — `Server.OrderRequest.employeeId` and `database.insertOrder` now take a nullable `Integer`, `sales_history.employee_id`'s `NOT NULL` constraint was dropped (migration: `sql_scripts/add_kiosk_orders.sql`), and the cashier/existence validation skips the employee check only when `employeeId` is null. Cashier's checkout flow still always sends a real employee id, so it's unaffected.
+
 - **SCRUM-34 — Menu screen: category tabs**
   - Status: [x] Done
   - Priority: Medium
@@ -165,6 +155,17 @@ Due: Nov 16, 2026
     - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
     - Simple/self-explanatory enough for a casual, non-staff customer with no training
   - Note: reassigned from Denise to Elisa on 2026-11-04 — it's a hard dependency blocking Elisa's own SCRUM-38/92, Denise's SCRUM-37, and Andy's SCRUM-105, so Elisa is picking it up directly rather than waiting on Denise (who is traveling and only has bandwidth for SCRUM-113 before Meeting 2). SCRUM-38 (equal story points) moved to Denise in exchange to keep point totals even.
+
+- **SCRUM-35 — Cart: add, remove, and edit items**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-34 (menu screen must exist to add items from)
+  - Story points: 5
+  - Est. time / Actual time: 2.5h / 2.5h
+  - Acceptance criteria:
+    - Customer can add a menu item to the cart from the menu screen
+    - Customer can remove an item or change its quantity from the cart
+    - Cart total updates immediately after any add/remove/edit
 
 ### Done by Meeting 3
 

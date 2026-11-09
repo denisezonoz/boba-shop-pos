@@ -61,8 +61,8 @@ public final class Server {
     record OrderLine(int drinkId, int iceLevelId, int sweetnessId, List<Integer> toppingIds) {
     }
 
-    /** Body of POST /api/orders. */
-    record OrderRequest(int employeeId, List<OrderLine> items) {
+    /** Body of POST /api/orders. employeeId is omitted/null for self-serve kiosk orders. */
+    record OrderRequest(Integer employeeId, List<OrderLine> items) {
     }
 
     /** Body of POST /api/menu. Ingredient ids include recipe supplies. */

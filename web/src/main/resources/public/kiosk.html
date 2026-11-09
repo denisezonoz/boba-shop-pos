@@ -14,13 +14,19 @@
       <div id="user-badge" class="user-badge"></div>
     </div>
   </header>
-  <main>
+  <main class="kiosk-layout">
     <nav class="kiosk-tabs" aria-label="Drink categories">
       <div id="category-filters"></div>
     </nav>
     <section>
       <div id="menu"><p class="empty">Loading menu…</p></div>
     </section>
+    <aside class="card kiosk-cart">
+      <h2>Your Order</h2>
+      <ul class="cart-list" id="cart"></ul>
+      <p class="empty" id="cart-empty">Your cart is empty. Tap a drink to add it.</p>
+      <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+    </aside>
   </main>
   <script src="/kiosk.js"></script>
   <script src="/user-badge.js"></script>

@@ -163,9 +163,19 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .category-filter.selected { background: var(--pink); border-color: var(--pink-strong); font-weight: 600; }
 
 /* Customer Kiosk */
+.kiosk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.kiosk-layout .kiosk-tabs { grid-column: 1 / -1; }
 .kiosk-tabs { margin-bottom: 20px; }
 .kiosk-tabs #category-filters { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .kiosk-tabs .category-filter { flex: 0 0 auto; width: auto; text-align: center; padding: 14px 24px; font-size: 1.05rem; min-height: 48px; }
+.kiosk-cart { position: sticky; top: 16px; }
+.kiosk-cart .cart-item-name { font-weight: 600; }
+.kiosk-cart .cart-item-qty { min-width: 1.5em; text-align: center; font-weight: 600; }
+.kiosk-cart .qty-button { padding: 6px 12px; font-size: 1.1rem; line-height: 1; }
+@media (max-width: 800px) {
+  .kiosk-layout { grid-template-columns: 1fr; }
+  .kiosk-cart { position: static; }
+}
 
 .option-group { margin-bottom: 14px; }
 .option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
