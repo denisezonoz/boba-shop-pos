@@ -186,6 +186,25 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .category-filter { width: 100%; text-align: left; }
 .category-filter.selected { background: var(--pink); border-color: var(--pink-strong); font-weight: 600; }
 
+/* Customer Kiosk */
+.kiosk-layout { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.kiosk-layout .kiosk-tabs { grid-column: 1 / -1; }
+.kiosk-tabs { margin-bottom: 20px; }
+.kiosk-tabs #category-filters { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.kiosk-tabs .category-filter { flex: 0 0 auto; width: auto; text-align: center; padding: 14px 24px; font-size: 1.05rem; min-height: 48px; }
+.kiosk-cart { position: sticky; top: 16px; }
+.kiosk-cart .cart-item-name { font-weight: 600; }
+.kiosk-cart .cart-item-qty { min-width: 1.5em; text-align: center; font-weight: 600; }
+.kiosk-cart .qty-button { padding: 6px 12px; font-size: 1.1rem; line-height: 1; }
+@media (max-width: 800px) {
+  .kiosk-layout { grid-template-columns: 1fr; }
+  .kiosk-cart { position: static; }
+}
+.menu-grid button.sold-out { opacity: 0.55; cursor: not-allowed; }
+.menu-grid button.sold-out .sold-out-badge {
+  display: block; margin-top: 4px; color: var(--error); font-weight: 600; font-size: 0.85rem;
+}
+
 .option-group { margin-bottom: 14px; }
 .option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -310,19 +329,6 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
   display: grid;
   justify-items: center;
   gap: 20px;
-}
-
-.kiosk-placeholder {
-  width: min(100%, 900px);
-  min-height: 180px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  font-size: 1.2rem;
-}
-
-.kiosk-placeholder p {
-  margin: 0;
 }
 
 .manager-reports {
@@ -572,6 +578,8 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .manager-menu th, .manager-menu td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
 .manager-menu th { background: var(--accent); }
 .manager-menu .menu-price { text-align: right; white-space: nowrap; }
+.manager-menu .menu-status-sold-out { color: var(--error); font-weight: 600; }
+.manager-menu .menu-status-available { color: var(--success); }
 .manager-menu button:focus-visible, .manager-menu-scroll:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .manager-add-form { display: grid; gap: 10px; max-width: 680px; margin: 20px 0; }
 .manager-add-form[hidden] { display: none; }

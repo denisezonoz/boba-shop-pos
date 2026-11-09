@@ -149,7 +149,7 @@
 | Task Description | Assigned to |
 | --- | --- |
 | SCRUM-34 — Menu screen: category tabs | Elisa |
-| SCRUM-36 — Order Attribution for Kiosk | Elisa |
+| SCRUM-35 — Cart: add, remove, and edit items | Elisa |
 | SCRUM-113 — Verify Manager Dashboard is Complete | Denise |
 | SCRUM-24 — List Open Orders from the DB | Will |
 | SCRUM-25 — New Orders Appear Automatically | Will |
@@ -211,7 +211,7 @@ N/A, first meeting of Sprint 2.
 
 | Task Description | Assigned to |
 | --- | --- |
-| SCRUM-35 — Cart: add, remove, and edit items | Elisa |
+| SCRUM-36 — Order Attribution for Kiosk | Elisa |
 | SCRUM-92 — Sold-Out Feature | Elisa |
 | SCRUM-121 — Meeting 2 Materials | Elisa |
 | SCRUM-38 — Customization screen | Denise |

@@ -1,7 +1,7 @@
 import java.math.BigDecimal;
 
 /**
- * Immutable record of a menu drink's id, name, category, and price.
+ * Immutable record of a menu drink's id, name, category, price, and sold-out status.
  *
  * @author Elisa Bibb
  * @author Will Wittman
@@ -26,6 +26,10 @@ public final class menu_items {
      * Drink price.
      */
     private final BigDecimal price;
+    /**
+     * Whether a manager has marked this drink unavailable.
+     */
+    private final boolean soldOut;
 
     /**
      * Creates a menu item record.
@@ -34,12 +38,14 @@ public final class menu_items {
      * @param name drink name
      * @param category drink category
      * @param price drink price
+     * @param soldOut whether the drink is marked sold out
      */
-    public menu_items(int id, String name, String category, BigDecimal price) {
+    public menu_items(int id, String name, String category, BigDecimal price, boolean soldOut) {
         this.id = id;
         this.name = name;
         this.category = category;
         this.price = price;
+        this.soldOut = soldOut;
     }
 
     /**
@@ -76,5 +82,14 @@ public final class menu_items {
      */
     public BigDecimal getPrice() {
         return price;
+    }
+
+    /**
+     * Returns whether the drink is marked sold out.
+     *
+     * @return true if a manager has marked this drink unavailable
+     */
+    public boolean isSoldOut() {
+        return soldOut;
     }
 }

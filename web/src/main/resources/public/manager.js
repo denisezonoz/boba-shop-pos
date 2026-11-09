@@ -737,6 +737,12 @@ loadReportTypes();
           row.appendChild(cell);
         }
         row.children[2].className = 'menu-price';
+
+        const statusCell = document.createElement('td');
+        statusCell.textContent = item.soldOut ? 'Sold out' : 'Available';
+        statusCell.className = item.soldOut ? 'menu-status-sold-out' : 'menu-status-available';
+        row.appendChild(statusCell);
+
         const actions = document.createElement('td');
         const edit = document.createElement('button');
         edit.type = 'button';
@@ -744,6 +750,14 @@ loadReportTypes();
         edit.setAttribute('aria-label', `Edit ${item.name}`);
         edit.addEventListener('click', () => startEditing(item));
         actions.appendChild(edit);
+
+        const soldOutToggle = document.createElement('button');
+        soldOutToggle.type = 'button';
+        soldOutToggle.textContent = item.soldOut ? 'Mark available' : 'Mark sold out';
+        soldOutToggle.setAttribute('aria-label', `Mark ${item.name} ${item.soldOut ? 'available' : 'sold out'}`);
+        soldOutToggle.addEventListener('click', () => toggleSoldOut(item, soldOutToggle));
+        actions.appendChild(soldOutToggle);
+
         row.appendChild(actions);
         rows.appendChild(row);
       }
@@ -756,6 +770,28 @@ loadReportTypes();
     } finally {
       table.setAttribute('aria-busy', 'false');
       refreshButton.disabled = false;
+    }
+  }
+
+  async function toggleSoldOut(item, button) {
+    button.disabled = true;
+    status.className = 'status';
+    status.textContent = `Updating ${item.name}...`;
+    try {
+      const response = await fetch(`/api/menu/${item.id}/sold-out`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soldOut: !item.soldOut }),
+      });
+      if (!response.ok) {
+        const body = await response.json();
+        throw new Error(body.error || `Request failed (${response.status}).`);
+      }
+      await loadMenu();
+    } catch (error) {
+      button.disabled = false;
+      status.className = 'status error';
+      status.textContent = `Could not update ${item.name}. ${error.message} Try again.`;
     }
   }
 

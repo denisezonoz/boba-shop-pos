@@ -55,7 +55,7 @@ public final class database implements AutoCloseable {
     public List<menu_items> getMenuItems() throws SQLException {
         List<menu_items> menuItems = new ArrayList<>();
 
-        String query = "SELECT drink_id, name, category, price FROM drink ORDER BY drink_id";
+        String query = "SELECT drink_id, name, category, price, sold_out FROM drink ORDER BY drink_id";
         try (PreparedStatement statement = connection.prepareStatement(query);
              ResultSet results = statement.executeQuery()) {
             while (results.next()) {
@@ -63,7 +63,8 @@ public final class database implements AutoCloseable {
                         results.getInt("drink_id"),
                         results.getString("name"),
                         results.getString("category"),
-                        results.getBigDecimal("price")));
+                        results.getBigDecimal("price"),
+                        results.getBoolean("sold_out")));
             }
         }
 
@@ -371,6 +372,23 @@ public final class database implements AutoCloseable {
             statement.setString(1, name);
             statement.setBigDecimal(2, price);
             statement.setInt(3, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /**
+     * Marks a drink sold out or available again, independent of inventory stock.
+     *
+     * @param id drink id
+     * @param soldOut whether the drink should be marked sold out
+     * @return whether the drink exists and was updated
+     * @throws SQLException if the update fails
+     */
+    public boolean setDrinkSoldOut(int id, boolean soldOut) throws SQLException {
+        String query = "UPDATE drink SET sold_out = ? WHERE drink_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setBoolean(1, soldOut);
+            statement.setInt(2, id);
             return statement.executeUpdate() == 1;
         }
     }
@@ -926,14 +944,14 @@ public final class database implements AutoCloseable {
      * The order's row in the orders table (SCRUM-24) is created first; it
      * supplies the order id and is what the Kitchen Display lists as a ticket.
      *
-     * @param employeeId cashier employee id
+     * @param employeeId cashier employee id, or null for a self-serve kiosk order
      * @param source where the order was placed: "cashier" or "kiosk"
      * @param sales drinks in the order
      * @return generated order id
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
-    public int insertOrder(int employeeId, String source, List<SaleItem> sales) throws SQLException {
+    public int insertOrder(Integer employeeId, String source, List<SaleItem> sales) throws SQLException {
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
@@ -979,7 +997,11 @@ public final class database implements AutoCloseable {
                  PreparedStatement toppingStatement = connection.prepareStatement(toppingQuery)) {
                 for (SaleItem sale : sales) {
                     saleStatement.setInt(1, orderId);
-                    saleStatement.setInt(2, employeeId);
+                    if (employeeId == null) {
+                        saleStatement.setNull(2, java.sql.Types.INTEGER);
+                    } else {
+                        saleStatement.setInt(2, employeeId);
+                    }
                     saleStatement.setInt(3, sale.getDrinkId());
                     saleStatement.setInt(4, sale.getIceLevelId());
                     saleStatement.setInt(5, sale.getSweetnessId());
@@ -1083,12 +1105,12 @@ public final class database implements AutoCloseable {
     /**
      * Validates cashier and customization ids, prices, and optional topping values.
      *
-     * @param employeeId cashier employee id
+     * @param employeeId cashier employee id, or null for a self-serve kiosk order
      * @param sale single-drink sale details
      * @throws IllegalArgumentException if ids or prices are invalid
      */
-    private void validateSaleValues(int employeeId, SaleItem sale) {
-        if (employeeId <= 0) {
+    private void validateSaleValues(Integer employeeId, SaleItem sale) {
+        if (employeeId != null && employeeId <= 0) {
             throw new IllegalArgumentException("Select a valid cashier before checkout.");
         }
 
@@ -1116,11 +1138,11 @@ public final class database implements AutoCloseable {
     /**
      * Checks that the cashier, drink, and selected customization records still exist.
      *
-     * @param employeeId cashier employee id
+     * @param employeeId cashier employee id, or null for a self-serve kiosk order
      * @param sale single-drink sale details
      * @throws SQLException if the database operation fails or a record no longer exists
      */
-    private void validateSaleExists(int employeeId, SaleItem sale) throws SQLException {
+    private void validateSaleExists(Integer employeeId, SaleItem sale) throws SQLException {
         String query = "SELECT "
                 + "EXISTS (SELECT 1 FROM employees WHERE employee_id = ?) AS employee_exists, "
                 + "EXISTS (SELECT 1 FROM drink WHERE drink_id = ?) AS drink_exists, "
@@ -1129,7 +1151,9 @@ public final class database implements AutoCloseable {
                 + "(SELECT COUNT(*) FROM topping WHERE topping_id = ANY(?)) AS toppings_found";
 
         try (PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setInt(1, employeeId);
+            // A kiosk order has no employeeId to look up; -1 never matches a real row,
+            // and employeeOk below treats null as already valid.
+            statement.setInt(1, employeeId == null ? -1 : employeeId);
             statement.setInt(2, sale.getDrinkId());
             statement.setInt(3, sale.getIceLevelId());
             statement.setInt(4, sale.getSweetnessId());
@@ -1137,7 +1161,8 @@ public final class database implements AutoCloseable {
 
             try (ResultSet results = statement.executeQuery()) {
                 results.next();
-                if (!results.getBoolean("employee_exists")
+                boolean employeeOk = employeeId == null || results.getBoolean("employee_exists");
+                if (!employeeOk
                         || !results.getBoolean("drink_exists")
                         || !results.getBoolean("ice_exists")
                         || !results.getBoolean("sweetness_exists")

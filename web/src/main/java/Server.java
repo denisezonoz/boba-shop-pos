@@ -78,10 +78,11 @@ public final class Server {
     }
 
     /**
-     * Body of POST /api/orders. source is "cashier" or "kiosk" and defaults to
-     * "cashier" when omitted; the Kitchen Display shows it on each ticket.
+     * Body of POST /api/orders. employeeId is omitted/null for self-serve kiosk orders.
+     * source is "cashier" or "kiosk" and defaults to "cashier" when omitted; the
+     * Kitchen Display shows it on each ticket.
      */
-    record OrderRequest(int employeeId, String source, List<OrderLine> items) {
+    record OrderRequest(Integer employeeId, String source, List<OrderLine> items) {
     }
 
     /** Body of POST /api/menu. Ingredient ids include recipe supplies. */
@@ -90,6 +91,10 @@ public final class Server {
 
     /** Body of PATCH /api/menu/{id}; omitting ingredientIds preserves existing links. */
     record MenuItemUpdateRequest(String name, BigDecimal price, List<Integer> ingredientIds) {
+    }
+
+    /** Body of PATCH /api/menu/{id}/sold-out. */
+    record SoldOutRequest(boolean soldOut) {
     }
 
     /** Stock is measured in whole servings, matching checkout deductions. */
@@ -150,6 +155,7 @@ public final class Server {
         app.post("/api/menu", Server::createMenuItem);
         app.post("/api/inventory", Server::createInventoryItem);
         app.patch("/api/menu/{id}", Server::updateMenuItem);
+        app.patch("/api/menu/{id}/sold-out", Server::setMenuItemSoldOut);
         app.get("/api/menu/{id}/recipe", Server::getMenuItemRecipe);
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
@@ -389,6 +395,30 @@ public final class Server {
         });
     }
 
+    /** PATCH /api/menu/{id}/sold-out: marks a drink sold out or available again. */
+    private static void setMenuItemSoldOut(Context ctx) throws SQLException {
+        if (!requireSignedIn(ctx)) {
+            return;
+        }
+        int id;
+        try {
+            id = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("A valid menu item id is required.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("A valid menu item id is required.");
+        }
+        SoldOutRequest request = ctx.bodyAsClass(SoldOutRequest.class);
+        withDatabase(ctx, db -> {
+            if (!db.setDrinkSoldOut(id, request.soldOut())) {
+                ctx.status(404).json(Map.of("error", "This menu item no longer exists. Refresh the menu."));
+                return;
+            }
+            ctx.json(Map.of("id", id, "soldOut", request.soldOut()));
+        });
+    }
+
     /** Validates and saves a drink and its ingredient links in one transaction. */
     private static void createMenuItem(Context ctx) throws SQLException {
         if (!requireSignedIn(ctx)) {
@@ -422,7 +452,7 @@ public final class Server {
             }
             try {
                 int id = db.insertDrinkWithIngredients(name, category, price, ids);
-                ctx.status(201).json(new menu_items(id, name, category, price));
+                ctx.status(201).json(new menu_items(id, name, category, price, false));
             } catch (SQLException exception) {
                 if ("23505".equals(exception.getSQLState())) {
                     ctx.status(409).json(Map.of("error", "A menu item with this name already exists."));
