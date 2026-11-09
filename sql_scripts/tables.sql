@@ -13,7 +13,8 @@ CREATE TABLE drink (
     drink_id SERIAL PRIMARY KEY,
     name     TEXT NOT NULL UNIQUE,
     category TEXT NOT NULL,                    -- Milk Tea, Fruit Tea, Matcha Tea, Blended
-    price    NUMERIC(5,2) NOT NULL             -- current menu price
+    price    NUMERIC(5,2) NOT NULL,            -- current menu price
+    sold_out BOOLEAN NOT NULL DEFAULT FALSE    -- manually set by a manager; unrelated to inventory stock
 );
 
 CREATE TABLE drink_ingredient (

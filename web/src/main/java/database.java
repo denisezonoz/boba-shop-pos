@@ -55,7 +55,7 @@ public final class database implements AutoCloseable {
     public List<menu_items> getMenuItems() throws SQLException {
         List<menu_items> menuItems = new ArrayList<>();
 
-        String query = "SELECT drink_id, name, category, price FROM drink ORDER BY drink_id";
+        String query = "SELECT drink_id, name, category, price, sold_out FROM drink ORDER BY drink_id";
         try (PreparedStatement statement = connection.prepareStatement(query);
              ResultSet results = statement.executeQuery()) {
             while (results.next()) {
@@ -63,7 +63,8 @@ public final class database implements AutoCloseable {
                         results.getInt("drink_id"),
                         results.getString("name"),
                         results.getString("category"),
-                        results.getBigDecimal("price")));
+                        results.getBigDecimal("price"),
+                        results.getBoolean("sold_out")));
             }
         }
 
@@ -371,6 +372,23 @@ public final class database implements AutoCloseable {
             statement.setString(1, name);
             statement.setBigDecimal(2, price);
             statement.setInt(3, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
+    /**
+     * Marks a drink sold out or available again, independent of inventory stock.
+     *
+     * @param id drink id
+     * @param soldOut whether the drink should be marked sold out
+     * @return whether the drink exists and was updated
+     * @throws SQLException if the update fails
+     */
+    public boolean setDrinkSoldOut(int id, boolean soldOut) throws SQLException {
+        String query = "UPDATE drink SET sold_out = ? WHERE drink_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setBoolean(1, soldOut);
+            statement.setInt(2, id);
             return statement.executeUpdate() == 1;
         }
     }

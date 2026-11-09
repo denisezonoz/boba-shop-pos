@@ -1,5 +1,5 @@
-// Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), and cart (SCRUM-35).
-// Customization, checkout, and payment are separate subtasks.
+// Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
+// and sold-out items (SCRUM-92). Customization, checkout, and payment are separate subtasks.
 
 const state = {
   menu: [],
@@ -64,8 +64,15 @@ function renderMenu() {
     const item = document.createElement('button');
     item.type = 'button';
     item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
-    item.setAttribute('aria-label', `Add ${drink.name} to your order`);
-    item.onclick = () => addToCart(drink);
+    if (drink.soldOut) {
+      item.classList.add('sold-out');
+      item.disabled = true;
+      item.innerHTML += '<small class="sold-out-badge">Sold out</small>';
+      item.setAttribute('aria-label', `${drink.name} is sold out`);
+    } else {
+      item.setAttribute('aria-label', `Add ${drink.name} to your order`);
+      item.onclick = () => addToCart(drink);
+    }
     grid.appendChild(item);
   }
   $('menu').appendChild(grid);
@@ -78,6 +85,7 @@ function findCartLine(drink) {
 }
 
 function addToCart(drink) {
+  if (drink.soldOut) return;
   const line = findCartLine(drink);
   if (line) {
     line.quantity += 1;

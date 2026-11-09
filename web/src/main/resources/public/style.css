@@ -176,6 +176,10 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
   .kiosk-layout { grid-template-columns: 1fr; }
   .kiosk-cart { position: static; }
 }
+.menu-grid button.sold-out { opacity: 0.55; cursor: not-allowed; }
+.menu-grid button.sold-out .sold-out-badge {
+  display: block; margin-top: 4px; color: var(--error); font-weight: 600; font-size: 0.85rem;
+}
 
 .option-group { margin-bottom: 14px; }
 .option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
@@ -455,6 +459,8 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .manager-menu th, .manager-menu td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
 .manager-menu th { background: var(--accent); }
 .manager-menu .menu-price { text-align: right; white-space: nowrap; }
+.manager-menu .menu-status-sold-out { color: var(--error); font-weight: 600; }
+.manager-menu .menu-status-available { color: var(--success); }
 .manager-menu button:focus-visible, .manager-menu-scroll:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .manager-add-form { display: grid; gap: 10px; max-width: 680px; margin: 20px 0; }
 .manager-add-form[hidden] { display: none; }
