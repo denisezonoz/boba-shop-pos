@@ -133,6 +133,7 @@ public final class Server {
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
         app.get("/api/kitchen/orders", Server::getKitchenOrders);
+        app.post("/api/kitchen/orders/{id}/complete", Server::completeKitchenOrder);
 
         app.get("/oauth/login", Server::startGoogleLogin);
         app.get("/oauth/callback", Server::handleGoogleCallback);
@@ -496,6 +497,30 @@ public final class Server {
         }
         boolean completed = "completed".equals(view);
         withDatabase(ctx, db -> ctx.json(db.getKitchenOrders(completed)));
+    }
+
+    /**
+     * POST /api/kitchen/orders/{id}/complete: marks an order complete (SCRUM-26).
+     * Completing an already-completed order also succeeds, so double taps and
+     * multiple kitchen screens are harmless. Requires a signed-in session (see app.before).
+     */
+    private static void completeKitchenOrder(Context ctx) throws SQLException {
+        int orderId;
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("A valid order id is required.");
+        }
+        if (orderId <= 0) {
+            throw new IllegalArgumentException("A valid order id is required.");
+        }
+        withDatabase(ctx, db -> {
+            if (!db.completeKitchenOrder(orderId)) {
+                ctx.status(404).json(Map.of("error", "Order #" + orderId + " was not found."));
+                return;
+            }
+            ctx.json(Map.of("orderId", orderId, "completed", true));
+        });
     }
 
     /**
