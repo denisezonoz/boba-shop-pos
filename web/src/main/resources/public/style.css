@@ -78,6 +78,25 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
   padding: 16px;
 }
 
+/* Customer Kiosk weather (SCRUM-101). */
+.weather-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.weather-details { min-width: 0; }
+.weather-card h2 { margin-bottom: 8px; }
+.weather-card p { margin: 0; }
+.weather-current { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.weather-current[hidden] { display: none; }
+.weather-icon { font-size: 2rem; line-height: 1.3; }
+.weather-temperature { font-size: 1.5rem; font-weight: 700; }
+.weather-credit { color: var(--text); font-size: 0.8rem; overflow-wrap: anywhere; }
+.weather-credit:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+
 /* Portal Hub: four tiles centered in the page */
 .portal {
   min-height: calc(100vh - 60px);
