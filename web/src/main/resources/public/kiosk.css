@@ -11,8 +11,14 @@ body.kiosk { font-size: 18px; }
 
 /* ---- Header ---- */
 .kiosk header { padding: 18px 32px; flex-wrap: wrap; gap: 12px; }
+.kiosk .header-left { align-items: center; gap: 16px; }
 .kiosk header h1 { font-size: 2rem; }
-.kiosk .language-toggle { min-height: 52px; font-size: 1rem; }
+.kiosk .language-toggle {
+  min-height: 52px;
+  border-color: #d94f83;
+  box-shadow: 0 2px 6px rgba(125, 55, 83, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  font-size: 1rem;
+}
 
 /* ---- Base controls: every target is at least 56px tall ---- */
 .kiosk button {

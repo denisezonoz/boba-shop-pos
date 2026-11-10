@@ -9,8 +9,8 @@
 </head>
 <body class="kiosk">
   <header>
-    <h1 data-translate>Customer Kiosk</h1>
-    <div class="header-right">
+    <div class="header-left">
+      <h1 data-translate>Customer Kiosk</h1>
       <div id="language-picker" class="language-picker">
         <button id="language-toggle" class="language-toggle" type="button"
                 aria-expanded="false" aria-controls="language-menu">
@@ -31,6 +31,8 @@
         </div>
         <p id="language-status" class="language-status" role="status" aria-live="polite"></p>
       </div>
+    </div>
+    <div class="header-right">
       <a href="/" data-translate>← Portal</a>
       <div id="user-badge" class="user-badge"></div>
     </div>
@@ -61,7 +63,7 @@
         <h2 data-translate>Your Order</h2>
         <ul class="cart-list" id="cart"></ul>
         <p class="empty" id="cart-empty" data-translate>Your cart is empty. Tap a drink to add it.</p>
-        <div class="total"><span data-translate>Total</span><span id="total">$0.00</span></div>
+        <div class="total"><span data-translate data-translation-source="Order total">Total</span><span id="total">$0.00</span></div>
         <button class="primary kiosk-big" id="checkout" type="button" disabled data-translate>Checkout</button>
       </aside>
     </div>
@@ -97,7 +99,7 @@
       <section class="card">
         <h2 data-translate>Review your order</h2>
         <ul class="summary-list" id="review-list"></ul>
-        <div class="total"><span data-translate>Total</span><span id="review-total"></span></div>
+        <div class="total"><span data-translate data-translation-source="Order total">Total</span><span id="review-total"></span></div>
       </section>
       <section class="card">
         <h2 id="payment-heading" data-translate>How would you like to pay?</h2>
@@ -128,7 +130,7 @@
       <p class="confirmation-label" data-translate>Your order number</p>
       <p class="confirmation-number" id="confirmation-number"></p>
       <ul class="summary-list" id="confirmation-list"></ul>
-      <div class="total"><span data-translate>Total</span><span id="confirmation-total"></span></div>
+      <div class="total"><span data-translate data-translation-source="Order total">Total</span><span id="confirmation-total"></span></div>
       <p class="confirmation-payment">
         <span data-translate>Payment:</span> <strong id="confirmation-method"></strong>
       </p>
