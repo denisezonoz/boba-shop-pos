@@ -1,6 +1,6 @@
 // Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
-// sold-out items (SCRUM-92), and the language picker (SCRUM-28). Customization,
-// checkout, and payment are separate subtasks.
+// sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
+// checkout + confirmation (SCRUM-37), and payment selection (SCRUM-93).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const translatableElements = [...document.querySelectorAll('[data-translate]')];
@@ -109,10 +109,18 @@ languageButtons.forEach((button) => {
 
 // ---- Menu, categories, and cart ----
 
+const PAYMENT_LABELS = { card: 'Card', cash: 'Cash', gift_card: 'Gift card' };
+const RESET_SECONDS = 30; // confirmation screen returns to the menu on its own
+
 const state = {
   menu: [],
+  options: { sweetness: [], iceLevels: [], toppings: [] },
   selectedCategory: 'All',
-  cart: [], // { drink, quantity }
+  cart: [], // { drink, sweetness, ice, toppings: [], quantity }
+  editing: null, // { drink, line } while the customization sheet is open
+  picked: { sweetness: null, ice: null, toppings: new Set() },
+  paymentMethod: null,
+  resetTimer: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -123,6 +131,17 @@ async function api(path, options) {
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
   return body;
+}
+
+function categoryTheme(category) {
+  const themes = {
+    'milk tea': 'milk-tea',
+    'fruit tea': 'fruit-tea',
+    'matcha tea': 'matcha-tea',
+    blended: 'blended',
+    seasonal: 'seasonal',
+  };
+  return themes[category.trim().toLowerCase()] || 'default';
 }
 
 function renderCategoryTabs() {
@@ -171,6 +190,7 @@ function renderMenu() {
   for (const drink of visibleDrinks) {
     const item = document.createElement('button');
     item.type = 'button';
+    item.dataset.categoryTheme = categoryTheme(drink.category);
     item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
     if (drink.soldOut) {
       item.classList.add('sold-out');
@@ -178,30 +198,108 @@ function renderMenu() {
       item.innerHTML += '<small class="sold-out-badge">Sold out</small>';
       item.setAttribute('aria-label', `${drink.name} is sold out`);
     } else {
-      item.setAttribute('aria-label', `Add ${drink.name} to your order`);
-      item.onclick = () => addToCart(drink);
+      item.setAttribute('aria-label', `Customize and add ${drink.name}`);
+      item.onclick = () => openCustomize(drink);
     }
     grid.appendChild(item);
   }
   $('menu').appendChild(grid);
 }
 
-// ---- Cart ----
+// ---- Customization (SCRUM-38) ----
 
-function findCartLine(drink) {
-  return state.cart.find((line) => line.drink.id === drink.id);
+function renderChips(containerId, items, label, isSelected, onPick, multi = false) {
+  const container = $(containerId);
+  container.innerHTML = '';
+  container.setAttribute('role', multi ? 'group' : 'radiogroup');
+  for (const item of items) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = label(item);
+    const selected = isSelected(item);
+    chip.classList.toggle('selected', selected);
+    if (multi) {
+      chip.setAttribute('aria-pressed', String(selected));
+    } else {
+      chip.setAttribute('role', 'radio');
+      chip.setAttribute('aria-checked', String(selected));
+    }
+    chip.onclick = () => { onPick(item); renderCustomize(); };
+    container.appendChild(chip);
+  }
 }
 
-function addToCart(drink) {
+function renderCustomize() {
+  const { sweetness, iceLevels, toppings } = state.options;
+  const picked = state.picked;
+  renderChips('sweetness', sweetness, (s) => `${s.percent}%`,
+    (s) => picked.sweetness === s, (s) => { picked.sweetness = s; });
+  renderChips('ice', iceLevels, (i) => i.name,
+    (i) => picked.ice === i, (i) => { picked.ice = i; });
+  renderChips('toppings', toppings, (t) => `${t.name} +${money(t.price)}`,
+    (t) => picked.toppings.has(t),
+    (t) => { picked.toppings.has(t) ? picked.toppings.delete(t) : picked.toppings.add(t); },
+    true);
+  const unit = Number(state.editing.drink.price)
+    + [...picked.toppings].reduce((sum, t) => sum + Number(t.price), 0);
+  $('customize-price').textContent = money(unit);
+}
+
+function openCustomize(drink, line = null) {
   if (drink.soldOut) return;
-  const line = findCartLine(drink);
+  const { sweetness, iceLevels } = state.options;
+  state.editing = { drink, line };
+  state.picked = line
+    ? { sweetness: line.sweetness, ice: line.ice, toppings: new Set(line.toppings) }
+    : {
+        // Same defaults as the Cashier Screen: 100% sweetness, last ice option (Regular).
+        sweetness: sweetness[sweetness.length - 1],
+        ice: iceLevels[iceLevels.length - 1],
+        toppings: new Set(),
+      };
+  $('customize-title').textContent = drink.name;
+  renderCustomize();
+  $('customize').showModal();
+}
+
+function closeCustomize() {
+  state.editing = null;
+  if ($('customize').open) $('customize').close();
+}
+
+// Two cart lines are the same drink when every customization matches.
+function sameCustomization(a, b) {
+  const ids = (line) => line.toppings.map((t) => t.id).sort().join(',');
+  return a.drink.id === b.drink.id && a.sweetness === b.sweetness
+    && a.ice === b.ice && ids(a) === ids(b);
+}
+
+function saveCustomization() {
+  const { drink, line } = state.editing;
+  const { sweetness, ice, toppings } = state.picked;
+  const updated = { drink, sweetness, ice, toppings: [...toppings] };
+
   if (line) {
-    line.quantity += 1;
+    Object.assign(line, updated);
   } else {
-    state.cart.push({ drink, quantity: 1 });
+    const match = state.cart.find((existing) => sameCustomization(existing, updated));
+    if (match) match.quantity += 1;
+    else state.cart.push({ ...updated, quantity: 1 });
   }
+  closeCustomize();
   renderCart();
 }
+
+// ---- Cart ----
+
+const unitPrice = (line) =>
+  Number(line.drink.price) + line.toppings.reduce((sum, t) => sum + Number(t.price), 0);
+const cartTotal = () => state.cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0);
+const describe = (line) => [
+  `${line.sweetness.percent}% sweet`,
+  `${line.ice.name} ice`,
+  ...line.toppings.map((t) => t.name),
+].join(' · ');
 
 function changeQuantity(line, delta) {
   line.quantity += delta;
@@ -225,13 +323,21 @@ function renderCart() {
   for (const line of state.cart) {
     const item = document.createElement('li');
 
-    const info = document.createElement('div');
+    // Tapping the drink reopens the customization sheet to edit it.
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'cart-item-edit';
+    info.setAttribute('aria-label', `Edit ${line.drink.name}`);
     const name = document.createElement('span');
     name.className = 'cart-item-name';
     name.textContent = line.drink.name;
-    const unitPrice = document.createElement('small');
-    unitPrice.textContent = `${money(line.drink.price)} each`;
-    info.append(name, unitPrice);
+    const details = document.createElement('small');
+    details.textContent = describe(line);
+    const edit = document.createElement('small');
+    edit.className = 'cart-item-edit-hint';
+    edit.textContent = 'Tap to edit';
+    info.append(name, details, edit);
+    info.onclick = () => openCustomize(line.drink, line);
 
     const actions = document.createElement('div');
     actions.className = 'cart-item-actions';
@@ -255,10 +361,12 @@ function renderCart() {
     increase.onclick = () => changeQuantity(line, 1);
 
     const lineTotal = document.createElement('span');
-    lineTotal.textContent = money(line.drink.price * line.quantity);
+    lineTotal.className = 'cart-item-total';
+    lineTotal.textContent = money(unitPrice(line) * line.quantity);
 
     const remove = document.createElement('button');
     remove.type = 'button';
+    remove.className = 'qty-button';
     remove.textContent = '✕';
     remove.setAttribute('aria-label', `Remove ${line.drink.name} from order`);
     remove.onclick = () => removeFromCart(line);
@@ -269,14 +377,146 @@ function renderCart() {
   }
 
   $('cart-empty').hidden = state.cart.length > 0;
-  $('total').textContent = money(
-    state.cart.reduce((sum, line) => sum + line.drink.price * line.quantity, 0),
-  );
+  $('total').textContent = money(cartTotal());
+  $('checkout').disabled = state.cart.length === 0;
 }
 
-async function init() {
+// ---- Screens: menu → checkout → confirmation ----
+
+function showScreen(id) {
+  for (const screen of ['menu-screen', 'checkout-screen', 'confirmation-screen']) {
+    $(screen).hidden = screen !== id;
+  }
+  window.scrollTo(0, 0);
+}
+
+function renderSummary(listId, cart) {
+  const list = $(listId);
+  list.innerHTML = '';
+  for (const line of cart) {
+    const item = document.createElement('li');
+    const info = document.createElement('div');
+    const name = document.createElement('span');
+    name.className = 'summary-name';
+    name.textContent = line.quantity > 1 ? `${line.quantity} × ${line.drink.name}` : line.drink.name;
+    const details = document.createElement('small');
+    details.textContent = describe(line);
+    info.append(name, details);
+    const price = document.createElement('span');
+    price.textContent = money(unitPrice(line) * line.quantity);
+    item.append(info, price);
+    list.appendChild(item);
+  }
+}
+
+// ---- Checkout + payment (SCRUM-37, SCRUM-93) ----
+
+function selectPayment(method) {
+  state.paymentMethod = method;
+  for (const option of document.querySelectorAll('.payment-option')) {
+    const selected = option.dataset.method === method;
+    option.setAttribute('aria-checked', String(selected));
+    option.classList.toggle('selected', selected);
+  }
+  $('place-order').disabled = method === null;
+}
+
+function setCheckoutStatus(message, kind = '') {
+  $('checkout-status').textContent = message;
+  $('checkout-status').className = `status ${kind}`;
+}
+
+function openCheckout() {
+  if (state.cart.length === 0) return;
+  renderSummary('review-list', state.cart);
+  $('review-total').textContent = money(cartTotal());
+  selectPayment(null);
+  setCheckoutStatus('');
+  showScreen('checkout-screen');
+}
+
+async function placeOrder() {
+  if (state.cart.length === 0 || !state.paymentMethod) return;
+  $('place-order').disabled = true;
+  $('back-to-menu').disabled = true;
+  setCheckoutStatus('Sending your order…');
   try {
-    state.menu = await api('/api/menu');
+    // One API item per drink, so a quantity of 2 becomes two identical drinks.
+    const items = state.cart.flatMap((line) => Array.from({ length: line.quantity }, () => ({
+      drinkId: line.drink.id,
+      sweetnessId: line.sweetness.id,
+      iceLevelId: line.ice.id,
+      toppingIds: line.toppings.map((t) => t.id),
+    })));
+    const result = await api('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: 'kiosk', paymentMethod: state.paymentMethod, items }),
+    });
+    showConfirmation(result.orderId, state.cart, state.paymentMethod);
+    state.cart = [];
+    renderCart();
+  } catch (error) {
+    setCheckoutStatus(`Sorry, we couldn't place your order. ${error.message}`, 'error');
+    $('place-order').disabled = false;
+  } finally {
+    $('back-to-menu').disabled = false;
+  }
+}
+
+function showConfirmation(orderId, cart, method) {
+  $('confirmation-number').textContent = `#${orderId}`;
+  renderSummary('confirmation-list', cart);
+  $('confirmation-total').textContent = money(
+    cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0),
+  );
+  $('confirmation-method').textContent = PAYMENT_LABELS[method];
+  for (const note of document.querySelectorAll('[data-pay-note]')) {
+    note.hidden = note.dataset.payNote !== method;
+  }
+  showScreen('confirmation-screen');
+  $('new-order').focus();
+
+  // A public kiosk shouldn't sit on someone's receipt; reset after a short wait.
+  let remaining = RESET_SECONDS;
+  const tick = () => {
+    $('reset-countdown').textContent = `Returning to the menu in ${remaining}s`;
+    if (remaining-- <= 0) startNewOrder();
+  };
+  clearInterval(state.resetTimer);
+  tick();
+  state.resetTimer = setInterval(tick, 1000);
+}
+
+function startNewOrder() {
+  clearInterval(state.resetTimer);
+  state.resetTimer = null;
+  state.selectedCategory = 'All';
+  updateCategoryTabSelection();
+  renderMenu();
+  showScreen('menu-screen');
+}
+
+// ---- Startup ----
+
+async function init() {
+  $('add-to-order').onclick = saveCustomization;
+  $('cancel-customize').onclick = closeCustomize;
+  $('customize').addEventListener('close', () => { state.editing = null; });
+  // Tapping the dimmed backdrop outside the sheet closes it.
+  $('customize').addEventListener('click', (event) => {
+    if (event.target === $('customize')) closeCustomize();
+  });
+  $('checkout').onclick = openCheckout;
+  $('back-to-menu').onclick = () => showScreen('menu-screen');
+  $('place-order').onclick = placeOrder;
+  $('new-order').onclick = startNewOrder;
+  for (const option of document.querySelectorAll('.payment-option')) {
+    option.onclick = () => selectPayment(option.dataset.method);
+  }
+
+  try {
+    [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     renderCategoryTabs();
     renderMenu();
     renderCart();

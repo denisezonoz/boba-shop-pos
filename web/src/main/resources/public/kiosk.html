@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Customer Kiosk</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/kiosk.css">
 </head>
-<body>
+<body class="kiosk">
   <header>
     <h1 data-translate>Customer Kiosk</h1>
     <div class="header-right">
@@ -34,7 +35,9 @@
       <div id="user-badge" class="user-badge"></div>
     </div>
   </header>
-  <main class="kiosk-main">
+
+  <!-- Screen 1: browse the menu and build the cart -->
+  <main class="kiosk-main" id="menu-screen">
     <section class="card weather-card" aria-labelledby="weather-heading">
       <div class="weather-details">
         <h2 id="weather-heading">Weather at the shop</h2>
@@ -55,13 +58,88 @@
         <div id="menu"><p class="empty">Loading menu…</p></div>
       </section>
       <aside class="card kiosk-cart">
-        <h2>Your Order</h2>
+        <h2 data-translate>Your Order</h2>
         <ul class="cart-list" id="cart"></ul>
-        <p class="empty" id="cart-empty">Your cart is empty. Tap a drink to add it.</p>
-        <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+        <p class="empty" id="cart-empty" data-translate>Your cart is empty. Tap a drink to add it.</p>
+        <div class="total"><span data-translate>Total</span><span id="total">$0.00</span></div>
+        <button class="primary kiosk-big" id="checkout" type="button" disabled data-translate>Checkout</button>
       </aside>
     </div>
   </main>
+
+  <!-- Customization sheet (SCRUM-38) -->
+  <dialog id="customize" class="kiosk-sheet" aria-labelledby="customize-title">
+    <div class="sheet-body">
+      <h2 id="customize-title"></h2>
+      <p class="sheet-price" id="customize-price"></p>
+      <fieldset class="option-group">
+        <legend data-translate>Sweetness</legend>
+        <div class="chips" id="sweetness"></div>
+      </fieldset>
+      <fieldset class="option-group">
+        <legend data-translate>Ice</legend>
+        <div class="chips" id="ice"></div>
+      </fieldset>
+      <fieldset class="option-group">
+        <legend data-translate>Toppings (optional)</legend>
+        <div class="chips" id="toppings"></div>
+      </fieldset>
+      <div class="sheet-actions">
+        <button type="button" class="kiosk-big" id="cancel-customize" data-translate>Cancel</button>
+        <button type="button" class="primary kiosk-big" id="add-to-order" data-translate>Add to order</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Screen 2: review + payment (SCRUM-37, SCRUM-93) -->
+  <main class="kiosk-main kiosk-screen" id="checkout-screen" hidden>
+    <div class="screen-grid">
+      <section class="card">
+        <h2 data-translate>Review your order</h2>
+        <ul class="summary-list" id="review-list"></ul>
+        <div class="total"><span data-translate>Total</span><span id="review-total"></span></div>
+      </section>
+      <section class="card">
+        <h2 id="payment-heading" data-translate>How would you like to pay?</h2>
+        <div class="payment-options" role="radiogroup" aria-labelledby="payment-heading">
+          <button type="button" class="payment-option" role="radio" aria-checked="false" data-method="card">
+            <span class="payment-icon" aria-hidden="true">💳</span><span data-translate>Card</span>
+          </button>
+          <button type="button" class="payment-option" role="radio" aria-checked="false" data-method="cash">
+            <span class="payment-icon" aria-hidden="true">💵</span><span data-translate>Cash</span>
+          </button>
+          <button type="button" class="payment-option" role="radio" aria-checked="false" data-method="gift_card">
+            <span class="payment-icon" aria-hidden="true">🎁</span><span data-translate>Gift card</span>
+          </button>
+        </div>
+        <p class="status" id="checkout-status" role="status" aria-live="polite"></p>
+        <div class="screen-actions">
+          <button type="button" class="kiosk-big" id="back-to-menu" data-translate>Back to menu</button>
+          <button type="button" class="primary kiosk-big" id="place-order" disabled data-translate>Place order</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Screen 3: confirmation (SCRUM-37) -->
+  <main class="kiosk-main kiosk-screen" id="confirmation-screen" hidden>
+    <section class="card confirmation-card" aria-live="polite">
+      <p class="confirmation-thanks" data-translate>Thank you! Your order is in.</p>
+      <p class="confirmation-label" data-translate>Your order number</p>
+      <p class="confirmation-number" id="confirmation-number"></p>
+      <ul class="summary-list" id="confirmation-list"></ul>
+      <div class="total"><span data-translate>Total</span><span id="confirmation-total"></span></div>
+      <p class="confirmation-payment">
+        <span data-translate>Payment:</span> <strong id="confirmation-method"></strong>
+      </p>
+      <p class="pay-note" data-pay-note="card" hidden data-translate>Your card payment is complete.</p>
+      <p class="pay-note" data-pay-note="cash" hidden data-translate>Please pay with cash at the counter.</p>
+      <p class="pay-note" data-pay-note="gift_card" hidden data-translate>Please show your gift card at the counter.</p>
+      <button type="button" class="primary kiosk-big" id="new-order" data-translate>Start a new order</button>
+      <p class="empty" id="reset-countdown"></p>
+    </section>
+  </main>
+
   <script src="/weather.js"></script>
   <script src="/kiosk.js"></script>
   <script src="/user-badge.js"></script>
