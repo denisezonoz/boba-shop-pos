@@ -1196,6 +1196,7 @@ public final class database implements AutoCloseable {
                 : "ORDER BY o.created_at, o.order_id, s.sale_id";
         String query = "SELECT o.order_id, o.source, o.created_at, o.completed_at, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
+                + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at))::int AS completed_age_seconds, "
                 + "s.sale_id, s.drink_id, d.name AS drink, sw.percent AS sweetness, i.name AS ice, "
                 + "COALESCE(array_agg(tp.name ORDER BY tp.name) FILTER (WHERE tp.name IS NOT NULL), "
                 + "'{}') AS toppings "
@@ -1219,12 +1220,14 @@ public final class database implements AutoCloseable {
                 KitchenOrder ticket = orders.get(orderId);
                 if (ticket == null) {
                     java.sql.Timestamp completedAt = results.getTimestamp("completed_at");
+                    int completedAgeSeconds = results.getInt("completed_age_seconds");
                     ticket = new KitchenOrder(
                             orderId,
                             results.getString("source"),
                             results.getTimestamp("created_at").toLocalDateTime().toString(),
                             completedAt == null ? null : completedAt.toLocalDateTime().toString(),
                             results.getInt("age_seconds"),
+                            completedAt == null ? null : completedAgeSeconds,
                             new ArrayList<>());
                     orders.put(orderId, ticket);
                 }
@@ -1239,6 +1242,34 @@ public final class database implements AutoCloseable {
             }
         }
         return new ArrayList<>(orders.values());
+    }
+
+    /**
+     * Marks an order complete on the Kitchen Display (SCRUM-26). Completing an
+     * order that is already complete is allowed and leaves its original
+     * completion time unchanged, so a double tap or a second kitchen screen
+     * is harmless.
+     *
+     * @param orderId order id
+     * @return true if the order exists (now or already complete); false if there is no such order
+     * @throws SQLException if the database operation fails
+     */
+    public boolean completeKitchenOrder(int orderId) throws SQLException {
+        String query = "UPDATE orders SET completed_at = date_trunc('second', CURRENT_TIMESTAMP) "
+                + "WHERE order_id = ? AND completed_at IS NULL";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, orderId);
+            if (statement.executeUpdate() > 0) {
+                return true;
+            }
+        }
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT 1 FROM orders WHERE order_id = ?")) {
+            statement.setInt(1, orderId);
+            try (ResultSet results = statement.executeQuery()) {
+                return results.next();
+            }
+        }
     }
 
     /**
@@ -1296,10 +1327,12 @@ public final class database implements AutoCloseable {
      * @param createdAt when the order was placed
      * @param completedAt when the kitchen completed it, or null while open
      * @param ageSeconds seconds since the order was placed, as of the query
+     * @param completedAgeSeconds seconds since the order was completed, as of the
+     *        query, or null while open
      * @param items drinks in the order, in the order they were rung up
      */
     public record KitchenOrder(int orderId, String source, String createdAt, String completedAt,
-                               int ageSeconds, List<KitchenItem> items) {
+                               int ageSeconds, Integer completedAgeSeconds, List<KitchenItem> items) {
     }
 
     /**

@@ -331,16 +331,6 @@ _None yet._
     - Newly submitted orders appear on the Kitchen Display without a manual page refresh
     - New orders are visually distinguishable from orders already being worked
 
-- **SCRUM-26 — Mark Order Complete**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: SCRUM-24
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Kitchen staff can mark an open order as complete from the Kitchen Display via touch input (large enough tap target, no keyboard/mouse required)
-    - Completed orders are removed from (or clearly separated from) the open-orders list
-
 - **SCRUM-94 — Recipe per Order**
   - Status: [ ] To Do
   - Priority: Medium
@@ -350,16 +340,6 @@ _None yet._
   - Acceptance criteria:
     - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
     - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
-
-- **SCRUM-95 — Order Timer**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24
-  - Story points: 2
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Each open order shows how long it's been waiting since submission (e.g. a live elapsed-time counter)
-    - Orders waiting past a reasonable threshold are visually flagged (e.g. color change) so kitchen staff can prioritize them
 
 - **SCRUM-96 — UI Polishing**
   - Status: [ ] To Do
@@ -441,6 +421,26 @@ _None yet._
     - Syncs with orders from every menu-ordering interface — Cashier Display and Customer Kiosk both appear, not just one source
     - Each listed order shows more than just the item list: order/ticket number, source (cashier vs. kiosk), submission time, and any customizations
     - Works on a kitchen-facing screen, no login friction beyond the existing OAuth gate
+
+- **SCRUM-26 — Mark Order Complete**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: SCRUM-24
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.h
+  - Acceptance criteria:
+    - Kitchen staff can mark an open order as complete from the Kitchen Display via touch input (large enough tap target, no keyboard/mouse required)
+    - Completed orders are removed from (or clearly separated from) the open-orders list
+
+- **SCRUM-95 — Order Timer**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24
+  - Story points: 2
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Each open order shows how long it's been waiting since submission (e.g. a live elapsed-time counter)
+    - Orders waiting past a reasonable threshold are visually flagged (e.g. color change) so kitchen staff can prioritize them
 
 ### Done by Meeting 3
 
