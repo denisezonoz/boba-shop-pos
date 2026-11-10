@@ -1,9 +1,14 @@
 // Kitchen Display: live clock, Active/Completed views, ticket grid, and page controls.
 // Tickets come from GET /api/kitchen/orders (SCRUM-24). Orders from the Cashier Display
 // and the Customer Kiosk both appear; each ticket shows its source. Active tickets
-// have a Complete Order button that moves them to Completed (SCRUM-26).
+// have a Complete Order button that moves them to Completed (SCRUM-26) and a live
+// wait timer that turns yellow, then red, as the order ages (SCRUM-95).
 
 const TICKETS_PER_PAGE = 8;
+
+// Wait-timer thresholds in seconds (SCRUM-95). Past WARN the ticket turns yellow;
+// past LATE it turns red and the timer reads "Late".
+const AGING = { warnAfter: 5 * 60, lateAfter: 10 * 60 };
 
 const VIEWS = {
   active: { button: 'view-active', empty: 'No Active Orders.' },
@@ -37,6 +42,46 @@ function renderClock() {
   const clock = $('clock');
   clock.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
   clock.dateTime = now.toISOString();
+}
+
+// Runs every second: the header clock and every open ticket's wait timer.
+function tick() {
+  renderClock();
+  updateTimers();
+}
+
+// ---- Wait timers (SCRUM-95) ----
+
+// 0:42, 12:05, or 1:03:27 once an order has waited an hour or more.
+function formatElapsed(totalSeconds) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+function agingLevel(seconds) {
+  if (seconds >= AGING.lateAfter) return 'late';
+  if (seconds >= AGING.warnAfter) return 'warn';
+  return 'fresh';
+}
+
+// Updates one ticket's timer text and aging color in place, without re-rendering the ticket,
+// so a tap on its Complete Order button is never interrupted.
+function updateTimer(card) {
+  const timer = card.querySelector('.ticket-timer');
+  if (!timer) return;
+  const seconds = (Date.now() - Number(card.dataset.placedAt)) / 1000;
+  const level = agingLevel(seconds);
+  timer.querySelector('.ticket-timer-label').textContent = level === 'late' ? 'Late' : 'Waiting';
+  timer.querySelector('.ticket-timer-value').textContent = formatElapsed(seconds);
+  card.classList.toggle('aging-warn', level === 'warn');
+  card.classList.toggle('aging-late', level === 'late');
+}
+
+function updateTimers() {
+  document.querySelectorAll('#tickets .ticket.active').forEach(updateTimer);
 }
 
 // ---- Loading ----
@@ -197,10 +242,25 @@ function renderTicket(order) {
   const items = element('ul', 'ticket-items');
   items.append(...order.items.map(renderItem));
 
-  card.append(header, items, order.completedAgeSeconds == null
-    ? renderCompleteButton(order)
-    : renderCompletedFooter(order));
+  if (order.completedAgeSeconds == null) {
+    card.dataset.placedAt = placedAt(order).getTime();
+    card.append(header, renderTimer(), items, renderCompleteButton(order));
+    updateTimer(card); // fill in the timer now instead of waiting for the next tick
+  } else {
+    card.append(header, items, renderCompletedFooter(order));
+  }
   return card;
+}
+
+// Open tickets: how long the order has been waiting. Filled in by updateTimer every second.
+// Not an aria-live region: announcing every second would drown out a screen reader.
+function renderTimer() {
+  const timer = element('div', 'ticket-timer');
+  timer.append(
+    element('span', 'ticket-timer-label', 'Waiting'),
+    element('span', 'ticket-timer-value', ''),
+  );
+  return timer;
 }
 
 // Active tickets: a large green touch target at the bottom of the ticket.
@@ -233,8 +293,8 @@ function init() {
   $('view-completed').onclick = () => setView('completed');
   $('prev-page').onclick = () => goToPage(-1);
   $('next-page').onclick = () => goToPage(1);
-  renderClock();
-  setInterval(renderClock, 1000);
+  tick();
+  setInterval(tick, 1000);
   setView('active');
   loadOrders();
 }

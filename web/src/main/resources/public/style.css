@@ -489,6 +489,24 @@ select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(
 .ticket-drink { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
 .ticket-mods, .ticket-toppings { font-size: 1rem; }
 .ticket-toppings { font-weight: 600; }
+/* Wait timer (SCRUM-95): fresh = neutral, warn = yellow, late = red.
+   The ring uses box-shadow so aging never shifts the ticket's layout. */
+.ticket-timer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 700;
+}
+.ticket-timer-label { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.ticket-timer-value { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.ticket.aging-warn { border-color: #e0b400; box-shadow: 0 0 0 2px #e0b400; }
+.ticket.aging-warn .ticket-timer { background: var(--yellow); }
+.ticket.aging-late { border-color: var(--error); box-shadow: 0 0 0 3px var(--error); }
+.ticket.aging-late .ticket-timer { background: var(--error); color: #ffffff; }
 /* Complete Order (SCRUM-26): pinned to the bottom of the ticket, sized for touch. */
 .ticket-actions { margin-top: auto; display: grid; gap: 6px; }
 .ticket-complete {

@@ -221,6 +221,33 @@ Manual verification (this writes `completed_at` on the shared database):
 4. On a touch screen, confirm the button is easy to hit and the page controls
    still work when completing the last ticket on a page.
 
+## Kitchen Display: order timers (SCRUM-95)
+
+Each active ticket shows how long the order has been waiting, updated every
+second (`0:42`, `12:05`, or `1:03:27` past an hour). Thresholds are set in
+`AGING` at the top of `kitchen.js`:
+
+| Wait | Ticket |
+|---|---|
+| under 5 minutes | neutral timer, labeled "Waiting" |
+| 5 to 10 minutes | yellow timer and yellow ring, labeled "Waiting" |
+| 10 minutes or more | red timer and red ring, labeled "Late" |
+
+The wait is measured from the database's `ageSeconds`, so it is correct even if
+the server and kitchen screen clocks or time zones differ. Timers update in
+place without re-rendering tickets, so they never interrupt a tap on Complete
+Order. Completed tickets show their completion time instead of a timer. No
+server or database changes were needed.
+
+Manual verification:
+
+1. Place an order and open `/kitchen.html`: the timer starts near `0:00` and
+   counts up every second.
+2. Temporarily lower `AGING` (for example 30 and 60 seconds) to watch a ticket
+   turn yellow and then red with the "Late" label; restore the values after.
+3. Reload the page: timers continue from the order's real age, not from zero.
+4. Complete a ticket: it moves to Completed with no timer.
+
 ## Configuration
 
 The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,

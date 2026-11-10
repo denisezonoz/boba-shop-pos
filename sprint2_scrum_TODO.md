@@ -339,16 +339,6 @@ _None yet._
     - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
     - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
 
-- **SCRUM-95 — Order Timer**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24
-  - Story points: 2
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Each open order shows how long it's been waiting since submission (e.g. a live elapsed-time counter)
-    - Orders waiting past a reasonable threshold are visually flagged (e.g. color change) so kitchen staff can prioritize them
-
 - **SCRUM-96 — UI Polishing**
   - Status: [ ] To Do
   - Priority: Medium
@@ -439,6 +429,16 @@ _None yet._
   - Acceptance criteria:
     - Kitchen staff can mark an open order as complete from the Kitchen Display via touch input (large enough tap target, no keyboard/mouse required)
     - Completed orders are removed from (or clearly separated from) the open-orders list
+
+- **SCRUM-95 — Order Timer**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24
+  - Story points: 2
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Each open order shows how long it's been waiting since submission (e.g. a live elapsed-time counter)
+    - Orders waiting past a reasonable threshold are visually flagged (e.g. color change) so kitchen staff can prioritize them
 
 ### Done by Meeting 3
 
