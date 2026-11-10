@@ -117,9 +117,15 @@ are not implemented; the latest successful update wins.
 ## Weather endpoint (SCRUM-100)
 
 `GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
-conditions at restaurant coordinates `30.6214971, -96.3401547`. These are named
-constants in `WeatherService.java`; configurable location settings are deferred
-to SCRUM-103. No API key or additional environment variables are required.
+conditions at the restaurant location configured by `WEATHER_LATITUDE` and
+`WEATHER_LONGITUDE` (SCRUM-103). Set both in your local `web/.env` or the deployed
+service's environment settings on Render, then restart/redeploy the service.
+The example values `30.6214971, -96.3401547` preserve the previous College Station
+location; verify these coordinates match your restaurant. No API key is required.
+Latitude must be finite and between -90 and 90; longitude between -180 and 180.
+Missing, blank, nonnumeric, or out-of-range settings make only weather unavailable,
+without preventing server startup or substituting a different location. Valid but
+incorrect coordinates cannot be detected automatically; confirm them on a map.
 
 Example response (values are illustrative):
 
@@ -140,6 +146,13 @@ Failed requests or invalid provider data return HTTP 502 with
 503. No database access is performed by this endpoint. Each request fetches
 fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
 
+SCRUM-102 uses the existing nonblocking kiosk request and 15-second browser timeout.
+Provider errors (including rate limiting), request timeouts, malformed data, and
+invalid location configuration show "Weather temporarily unavailable." while the
+rest of the kiosk remains usable. The server logs the failure reason for diagnosis;
+the public response contains only the generic message. No automatic retries or
+caching are added here.
+
 Manual verification:
 
 1. Run `mvn package` and start the app using the existing local configuration.
@@ -149,6 +162,13 @@ Manual verification:
    above; weather values change over time.
 4. With outbound access to the weather provider blocked in a local test
    environment, verify a JSON 502 response rather than a Google sign-in error.
+5. Remove either location setting, or try a blank value, `abc`, `NaN`, latitude
+   `91`, or longitude `181`. Restart the server and verify `/api/health` still works,
+   `/weather` returns the generic 502, and the kiosk remains usable with its fallback.
+6. Restore both valid settings and restart. Block `/weather` in browser developer
+   tools, then reload the kiosk. Verify the fallback and that menu interaction works.
+   Also simulate an HTTP 429, malformed JSON, and a request delayed beyond 15 seconds
+   using a local mock/response override; each should show the same fallback.
 ## Kitchen Display: open orders (SCRUM-24)
 
 Every order gets one row in the `orders` table: `order_id`, `source`
