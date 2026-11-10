@@ -946,12 +946,13 @@ public final class database implements AutoCloseable {
      *
      * @param employeeId cashier employee id, or null for a self-serve kiosk order
      * @param source where the order was placed: "cashier" or "kiosk"
+     * @param paymentMethod "card", "cash", or "gift_card"; null when not recorded (SCRUM-93)
      * @param sales drinks in the order
      * @return generated order id
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
-    public int insertOrder(Integer employeeId, String source, List<SaleItem> sales) throws SQLException {
+    public int insertOrder(Integer employeeId, String source, String paymentMethod, List<SaleItem> sales) throws SQLException {
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
@@ -978,8 +979,9 @@ public final class database implements AutoCloseable {
             // (completed_at NULL), so it appears on the Kitchen Display once committed.
             int orderId;
             try (PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO orders (source) VALUES (?) RETURNING order_id")) {
+                    "INSERT INTO orders (source, payment_method) VALUES (?, ?) RETURNING order_id")) {
                 statement.setString(1, source);
+                statement.setString(2, paymentMethod);
                 try (ResultSet results = statement.executeQuery()) {
                     results.next();
                     orderId = results.getInt("order_id");

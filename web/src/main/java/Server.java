@@ -46,7 +46,7 @@ public final class Server {
             .build();
     private static final Set<String> TRANSLATION_LANGUAGES = Set.of(
             "ES", "ZH", "FR", "DE", "JA", "KO", "IT", "PT-BR", "NL");
-    private static final int MAX_TRANSLATION_TEXTS = 20;
+    private static final int MAX_TRANSLATION_TEXTS = 40;
     private static final int MAX_TRANSLATION_TEXT_LENGTH = 1000;
 
     /**
@@ -80,10 +80,14 @@ public final class Server {
     /**
      * Body of POST /api/orders. employeeId is omitted/null for self-serve kiosk orders.
      * source is "cashier" or "kiosk" and defaults to "cashier" when omitted; the
-     * Kitchen Display shows it on each ticket.
+     * Kitchen Display shows it on each ticket. paymentMethod is "card", "cash", or
+     * "gift_card"; kiosk orders must include it, cashier orders may omit it (SCRUM-93).
      */
-    record OrderRequest(Integer employeeId, String source, List<OrderLine> items) {
+    record OrderRequest(Integer employeeId, String source, String paymentMethod, List<OrderLine> items) {
     }
+
+    /** Payment methods a customer can choose at checkout (SCRUM-93). */
+    private static final Set<String> PAYMENT_METHODS = Set.of("card", "cash", "gift_card");
 
     /** Body of POST /api/menu. Ingredient ids include recipe supplies. */
     record MenuItemRequest(String name, String category, BigDecimal price, List<Integer> ingredientIds) {
@@ -604,6 +608,13 @@ public final class Server {
         if (!source.equals("cashier") && !source.equals("kiosk")) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
+        String paymentMethod = request.paymentMethod();
+        if (paymentMethod == null && source.equals("kiosk")) {
+            throw new IllegalArgumentException("Choose a payment method.");
+        }
+        if (paymentMethod != null && !PAYMENT_METHODS.contains(paymentMethod)) {
+            throw new IllegalArgumentException("Payment method must be 'card', 'cash', or 'gift_card'.");
+        }
 
         withDatabase(ctx, db -> {
             Map<Integer, BigDecimal> drinkPrices = new HashMap<>();
@@ -635,7 +646,7 @@ public final class Server {
                         toppingIds, drinkPrice, prices));
             }
 
-            int orderId = db.insertOrder(request.employeeId(), source, sales);
+            int orderId = db.insertOrder(request.employeeId(), source, paymentMethod, sales);
             ctx.status(201).json(Map.of("orderId", orderId));
         });
     }
