@@ -1,6 +1,8 @@
-# project2-team31
+# project3-team31
 
-CSCE 331 Project 2: point-of-sale database for a bubble tea shop (Team 31).
+CSCE 331 Project 3: point-of-sale database for a bubble tea shop (Team 31).
+
+Render Hosted App Link: https://project3-team31.onrender.com/
 
 ## Table of Contents
 

@@ -1,8 +1,14 @@
 // Kitchen Display: live clock, Active/Completed views, ticket grid, and page controls.
 // Tickets come from GET /api/kitchen/orders (SCRUM-24). Orders from the Cashier Display
-// and the Customer Kiosk both appear; each ticket shows its source.
+// and the Customer Kiosk both appear; each ticket shows its source. Active tickets
+// have a Complete Order button that moves them to Completed (SCRUM-26) and a live
+// wait timer that turns yellow, then red, as the order ages (SCRUM-95).
 
 const TICKETS_PER_PAGE = 8;
+
+// Wait-timer thresholds in seconds (SCRUM-95). Past WARN the ticket turns yellow;
+// past LATE it turns red and the timer reads "Late".
+const AGING = { warnAfter: 5 * 60, lateAfter: 10 * 60 };
 
 const VIEWS = {
   active: { button: 'view-active', empty: 'No Active Orders.' },
@@ -38,6 +44,46 @@ function renderClock() {
   clock.dateTime = now.toISOString();
 }
 
+// Runs every second: the header clock and every open ticket's wait timer.
+function tick() {
+  renderClock();
+  updateTimers();
+}
+
+// ---- Wait timers (SCRUM-95) ----
+
+// 0:42, 12:05, or 1:03:27 once an order has waited an hour or more.
+function formatElapsed(totalSeconds) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+function agingLevel(seconds) {
+  if (seconds >= AGING.lateAfter) return 'late';
+  if (seconds >= AGING.warnAfter) return 'warn';
+  return 'fresh';
+}
+
+// Updates one ticket's timer text and aging color in place, without re-rendering the ticket,
+// so a tap on its Complete Order button is never interrupted.
+function updateTimer(card) {
+  const timer = card.querySelector('.ticket-timer');
+  if (!timer) return;
+  const seconds = (Date.now() - Number(card.dataset.placedAt)) / 1000;
+  const level = agingLevel(seconds);
+  timer.querySelector('.ticket-timer-label').textContent = level === 'late' ? 'Late' : 'Waiting';
+  timer.querySelector('.ticket-timer-value').textContent = formatElapsed(seconds);
+  card.classList.toggle('aging-warn', level === 'warn');
+  card.classList.toggle('aging-late', level === 'late');
+}
+
+function updateTimers() {
+  document.querySelectorAll('#tickets .ticket.active').forEach(updateTimer);
+}
+
 // ---- Loading ----
 
 // The one way tickets get (re)loaded. SCRUM-25 calls this when the server reports a new
@@ -62,6 +108,35 @@ async function loadOrders() {
 // keeps it correct even if the server and this screen are in different time zones.
 function placedAt(order) {
   return new Date(state.loadedAt - order.ageSeconds * 1000);
+}
+
+// When the order was completed, by this screen's clock (same approach as placedAt).
+function completedAt(order) {
+  return new Date(state.loadedAt - order.completedAgeSeconds * 1000);
+}
+
+function timeElement(className, date) {
+  const time = element('time', className, date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+  time.dateTime = date.toISOString();
+  return time;
+}
+
+// ---- Completing orders (SCRUM-26) ----
+
+// Marks an order complete, then reloads so it moves from Active to Completed.
+// The server accepts a repeat completion, so a double tap is harmless.
+async function completeOrder(order, button, errorLine) {
+  button.disabled = true;
+  button.textContent = 'Completing…';
+  errorLine.textContent = '';
+  try {
+    await api(`/api/kitchen/orders/${order.orderId}/complete`, { method: 'POST' });
+    await loadOrders();
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = 'Complete Order';
+    errorLine.textContent = `Could not complete: ${error.message}`;
+  }
 }
 
 // ---- Tickets for the current view ----
@@ -158,23 +233,57 @@ function renderTicket(order) {
 
   // A div, not <header>: style.css gives every <header> the page's gradient bar.
   const header = element('div', 'ticket-header');
-  const time = element('time', 'ticket-time',
-    placedAt(order).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
-  time.dateTime = placedAt(order).toISOString();
   header.append(
     element('h2', 'ticket-number', `#${order.orderId}`),
     element('span', `ticket-source ${order.source}`, SOURCE_LABELS[order.source] || order.source),
-    time,
+    timeElement('ticket-time', placedAt(order)),
   );
 
   const items = element('ul', 'ticket-items');
   items.append(...order.items.map(renderItem));
 
-  // Reserved for the Done button (SCRUM-26).
-  const actions = element('div', 'ticket-actions');
-
-  card.append(header, items, actions);
+  if (order.completedAgeSeconds == null) {
+    card.dataset.placedAt = placedAt(order).getTime();
+    card.append(header, renderTimer(), items, renderCompleteButton(order));
+    updateTimer(card); // fill in the timer now instead of waiting for the next tick
+  } else {
+    card.append(header, items, renderCompletedFooter(order));
+  }
   return card;
+}
+
+// Open tickets: how long the order has been waiting. Filled in by updateTimer every second.
+// Not an aria-live region: announcing every second would drown out a screen reader.
+function renderTimer() {
+  const timer = element('div', 'ticket-timer');
+  timer.append(
+    element('span', 'ticket-timer-label', 'Waiting'),
+    element('span', 'ticket-timer-value', ''),
+  );
+  return timer;
+}
+
+// Active tickets: a large green touch target at the bottom of the ticket.
+function renderCompleteButton(order) {
+  const actions = element('div', 'ticket-actions');
+  const button = element('button', 'ticket-complete', 'Complete Order');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Complete order ${order.orderId}`);
+  const errorLine = element('p', 'status error ticket-error');
+  errorLine.setAttribute('role', 'alert');
+  button.onclick = () => completeOrder(order, button, errorLine);
+  actions.append(button, errorLine);
+  return actions;
+}
+
+// Completed tickets: "Completed at" with the time below, in the Cashier order summary's color.
+function renderCompletedFooter(order) {
+  const footer = element('div', 'ticket-completed');
+  footer.append(
+    element('span', 'ticket-completed-label', 'Completed at'),
+    timeElement('ticket-completed-time', completedAt(order)),
+  );
+  return footer;
 }
 
 // ---- Startup ----
@@ -184,8 +293,8 @@ function init() {
   $('view-completed').onclick = () => setView('completed');
   $('prev-page').onclick = () => goToPage(-1);
   $('next-page').onclick = () => goToPage(1);
-  renderClock();
-  setInterval(renderClock, 1000);
+  tick();
+  setInterval(tick, 1000);
   setView('active');
   loadOrders();
 }

@@ -24,10 +24,10 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/inventory` | ingredient choices; requires sign-in |
 | `POST /api/inventory` | creates an ingredient from `name` and whole-serving `stock`; requires sign-in; returns the created ingredient (201) |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
-| `POST /api/orders` | saves an order, returns `{"orderId": n}` |
 | `POST /translate` | translates kiosk strings through DeepL; requires `DEEPL_AUTH_KEY` |
 | `POST /api/orders` | saves an order from `source` `cashier` or `kiosk` (default `cashier`); returns `{"orderId": n}` |
 | `GET /api/kitchen/orders?view=active\|completed` | Kitchen Display tickets; requires sign-in |
+| `POST /api/kitchen/orders/{id}/complete` | marks an order complete (repeat calls also succeed); 404 if no such order; requires sign-in |
 | `GET /oauth/login` | redirects to Google's consent screen |
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
@@ -117,9 +117,15 @@ are not implemented; the latest successful update wins.
 ## Weather endpoint (SCRUM-100)
 
 `GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
-conditions at restaurant coordinates `30.6214971, -96.3401547`. These are named
-constants in `WeatherService.java`; configurable location settings are deferred
-to SCRUM-103. No API key or additional environment variables are required.
+conditions at the restaurant location configured by `WEATHER_LATITUDE` and
+`WEATHER_LONGITUDE` (SCRUM-103). Set both in your local `web/.env` or the deployed
+service's environment settings on Render, then restart/redeploy the service.
+The example values `30.6214971, -96.3401547` preserve the previous College Station
+location; verify these coordinates match your restaurant. No API key is required.
+Latitude must be finite and between -90 and 90; longitude between -180 and 180.
+Missing, blank, nonnumeric, or out-of-range settings make only weather unavailable,
+without preventing server startup or substituting a different location. Valid but
+incorrect coordinates cannot be detected automatically; confirm them on a map.
 
 Example response (values are illustrative):
 
@@ -140,6 +146,13 @@ Failed requests or invalid provider data return HTTP 502 with
 503. No database access is performed by this endpoint. Each request fetches
 fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
 
+SCRUM-102 uses the existing nonblocking kiosk request and 15-second browser timeout.
+Provider errors (including rate limiting), request timeouts, malformed data, and
+invalid location configuration show "Weather temporarily unavailable." while the
+rest of the kiosk remains usable. The server logs the failure reason for diagnosis;
+the public response contains only the generic message. No automatic retries or
+caching are added here.
+
 Manual verification:
 
 1. Run `mvn package` and start the app using the existing local configuration.
@@ -149,6 +162,13 @@ Manual verification:
    above; weather values change over time.
 4. With outbound access to the weather provider blocked in a local test
    environment, verify a JSON 502 response rather than a Google sign-in error.
+5. Remove either location setting, or try a blank value, `abc`, `NaN`, latitude
+   `91`, or longitude `181`. Restart the server and verify `/api/health` still works,
+   `/weather` returns the generic 502, and the kiosk remains usable with its fallback.
+6. Restore both valid settings and restart. Block `/weather` in browser developer
+   tools, then reload the kiosk. Verify the fallback and that menu interaction works.
+   Also simulate an HTTP 429, malformed JSON, and a request delayed beyond 15 seconds
+   using a local mock/response override; each should show the same fallback.
 ## Kitchen Display: open orders (SCRUM-24)
 
 Every order gets one row in the `orders` table: `order_id`, `source`
@@ -185,7 +205,8 @@ orders is SCRUM-36; only `source` matters to the Kitchen Display.
 ```json
 {
   "orderId": 171609, "source": "cashier",
-  "createdAt": "2026-11-06T14:32:07", "completedAt": null, "ageSeconds": 95,
+  "createdAt": "2026-11-06T14:32:07", "completedAt": null,
+  "ageSeconds": 95, "completedAgeSeconds": null,
   "items": [
     { "saleId": 171620, "drinkId": 4, "drink": "Taro Milk Tea",
       "sweetness": 50, "ice": "Less", "toppings": ["Boba", "Pudding"] }
@@ -193,9 +214,10 @@ orders is SCRUM-36; only `source` matters to the Kitchen Display.
 }
 ```
 
-`ageSeconds` is measured by the database, so the page works out when the
-order was placed (and later, SCRUM-95's timer) without relying on the screen's
-clock or time zone. `drinkId` is included for recipe lookups (SCRUM-94).
+`ageSeconds` and `completedAgeSeconds` (null while the order is open) are
+measured by the database, so the page works out when the order was placed and
+completed (and later, SCRUM-95's timer) without relying on the screen's clock
+or time zone. `drinkId` is included for recipe lookups (SCRUM-94).
 In `kitchen.js`, `loadOrders()` is the single function that loads tickets.
 SCRUM-25 (live updates) and SCRUM-26 (mark complete) should call it.
 
@@ -226,37 +248,9 @@ shared database. Use inexpensive drinks and note the order numbers.
    an error without creating a ticket.
 4. While signed out, `GET /api/kitchen/orders` must return 401.
 5. With more than 8 open orders, verify the page controls.
-6. The Completed view stays empty until SCRUM-26 adds marking orders complete.
 
 The Kitchen Display does not refresh on its own yet (SCRUM-25); reload the
 page to see new orders.
-
-## Weather display (SCRUM-101)
-
-The Customer Kiosk (`/kiosk.html`) shows a weather card above its existing
-content. `weather.js` fetches `/weather` once on page load and displays the
-rounded Fahrenheit temperature, condition text, and a matching weather symbol.
-Symbols use the device's emoji font; condition text provides the meaning even
-when a symbol looks different across devices. The card includes Open-Meteo
-attribution and uses the existing shared theme. No API key is required.
-
-While the request is pending, the card says "Loading weather…". Failed,
-invalid, or stalled responses show "Weather temporarily unavailable." without
-blocking the rest of the kiosk. The browser request times out after 15 seconds.
-There is no polling or automatic retry; reload the page to fetch again.
-
-Manual verification:
-
-1. From `web/`, run `mvn package`, stop the old server, and start
-   `java -jar .\target\app.jar`.
-2. Open `http://localhost:7070/kiosk.html` while signed out. Verify temperature,
-   condition, a weather symbol, and the provider attribution are visible.
-3. Compare with `/weather`; the displayed temperature is rounded to a whole
-   degree. Verify the browser Network panel shows a request to `/weather`.
-4. Block `/weather` in browser developer tools and reload. Verify the unavailable
-   message appears and the rest of the page remains usable. Unblock it afterward.
-5. Check desktop and narrow mobile widths, and use Tab to reach the attribution
-   link. Confirm the card wraps without overlapping the kiosk content.
 
 ## Configuration
 
