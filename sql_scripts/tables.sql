@@ -13,7 +13,8 @@ CREATE TABLE drink (
     drink_id SERIAL PRIMARY KEY,
     name     TEXT NOT NULL UNIQUE,
     category TEXT NOT NULL,                    -- Milk Tea, Fruit Tea, Matcha Tea, Blended
-    price    NUMERIC(5,2) NOT NULL             -- current menu price
+    price    NUMERIC(5,2) NOT NULL,            -- current menu price
+    sold_out BOOLEAN NOT NULL DEFAULT FALSE    -- manually set by a manager; unrelated to inventory stock
 );
 
 CREATE TABLE drink_ingredient (
@@ -56,7 +57,7 @@ CREATE TABLE customers (
 CREATE TABLE sales_history (
     sale_id       SERIAL PRIMARY KEY,
     order_id      INT,                                     -- drinks in the same order share this
-    employee_id   INT NOT NULL REFERENCES employees(employee_id),
+    employee_id   INT REFERENCES employees(employee_id),          -- NULL = self-serve kiosk order
     customer_id   INT REFERENCES customers(cus_id),         -- NULL = walk-in (0..1)
     sale_date     TIMESTAMP NOT NULL,
     drink_id      INT NOT NULL REFERENCES drink(drink_id),

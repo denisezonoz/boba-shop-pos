@@ -21,52 +21,6 @@ Due: Nov 16, 2026
 
 ### Backlog
 
-**SCRUM-31 — Customer Kiosk**
-
-- **SCRUM-34 — Menu screen: category tabs**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-130 (base kiosk screen) ✅ done
-  - Story points: 3
-  - Est. time / Actual time: 2h / TBD
-  - Acceptance criteria:
-    - The full menu (all items, not an abbreviated subset) is browsable by category via tabs/filters, fetched from the existing `GET /api/menu`
-    - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
-    - Simple/self-explanatory enough for a casual, non-staff customer with no training
-  - Note: reassigned from Denise to Elisa on 2026-11-04 — it's a hard dependency blocking Elisa's own SCRUM-38/92, Denise's SCRUM-37, and Andy's SCRUM-105, so Elisa is picking it up directly rather than waiting on Denise (who is traveling and only has bandwidth for SCRUM-113 before Meeting 2). SCRUM-38 (equal story points) moved to Denise in exchange to keep point totals even.
-
-- **SCRUM-35 — Cart: add, remove, and edit items**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-34 (menu screen must exist to add items from)
-  - Story points: 5
-  - Est. time / Actual time: 2.5h / TBD
-  - Acceptance criteria:
-    - Customer can add a menu item to the cart from the menu screen
-    - Customer can remove an item or change its quantity from the cart
-    - Cart total updates immediately after any add/remove/edit
-
-- **SCRUM-36 — Order Attribution for Kiosk (no employeeId)**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - `POST /api/orders` already exists and works (`Server.java` / `database.insertOrder`) — reused as-is, not rebuilt
-    - It currently requires an `employeeId` (set by the Cashier's logged-in session); a kiosk order has no signed-in employee, so make `employeeId` optional or add a "kiosk" pseudo-employee so self-serve orders can still be submitted
-    - Existing Cashier order submission is unaffected by this change
-
-- **SCRUM-92 — Sold-Out Feature**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-34
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - A menu item marked sold out on the Manager Display is shown as unavailable on the kiosk menu
-    - Sold-out items can't be added to the cart
-
 **SCRUM-17 — Kitchen Display**
 
 - **SCRUM-97 — Test Kitchen Display**
@@ -92,26 +46,6 @@ Due: Nov 16, 2026
   - Acceptance criteria:
     - PR reviewed against the Weather Forecast subtasks' acceptance criteria
     - Comments/change requests left, or PR approved and merged
-
-**SCRUM-119 — Written Materials**
-
-- **SCRUM-121 — Meeting 2 Materials**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-120
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Meeting 2's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
-
-- **SCRUM-122 — Meeting 3 Materials**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-121
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
 
 ### Done by Meeting 1
 
@@ -164,11 +98,79 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-36 — Order Attribution for Kiosk (no employeeId)**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - `POST /api/orders` already exists and works (`Server.java` / `database.insertOrder`) — reused as-is, not rebuilt
+    - It currently requires an `employeeId` (set by the Cashier's logged-in session); a kiosk order has no signed-in employee, so make `employeeId` optional or add a "kiosk" pseudo-employee so self-serve orders can still be submitted
+    - Existing Cashier order submission is unaffected by this change
+  - Note: implemented by making `employeeId` optional end-to-end — `Server.OrderRequest.employeeId` and `database.insertOrder` now take a nullable `Integer`, `sales_history.employee_id`'s `NOT NULL` constraint was dropped (migration: `sql_scripts/add_kiosk_orders.sql`), and the cashier/existence validation skips the employee check only when `employeeId` is null. Cashier's checkout flow still always sends a real employee id, so it's unaffected.
+
+- **SCRUM-34 — Menu screen: category tabs**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-130 (base kiosk screen) ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 2h / 2h
+  - Acceptance criteria:
+    - The full menu (all items, not an abbreviated subset) is browsable by category via tabs/filters, fetched from the existing `GET /api/menu`
+    - Works with touch input on a publicly-viewable lobby kiosk screen; also usable via keyboard-and-mouse (accessibility)
+    - Simple/self-explanatory enough for a casual, non-staff customer with no training
+  - Note: reassigned from Denise to Elisa on 2026-11-04 — it's a hard dependency blocking Elisa's own SCRUM-38/92, Denise's SCRUM-37, and Andy's SCRUM-105, so Elisa is picking it up directly rather than waiting on Denise (who is traveling and only has bandwidth for SCRUM-113 before Meeting 2). SCRUM-38 (equal story points) moved to Denise in exchange to keep point totals even.
+
+- **SCRUM-35 — Cart: add, remove, and edit items**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-34 (menu screen must exist to add items from)
+  - Story points: 5
+  - Est. time / Actual time: 2.5h / 2.5h
+  - Acceptance criteria:
+    - Customer can add a menu item to the cart from the menu screen
+    - Customer can remove an item or change its quantity from the cart
+    - Cart total updates immediately after any add/remove/edit
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-121 — Meeting 2 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-120 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Meeting 2's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-92 — Sold-Out Feature**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-34 ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - A menu item marked sold out on the Manager Display is shown as unavailable on the kiosk menu
+    - Sold-out items can't be added to the cart
+  - Note: added an explicit `drink.sold_out` column (manual manager toggle, independent of inventory stock — stock is only ever consulted at checkout, not for menu visibility). Manager Dashboard's menu table gained a Status column and a "Mark sold out"/"Mark available" toggle button (`PATCH /api/menu/{id}/sold-out`). Kiosk's `renderMenu()` disables and badges sold-out items, and `addToCart()` guards against them as defense in depth. Cashier is intentionally unaffected — out of this ticket's scope.
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-122 — Meeting 3 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-121 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
 
 ### Done by Meeting 4
 
@@ -237,19 +239,6 @@ _None yet._
     - Translation API key is set in Render's Environment tab with production values
     - Production deployment can successfully call the translation API
 
-**SCRUM-98 — Carryover Sprint 1**
-
-- **SCRUM-113 — Verify Manager Dashboard is Complete**
-  - Status: [ ] To Do
-  - Priority: Highest
-  - Dependencies: SCRUM-99, SCRUM-112
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Manager Dashboard re-checked against the full rubric: view/add/update menu items, add ingredient, view/create reports, and at least one report as a visualization
-    - Auto-generated reports (SCRUM-99) and the new ingredient feature (SCRUM-112) are confirmed working together with the existing Sprint 1 Manager Display features
-    - Any bugs found are filed as GitHub issues
-
 **SCRUM-114 — PR Reviews**
 
 - **SCRUM-118 — Translation API PR Review**
@@ -303,7 +292,18 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-98 — Carryover Sprint 1**
+
+- **SCRUM-113 — Verify Manager Dashboard is Complete**
+  - Status: [x] Done
+  - Priority: Highest
+  - Dependencies: SCRUM-99 ✅ done, SCRUM-112 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Manager Dashboard re-checked against the full rubric: view/add/update menu items, add ingredient, view/create reports, and at least one report as a visualization
+    - Auto-generated reports (SCRUM-99) and the new ingredient feature (SCRUM-112) are confirmed working together with the existing Sprint 1 Manager Display features
+    - Any bugs found are filed as GitHub issues
 
 ### Done by Meeting 3
 
@@ -318,6 +318,8 @@ _None yet._
 ## WILL
 
 ### Backlog
+
+**SCRUM-17 — Kitchen Display**
 
 - **SCRUM-25 — New Orders Appear Automatically**
   - Status: [ ] To Do
@@ -409,9 +411,9 @@ _None yet._
 **SCRUM-17 — Kitchen Display**
 
 - **SCRUM-24 — List Open Orders from the DB**
-  - Status: [X] Done
+  - Status: [x] Done
   - Priority: High
-  - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk)
+  - Dependencies: SCRUM-133 (reads orders submitted via the Cashier Display / Customer Kiosk) ✅ done
   - Story points: 5
   - Est. time / Actual time: 2.5h / 3h
   - Acceptance criteria:
@@ -469,26 +471,6 @@ _None yet._
     - Any bugs found are filed as GitHub issues
 
 **SCRUM-20 — API: Weather display**
-
-- **SCRUM-100 — Weather Endpoint: GET /weather**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - `GET /weather` fetches current conditions from a real external weather API (e.g. OpenWeather or Open-Meteo, per the rubric's suggested services) and returns them in a simplified JSON shape (e.g. temperature, condition, icon)
-    - API key is stored in `.env` (not committed) and documented in `.env.example` (not needed if using a keyless API like Open-Meteo)
-
-- **SCRUM-101 — Weather Display UI**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-100
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Current weather (temperature + condition, with an icon) is shown somewhere relevant in the UI, pulled from `GET /weather`
-    - Styling is consistent with the rest of the site
 
 - **SCRUM-102 — Weather API Error Handling**
   - Status: [ ] To Do
@@ -603,7 +585,27 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-20 — API: Weather display**
+
+- **SCRUM-100 — Weather Endpoint: GET /weather**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - `GET /weather` fetches current conditions from a real external weather API (e.g. OpenWeather or Open-Meteo, per the rubric's suggested services) and returns them in a simplified JSON shape (e.g. temperature, condition, icon)
+    - API key is stored in `.env` (not committed) and documented in `.env.example` (not needed if using a keyless API like Open-Meteo)
+
+- **SCRUM-101 — Weather Display UI**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-100 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Current weather (temperature + condition, with an icon) is shown somewhere relevant in the UI, pulled from `GET /weather`
+    - Styling is consistent with the rest of the site
 
 ### Done by Meeting 3
 
@@ -619,57 +621,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-19 — API: Translation on Customer Kiosk**
-
-- **SCRUM-27 — Translation: Express route that calls the translation API**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Express route (e.g. `POST /translate`) accepts text + a target language and calls a real external translation API (e.g. Google Translate, DeepL API, or Lara Translation, per the rubric's suggested services)
-    - Returns the translated text in a simplified JSON shape; API key stored in `.env` (not committed) and documented in `.env.example`
-
-- **SCRUM-28 — Translation: language selector**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-27
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer can pick a language from a selector on the Kiosk
-    - Menu/UI text is translated via the `/translate` route and re-renders in the selected language without a full page reload
-
-- **SCRUM-106 — Translation Caching**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-27
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Previously translated text/language pairs are cached instead of re-calling the translation API every time
-    - Switching back to a previously-selected language is instant (served from cache)
-
-- **SCRUM-107 — Translation API Error Handling**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-27, SCRUM-28
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - If the translation API is unavailable, slow, or rate-limited, the kiosk falls back to the original (untranslated) text instead of breaking
-    - A clear but unobtrusive indicator shows the translation failed, without blocking ordering
-
-- **SCRUM-109 — Acquire API credentials**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - API key for a real external translation API is obtained
-    - Credentials stored in `.env` (not committed) and documented in `.env.example`
+_Nothing in backlog._
 
 ### Done by Meeting 1
 
@@ -689,6 +641,26 @@ _None yet._
 
 **SCRUM-19 — API: Translation on Customer Kiosk**
 
+- **SCRUM-27 — Translation: Express route that calls the translation API**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Express route (e.g. `POST /translate`) accepts text + a target language and calls a real external translation API (e.g. Google Translate, DeepL API, or Lara Translation, per the rubric's suggested services)
+    - Returns the translated text in a simplified JSON shape; API key stored in `.env` (not committed) and documented in `.env.example`
+
+- **SCRUM-109 — Acquire API credentials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - API key for a real external translation API is obtained
+    - Credentials stored in `.env` (not committed) and documented in `.env.example`
+
 - **SCRUM-108 — Language Selector Visual Design**
   - Status: [x] Done
   - Priority: Medium
@@ -702,8 +674,38 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-19 — API: Translation on Customer Kiosk**
+
+- **SCRUM-28 — Translation: language selector**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Customer can pick a language from a selector on the Kiosk
+    - Menu/UI text is translated via the `/translate` route and re-renders in the selected language without a full page reload
+
+- **SCRUM-107 — Translation API Error Handling**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done, SCRUM-28 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - If the translation API is unavailable, slow, or rate-limited, the kiosk falls back to the original (untranslated) text instead of breaking
+    - A clear but unobtrusive indicator shows the translation failed, without blocking ordering
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-19 — API: Translation on Customer Kiosk**
+
+- **SCRUM-106 — Translation Caching**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Previously translated text/language pairs are cached instead of re-calling the translation API every time
+    - Switching back to a previously-selected language is instant (served from cache)

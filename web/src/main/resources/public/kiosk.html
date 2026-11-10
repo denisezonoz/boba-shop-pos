@@ -8,15 +8,62 @@
 </head>
 <body>
   <header>
-    <h1>Customer Kiosk</h1>
+    <h1 data-translate>Customer Kiosk</h1>
     <div class="header-right">
-      <a href="/">← Portal</a>
+      <div id="language-picker" class="language-picker">
+        <button id="language-toggle" class="language-toggle" type="button"
+                aria-expanded="false" aria-controls="language-menu">
+          Translate · Traducir · Dịch · 翻译
+        </button>
+        <div id="language-menu" class="language-menu" role="group"
+             aria-label="Choose language" hidden>
+          <button class="language-option" type="button" data-language="en" aria-pressed="true">English</button>
+          <button class="language-option" type="button" data-language="es" aria-pressed="false">Español</button>
+          <button class="language-option" type="button" data-language="zh" aria-pressed="false">中文</button>
+          <button class="language-option" type="button" data-language="fr" aria-pressed="false">Français</button>
+          <button class="language-option" type="button" data-language="de" aria-pressed="false">Deutsch</button>
+          <button class="language-option" type="button" data-language="ja" aria-pressed="false">日本語</button>
+          <button class="language-option" type="button" data-language="ko" aria-pressed="false">한국어</button>
+          <button class="language-option" type="button" data-language="it" aria-pressed="false">Italiano</button>
+          <button class="language-option" type="button" data-language="pt-br" aria-pressed="false">Português (Brasil)</button>
+          <button class="language-option" type="button" data-language="nl" aria-pressed="false">Nederlands</button>
+        </div>
+        <p id="language-status" class="language-status" role="status" aria-live="polite"></p>
+      </div>
+      <a href="/" data-translate>← Portal</a>
       <div id="user-badge" class="user-badge"></div>
     </div>
   </header>
-  <main>
-    <div class="card"><p class="empty">Coming soon: customers building their own orders.</p></div>
+  <main class="kiosk-main">
+    <section class="card weather-card" aria-labelledby="weather-heading">
+      <div class="weather-details">
+        <h2 id="weather-heading">Weather at the shop</h2>
+        <p id="weather-status" role="status">Loading weather…</p>
+        <div id="weather-current" class="weather-current" hidden>
+          <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+          <span id="weather-temperature" class="weather-temperature"></span>
+          <span id="weather-condition"></span>
+        </div>
+      </div>
+      <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>
+    </section>
+    <div class="kiosk-layout">
+      <nav class="kiosk-tabs" aria-label="Drink categories">
+        <div id="category-filters"></div>
+      </nav>
+      <section>
+        <div id="menu"><p class="empty">Loading menu…</p></div>
+      </section>
+      <aside class="card kiosk-cart">
+        <h2>Your Order</h2>
+        <ul class="cart-list" id="cart"></ul>
+        <p class="empty" id="cart-empty">Your cart is empty. Tap a drink to add it.</p>
+        <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+      </aside>
+    </div>
   </main>
+  <script src="/weather.js"></script>
+  <script src="/kiosk.js"></script>
   <script src="/user-badge.js"></script>
 </body>
 </html>

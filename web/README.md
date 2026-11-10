@@ -16,6 +16,7 @@ API routes (in `src/main/java/Server.java`):
 | Route | Returns |
 |---|---|
 | `GET /api/health` | `{"status":"ok"}` |
+| `GET /weather` | current restaurant weather; public, no sign-in required |
 | `GET /api/menu` | drinks |
 | `POST /api/menu` | creates a drink and ingredient links; requires sign-in; returns the created drink (201) |
 | `PATCH /api/menu/{id}` | updates name, price, and optional replacement `ingredientIds`; requires sign-in |
@@ -23,6 +24,7 @@ API routes (in `src/main/java/Server.java`):
 | `GET /api/inventory` | ingredient choices; requires sign-in |
 | `POST /api/inventory` | creates an ingredient from `name` and whole-serving `stock`; requires sign-in; returns the created ingredient (201) |
 | `GET /api/options` | sweetness, ice levels, toppings, employees |
+| `POST /translate` | translates kiosk strings through DeepL; requires `DEEPL_AUTH_KEY` |
 | `POST /api/orders` | saves an order from `source` `cashier` or `kiosk` (default `cashier`); returns `{"orderId": n}` |
 | `GET /api/kitchen/orders?view=active\|completed` | Kitchen Display tickets; requires sign-in |
 | `POST /api/kitchen/orders/{id}/complete` | marks an order complete (repeat calls also succeed); 404 if no such order; requires sign-in |
@@ -112,6 +114,41 @@ return 401. Reload Cashier to see current menu values; checkout uses current
 server prices. Separate manager roles and concurrent-edit conflict detection
 are not implemented; the latest successful update wins.
 
+## Weather endpoint (SCRUM-100)
+
+`GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
+conditions at restaurant coordinates `30.6214971, -96.3401547`. These are named
+constants in `WeatherService.java`; configurable location settings are deferred
+to SCRUM-103. No API key or additional environment variables are required.
+
+Example response (values are illustrative):
+
+```json
+{"temperature":78.2,"unit":"°F","condition":"Partly cloudy","weatherCode":2,"icon":"partly-cloudy-day"}
+```
+
+`weatherCode` is the provider's WMO code. `icon` is a semantic identifier for
+the future weather UI, not an image URL. Identifiers are `sun`, `moon`,
+`partly-cloudy-day`, `partly-cloudy-night`, `cloud`, `fog`, `rain`, `snow`,
+`thunderstorm`, and `unknown`. Unrecognized codes return condition `Unknown`
+and icon `unknown`. A UI displaying these results should credit
+[Weather data by Open-Meteo.com](https://open-meteo.com/).
+
+Provider connection timeout is 5 seconds and request timeout is 10 seconds.
+Failed requests or invalid provider data return HTTP 502 with
+`{"error":"Weather temporarily unavailable"}`; interrupted requests return
+503. No database access is performed by this endpoint. Each request fetches
+fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
+
+Manual verification:
+
+1. Run `mvn package` and start the app using the existing local configuration.
+2. While signed out, open `http://localhost:7070/weather`. Verify HTTP 200,
+   a numeric temperature, unit `°F`, condition, weather code, and icon identifier.
+3. Compare the result with Open-Meteo's current response for the coordinates
+   above; weather values change over time.
+4. With outbound access to the weather provider blocked in a local test
+   environment, verify a JSON 502 response rather than a Google sign-in error.
 ## Kitchen Display: open orders (SCRUM-24)
 
 Every order gets one row in the `orders` table: `order_id`, `source`
@@ -191,72 +228,24 @@ shared database. Use inexpensive drinks and note the order numbers.
    an error without creating a ticket.
 4. While signed out, `GET /api/kitchen/orders` must return 401.
 5. With more than 8 open orders, verify the page controls.
+
 The Kitchen Display does not refresh on its own yet (SCRUM-25); reload the
 page to see new orders.
-
-## Kitchen Display: mark order complete (SCRUM-26)
-
-Each active ticket has a green **Complete Order** button at the bottom, sized
-for touch. Tapping it calls `POST /api/kitchen/orders/{id}/complete`, which sets
-`orders.completed_at`, then reloads the tickets: the order leaves Active and
-appears at the top of Completed. Completed tickets show **Completed at** and the
-time in a peach footer, the same color as the Cashier order summary. The
-Completed view lists orders completed today (by the database's date).
-
-Completing an order that is already complete succeeds and keeps the original
-completion time, so a double tap or a second kitchen screen is harmless. While
-the request is in flight the button is disabled; if it fails, the button comes
-back with an error message on the ticket. Completing does not change sales or
-inventory. There is no undo.
-
-Manual verification (this writes `completed_at` on the shared database):
-
-1. Sign in, open `/kitchen.html`, and tap **Complete Order** on an active
-   ticket. It leaves Active, and Completed shows it with the correct time.
-2. With two kitchen tabs open, complete an order in one, then tap the same
-   order's button in the other (without reloading). It succeeds without error,
-   and the completion time stays the first one.
-3. While signed out, the complete route must return 401. A nonexistent order id
-   returns 404, and a non-numeric id returns 400.
-4. On a touch screen, confirm the button is easy to hit and the page controls
-   still work when completing the last ticket on a page.
-
-## Kitchen Display: order timers (SCRUM-95)
-
-Each active ticket shows how long the order has been waiting, updated every
-second (`0:42`, `12:05`, or `1:03:27` past an hour). Thresholds are set in
-`AGING` at the top of `kitchen.js`:
-
-| Wait | Ticket |
-|---|---|
-| under 5 minutes | neutral timer, labeled "Waiting" |
-| 5 to 10 minutes | yellow timer and yellow ring, labeled "Waiting" |
-| 10 minutes or more | red timer and red ring, labeled "Late" |
-
-The wait is measured from the database's `ageSeconds`, so it is correct even if
-the server and kitchen screen clocks or time zones differ. Timers update in
-place without re-rendering tickets, so they never interrupt a tap on Complete
-Order. Completed tickets show their completion time instead of a timer. No
-server or database changes were needed.
-
-Manual verification:
-
-1. Place an order and open `/kitchen.html`: the timer starts near `0:00` and
-   counts up every second.
-2. Temporarily lower `AGING` (for example 30 and 60 seconds) to watch a ticket
-   turn yellow and then red with the "Late" label; restore the values after.
-3. Reload the page: timers continue from the order's real age, not from zero.
-4. Complete a ticket: it moves to Completed with no timer.
 
 ## Configuration
 
 The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`, and
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`,
+`DEEPL_AUTH_KEY`, and
 optionally `PORT` from the process environment. For local development, it
 also reads these values from `web/.env`; real environment variables take
 precedence. Keep `.env` private and do not commit it. Values may be
 unquoted or wrapped in matching single or double quotes. `PORT` defaults to
 7070 locally and is set automatically by Render.
+
+The kiosk sends text to the Java server, which calls DeepL; never put the
+DeepL key in browser code. Use the DeepL API Free key in `.env` for the Free
+endpoint.
 
 `ALLOWED_EMAILS` is a comma-separated allowlist (case-insensitive) of the
 only Google accounts permitted to sign in; anyone else gets a 403 at
