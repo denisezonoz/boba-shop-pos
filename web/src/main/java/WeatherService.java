@@ -10,11 +10,6 @@ import java.time.Duration;
 
 /** Fetches current restaurant weather from Open-Meteo (SCRUM-100). */
 final class WeatherService {
-    private static final double RESTAURANT_LATITUDE = 30.6214971;
-    private static final double RESTAURANT_LONGITUDE = -96.3401547;
-    private static final URI ENDPOINT = URI.create("https://api.open-meteo.com/v1/forecast"
-            + "?latitude=" + RESTAURANT_LATITUDE + "&longitude=" + RESTAURANT_LONGITUDE
-            + "&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit");
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5)).build();
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -27,13 +22,34 @@ final class WeatherService {
     }
 
     static Weather fetchCurrent() throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(ENDPOINT)
+        URI endpoint = endpointForLocation(AppConfig.get("WEATHER_LATITUDE"), AppConfig.get("WEATHER_LONGITUDE"));
+        HttpRequest request = HttpRequest.newBuilder(endpoint)
                 .timeout(Duration.ofSeconds(10)).GET().build();
         HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
             throw new IOException("Weather provider returned HTTP " + response.statusCode());
         }
         return parseCurrent(response.body());
+    }
+
+    /** Validate before sending a request; never silently substitute another location. */
+    static URI endpointForLocation(String latitude, String longitude) throws IOException {
+        double lat = coordinate(latitude, 90, "WEATHER_LATITUDE");
+        double lon = coordinate(longitude, 180, "WEATHER_LONGITUDE");
+        return URI.create("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+                + "&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit");
+    }
+
+    private static double coordinate(String value, double limit, String name) throws IOException {
+        try {
+            double coordinate = Double.parseDouble(value == null ? "" : value.trim());
+            if (!Double.isFinite(coordinate) || Math.abs(coordinate) > limit) {
+                throw new NumberFormatException();
+            }
+            return coordinate;
+        } catch (NumberFormatException e) {
+            throw new IOException(name + " must be a finite number between " + -limit + " and " + limit);
+        }
     }
 
     /** Reject incomplete provider data instead of silently returning zero values. */

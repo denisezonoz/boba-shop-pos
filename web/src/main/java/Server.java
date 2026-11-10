@@ -192,8 +192,10 @@ public final class Server {
             ctx.json(WeatherService.fetchCurrent());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            System.err.println("Weather request interrupted");
             ctx.status(503).json(Map.of("error", "Weather temporarily unavailable"));
         } catch (IOException e) {
+            System.err.println("Weather request failed: " + e.getMessage());
             ctx.status(502).json(Map.of("error", "Weather temporarily unavailable"));
         }
     }
