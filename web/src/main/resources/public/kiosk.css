@@ -108,11 +108,11 @@ body.kiosk { font-size: 18px; }
   transform: translateX(-50%);
   clip-path: polygon(44% 0, 52% 0, 52% 14%, 100% 14%, 88% 100%, 12% 100%, 0 14%, 44% 14%);
   background:
-    radial-gradient(circle at 30% 88%, var(--ink) 0 5px, transparent 6px),
-    radial-gradient(circle at 50% 92%, var(--ink) 0 5px, transparent 6px),
-    radial-gradient(circle at 70% 88%, var(--ink) 0 5px, transparent 6px),
-    radial-gradient(circle at 40% 78%, var(--ink) 0 5px, transparent 6px),
-    radial-gradient(circle at 60% 79%, var(--ink) 0 5px, transparent 6px),
+    radial-gradient(circle at 30% 88%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 92%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 88%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 40% 78%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 60% 79%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
     linear-gradient(var(--ink) 0 14%, var(--accent) 14% 22%, var(--drink-top, #f3ddd3) 22% 40%, var(--drink-base, #e2bba9) 40%);
 }
 .kiosk .menu-grid button small {
@@ -122,6 +122,7 @@ body.kiosk { font-size: 18px; }
   font-size: 1.1rem;
   font-weight: 700;
 }
+.kiosk .menu-grid button.no-pearls { --pearl: transparent; }
 .kiosk .menu-grid button.sold-out { box-shadow: none; filter: grayscale(1); }
 .kiosk .menu-grid button.sold-out small { color: var(--muted); }
 .kiosk .menu-grid button.sold-out .sold-out-badge { color: var(--error); }
