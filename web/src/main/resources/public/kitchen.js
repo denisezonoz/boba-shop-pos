@@ -2,9 +2,16 @@
 // Tickets come from GET /api/kitchen/orders (SCRUM-24). Orders from the Cashier Display
 // and the Customer Kiosk both appear; each ticket shows its source. Active tickets
 // have a Complete Order button that moves them to Completed (SCRUM-26) and a live
-// wait timer that turns yellow, then red, as the order ages (SCRUM-95).
+// wait timer that turns yellow, then red, as the order ages (SCRUM-95). New orders
+// appear on their own, highlighted as NEW, through a live server connection (SCRUM-25).
 
 const TICKETS_PER_PAGE = 8;
+
+// How long a newly arrived ticket stays highlighted as NEW, unless tapped sooner (SCRUM-25).
+const NEW_HIGHLIGHT_MS = 60 * 1000;
+
+// Backup refresh in case the live connection silently stops delivering (SCRUM-25).
+const FALLBACK_REFRESH_MS = 30 * 1000;
 
 // Wait-timer thresholds in seconds (SCRUM-95). Past WARN the ticket turns yellow;
 // past LATE it turns red and the timer reads "Late".
@@ -23,7 +30,12 @@ const state = {
   completed: [],  // orders completed today, newest first
   page: 0,        // zero-based
   loadedAt: 0,    // Date.now() when tickets were last fetched; pairs with each ticket's ageSeconds
-  error: '',      // message shown instead of tickets when loading fails
+  error: '',      // message shown instead of tickets when the first load fails
+  loadCount: 0,   // increments per load so an older, slower response never overwrites a newer one
+  seen: null,     // ids of active orders already shown; null until the first load
+  newUntil: new Map(), // orderId -> Date.now() when its NEW highlight ends
+  live: 'connecting',  // live connection: 'connecting' | 'ok' | 'reconnecting' | 'unsupported'
+  refreshFailed: false, // the latest background refresh failed (older tickets still shown)
 };
 
 const $ = (id) => document.getElementById(id);
@@ -78,6 +90,7 @@ function updateTimer(card) {
   timer.querySelector('.ticket-timer-value').textContent = formatElapsed(seconds);
   card.classList.toggle('aging-warn', level === 'warn');
   card.classList.toggle('aging-late', level === 'late');
+  card.classList.toggle('is-new', isNew(Number(card.dataset.orderId))); // NEW highlight expires (SCRUM-25)
 }
 
 function updateTimers() {
@@ -86,22 +99,96 @@ function updateTimers() {
 
 // ---- Loading ----
 
-// The one way tickets get (re)loaded. SCRUM-25 calls this when the server reports a new
-// order, and SCRUM-26 calls it after an order is marked complete.
+// The one way tickets get (re)loaded: at startup, on every live event, after completing
+// an order, on reconnect, when the screen becomes visible again, and on the backup timer.
 async function loadOrders() {
+  const load = ++state.loadCount;
   try {
     const [active, completed] = await Promise.all([
       api('/api/kitchen/orders?view=active'),
       api('/api/kitchen/orders?view=completed'),
     ]);
+    if (load !== state.loadCount) return; // a newer load is in progress; let it render
+    markNewOrders(active);
     state.active = active;
     state.completed = completed;
     state.loadedAt = Date.now();
     state.error = '';
+    state.refreshFailed = false;
   } catch (error) {
+    if (load !== state.loadCount) return;
+    if (state.loadedAt > 0) {
+      // Keep showing the last tickets rather than blanking the screen over one failed refresh.
+      state.refreshFailed = true;
+      renderLiveStatus();
+      return;
+    }
     state.error = `Could not load orders: ${error.message}`;
   }
+  renderLiveStatus();
   renderTickets();
+}
+
+// Highlights active orders this screen hasn't shown before. Orders already open when the
+// page first loads are not highlighted; only ones that arrive while it is open are.
+function markNewOrders(active) {
+  const ids = new Set(active.map((order) => order.orderId));
+  if (state.seen) {
+    for (const id of ids) {
+      if (!state.seen.has(id)) state.newUntil.set(id, Date.now() + NEW_HIGHLIGHT_MS);
+    }
+  }
+  state.seen = ids;
+  for (const id of state.newUntil.keys()) {
+    if (!ids.has(id)) state.newUntil.delete(id);
+  }
+}
+
+function isNew(orderId) {
+  return (state.newUntil.get(orderId) || 0) > Date.now();
+}
+
+// ---- Live updates (SCRUM-25) ----
+
+// Shows staff whether new orders are arriving on their own.
+function renderLiveStatus() {
+  const [kind, text] = state.refreshFailed ? ['error', 'Could not refresh orders. Retrying…']
+    : state.live === 'ok' ? ['ok', 'Live']
+    : state.live === 'reconnecting' ? ['error', 'Reconnecting…']
+    : state.live === 'unsupported' ? ['error', 'Live updates unavailable. Refreshing every 30 seconds.']
+    : ['', 'Connecting…'];
+  const status = $('live-status');
+  status.className = `kitchen-live ${kind}`;
+  status.textContent = text;
+}
+
+function setLive(live) {
+  state.live = live;
+  renderLiveStatus();
+}
+
+// Listens for orders saved from the Cashier or Kiosk (and completions from other kitchen
+// screens) and reloads when one arrives. The browser reconnects on its own after a dropped
+// connection; the server's "connected" event then triggers a reload to catch anything missed.
+function connectLive() {
+  if (!('EventSource' in window)) {
+    setLive('unsupported');
+    return;
+  }
+  const stream = new EventSource('/api/kitchen/stream');
+  let connectedBefore = false;
+  stream.addEventListener('connected', () => {
+    setLive('ok');
+    if (connectedBefore) loadOrders();
+    connectedBefore = true;
+  });
+  stream.addEventListener('order-created', loadOrders);
+  stream.addEventListener('order-completed', loadOrders);
+  stream.onerror = () => {
+    setLive('reconnecting');
+    // The browser gives up on errors like an expired sign-in (401); start over after a pause.
+    if (stream.readyState === EventSource.CLOSED) setTimeout(connectLive, 10 * 1000);
+  };
 }
 
 // When the order was placed, by this screen's clock. Using the server-measured age
@@ -189,6 +276,9 @@ function message(text, className) {
 
 function renderTickets() {
   renderPager();
+  // Counts on the view buttons show a new order even when it lands on another page.
+  $('view-active').textContent = `Active (${state.active.length})`;
+  $('view-completed').textContent = `Completed (${state.completed.length})`;
   const grid = $('tickets');
 
   if (state.error) {
@@ -244,6 +334,13 @@ function renderTicket(order) {
 
   if (order.completedAgeSeconds == null) {
     card.dataset.placedAt = placedAt(order).getTime();
+    // Shown only while the card has .is-new (see updateTimer and style.css).
+    header.append(element('span', 'ticket-new', 'New'));
+    // Tapping a NEW ticket (anywhere but its button) marks it as being worked on.
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('button') || !state.newUntil.delete(order.orderId)) return;
+      card.classList.remove('is-new');
+    });
     card.append(header, renderTimer(), items, renderCompleteButton(order));
     updateTimer(card); // fill in the timer now instead of waiting for the next tick
   } else {
@@ -296,7 +393,14 @@ function init() {
   tick();
   setInterval(tick, 1000);
   setView('active');
+  renderLiveStatus();
   loadOrders();
+  connectLive();
+  setInterval(loadOrders, FALLBACK_REFRESH_MS);
+  // A screen that was asleep or in a background tab may have missed events.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') loadOrders();
+  });
 }
 
 init();

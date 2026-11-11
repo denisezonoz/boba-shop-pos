@@ -455,7 +455,18 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-25 — New Orders Appear Automatically**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: SCRUM-24
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Newly submitted orders appear on the Kitchen Display without a manual page refresh
+    - New orders are visually distinguishable from orders already being worked
+
 
 ### Done by Meeting 4
 

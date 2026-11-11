@@ -28,6 +28,7 @@ API routes (in `src/main/java/Server.java`):
 | `POST /api/orders` | saves an order from `source` `cashier` or `kiosk` (default `cashier`); returns `{"orderId": n}` |
 | `GET /api/kitchen/orders?view=active\|completed` | Kitchen Display tickets; requires sign-in |
 | `POST /api/kitchen/orders/{id}/complete` | marks an order complete (repeat calls also succeed); 404 if no such order; requires sign-in |
+| `GET /api/kitchen/stream` | live Kitchen Display events (`order-created`, `order-completed`) over Server-Sent Events; requires sign-in |
 | `GET /oauth/login` | redirects to Google's consent screen |
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
@@ -249,8 +250,102 @@ shared database. Use inexpensive drinks and note the order numbers.
 4. While signed out, `GET /api/kitchen/orders` must return 401.
 5. With more than 8 open orders, verify the page controls.
 
-The Kitchen Display does not refresh on its own yet (SCRUM-25); reload the
-page to see new orders.
+## Kitchen Display: mark order complete (SCRUM-26)
+
+Each active ticket has a green **Complete Order** button at the bottom, sized
+for touch. Tapping it calls `POST /api/kitchen/orders/{id}/complete`, which sets
+`orders.completed_at`, then reloads the tickets: the order leaves Active and
+appears at the top of Completed. Completed tickets show **Completed at** and the
+time in a footer the same color as the Cashier order summary. The Completed
+view lists orders completed today (by the database's date).
+
+Completing an order that is already complete succeeds and keeps the original
+completion time, so a double tap or a second kitchen screen is harmless. While
+the request is in flight the button is disabled; if it fails, the button comes
+back with an error message on the ticket. Completing does not change sales or
+inventory. There is no undo.
+
+Manual verification (this writes `completed_at` on the shared database):
+
+1. Sign in, open `/kitchen.html`, and tap **Complete Order** on an active
+   ticket. It leaves Active, and Completed shows it with the correct time.
+2. With two kitchen tabs open, complete an order in one. The other tab moves
+   it to Completed on its own (SCRUM-25), and tapping the button again anywhere
+   still succeeds with the first completion time kept.
+3. While signed out, the complete route must return 401. A nonexistent order id
+   returns 404, and a non-numeric id returns 400.
+4. On a touch screen, confirm the button is easy to hit and the page controls
+   still work when completing the last ticket on a page.
+
+## Kitchen Display: order timers (SCRUM-95)
+
+Each active ticket shows how long the order has been waiting, updated every
+second (`0:42`, `12:05`, or `1:03:27` past an hour). Thresholds are set in
+`AGING` at the top of `kitchen.js`:
+
+| Wait | Ticket |
+|---|---|
+| under 5 minutes | neutral timer, labeled "Waiting" |
+| 5 to 10 minutes | yellow timer and yellow ring, labeled "Waiting" |
+| 10 minutes or more | red timer and red ring, labeled "Late" |
+
+The wait is measured from the database's `ageSeconds`, so it is correct even if
+the server and kitchen screen clocks or time zones differ. Timers update in
+place without re-rendering tickets, so they never interrupt a tap on Complete
+Order. Completed tickets show their completion time instead of a timer. No
+server or database changes were needed.
+
+Manual verification:
+
+1. Place an order and open `/kitchen.html`: the timer starts near `0:00` and
+   counts up every second.
+2. Temporarily lower `AGING` (for example 30 and 60 seconds) to watch a ticket
+   turn yellow and then red with the "Late" label; restore the values after.
+3. Reload the page: timers continue from the order's real age, not from zero.
+4. Complete a ticket: it moves to Completed with no timer.
+
+## Kitchen Display: new orders appear automatically (SCRUM-25)
+
+Open Kitchen Displays receive live updates over Server-Sent Events from
+`GET /api/kitchen/stream` (`KitchenEvents.java`). When the Cashier or Kiosk
+saves an order, `POST /api/orders` sends `order-created` after the order is
+committed. When any kitchen screen completes an order, the complete route sends
+`order-completed`. Each screen then reloads its tickets from
+`/api/kitchen/orders`. Events only signal that something changed, so a missed
+event can't leave a screen with wrong data.
+
+- **NEW highlight:** an order that arrives while the page is open gets a rose
+  ring and a **NEW** badge for about a minute, or until someone taps the ticket.
+  Orders already open when the page loads are not highlighted.
+- **Counts:** the view buttons read `Active (n)` and `Completed (n)`, so a new
+  order is noticeable even when it lands on a later page.
+- **Live indicator:** under the clock, "Live" (green) means updates are
+  arriving; "Reconnecting…" or "Could not refresh orders" (red) means the
+  screen may be behind. The browser reconnects on its own and the page reloads
+  tickets on reconnect.
+- **Safety nets:** the page also reloads every 30 seconds and whenever the
+  screen becomes visible again. The server sends a keep-alive every 25 seconds
+  so proxies such as Render's don't close idle connections.
+
+The stream requires sign-in like the other `/api/kitchen/` routes. Connected
+screens are tracked in the server's memory, which suits the current single
+Render instance; running several instances would need a shared channel such as
+Postgres `LISTEN/NOTIFY`. To inspect the stream with curl, send
+`Accept: text/event-stream` (browsers do this automatically).
+
+Manual verification (places real orders on the shared database):
+
+1. Open `/kitchen.html` and confirm the indicator under the clock reads "Live".
+2. Place a Cashier order in another window. Without reloading, the ticket
+   appears within a second or two with a NEW badge and rose ring, and the
+   Active count goes up. Repeat from the Customer Kiosk.
+3. Tap the NEW ticket (not its button): the highlight clears. Untapped, it
+   clears after about a minute.
+4. With two kitchen tabs open, complete an order in one; the other moves it to
+   Completed on its own.
+5. Stop the server: the indicator turns red. Start it again: it returns to
+   "Live" and any orders placed meanwhile appear.
+6. While signed out, `GET /api/kitchen/stream` must return 401.
 
 ## Configuration
 
