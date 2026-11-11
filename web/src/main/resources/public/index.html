@@ -6,21 +6,41 @@
   <title>Boba Shop POS</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="storefront">
   <header>
-    <h1>Boba Shop POS</h1>
+    <h1>Boba Shop</h1>
     <div id="user-badge" class="user-badge"></div>
   </header>
-  <main class="portal">
-    <p class="eyebrow">欢迎 · Welcome</p>
-    <h2>Choose a view</h2>
-    <nav class="portal-grid">
-      <a class="card" href="/cashier.html"><strong>Cashier Screen</strong><span>Ring up and check out orders</span></a>
-      <a class="card" href="/kiosk.html"><strong>Customer Kiosk</strong><span>Customers order for themselves</span></a>
-      <a class="card" href="/manager.html"><strong>Manager Dashboard</strong><span>Inventory, menu, employees, reports</span></a>
-      <a class="card" href="/kitchen.html"><strong>Kitchen Display</strong><span>Orders waiting to be made</span></a>
-    </nav>
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">欢迎 · Welcome</p>
+        <h2 class="hero-title">One counter,<br>every cup.</h2>
+        <p class="hero-sub">Choose where you're working today: ring up orders, run the kiosk, manage the shop, or keep the kitchen moving.</p>
+        <a class="hero-cta" href="#views">Choose a view</a>
+      </div>
+    </section>
+
+    <section class="section" id="views">
+      <div class="section-head">
+        <p class="eyebrow">入口 · Views</p>
+        <h2>Where to?</h2>
+      </div>
+      <nav class="view-grid" aria-label="Views">
+        <a class="card" href="/cashier.html"><span class="view-char" aria-hidden="true">收</span><strong>Cashier Screen</strong><span>Ring up and check out orders</span></a>
+        <a class="card" href="/kiosk.html"><span class="view-char" aria-hidden="true">点</span><strong>Customer Kiosk</strong><span>Customers order for themselves</span></a>
+        <a class="card" href="/manager.html"><span class="view-char" aria-hidden="true">管</span><strong>Manager Dashboard</strong><span>Inventory, menu, employees, reports</span></a>
+        <a class="card" href="/kitchen.html"><span class="view-char" aria-hidden="true">厨</span><strong>Kitchen Display</strong><span>Orders waiting to be made</span></a>
+      </nav>
+    </section>
   </main>
+  <footer class="site-footer">
+    <div class="footer-mark" aria-hidden="true">茶</div>
+    <div>
+      <p class="footer-title">Boba Shop</p>
+      <p class="footer-note">Point of sale · Team 31</p>
+    </div>
+  </footer>
   <script src="/user-badge.js"></script>
 </body>
 </html>
