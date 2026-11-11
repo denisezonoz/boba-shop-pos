@@ -782,7 +782,6 @@ html { scroll-behavior: smooth; }
 .ticket-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ticket-item { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--border); }
 .ticket-drink { font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
-.ticket-recipe { font-size: 0.95rem; color: var(--muted); overflow-wrap: anywhere; }
 .ticket-mods, .ticket-toppings { font-size: 1rem; }
 .ticket-toppings { font-weight: 600; }
 /* Wait timer (SCRUM-95): fresh = neutral, warn = yellow, late = red.

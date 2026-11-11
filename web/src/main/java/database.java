@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.math.BigDecimal;
 
@@ -1198,45 +1197,6 @@ public final class database implements AutoCloseable {
     }
 
     /**
-     * Supply items on a recipe (cup, straw, etc.) that aren't flavor-relevant and
-     * shouldn't clutter a Kitchen Display ticket's ingredient list (SCRUM-181).
-     */
-    private static final Set<String> RECIPE_SUPPLY_ITEMS =
-            Set.of("Ice", "Cup", "Sealing Film", "Boba Straw", "Napkin");
-
-    /**
-     * Looks up each drink's recipe ingredients (tea/coffee/matcha base, milk, etc.),
-     * excluding packaging supplies, for the Kitchen Display ticket (SCRUM-181). A
-     * drink's recipe doesn't vary per order, so this is one query per request rather
-     * than joined into the per-order query below, which would otherwise multiply
-     * rows and break the existing (non-distinct) toppings aggregate.
-     *
-     * @return drink id to its recipe ingredient names, alphabetical
-     * @throws SQLException if the database operation fails
-     */
-    private Map<Integer, List<String>> getDrinkRecipes() throws SQLException {
-        String placeholders = String.join(", ", java.util.Collections.nCopies(RECIPE_SUPPLY_ITEMS.size(), "?"));
-        String query = "SELECT di.drink_id, inv.name FROM drink_ingredient di "
-                + "JOIN inventory inv ON inv.item_id = di.item_id "
-                + "WHERE inv.name NOT IN (" + placeholders + ") "
-                + "ORDER BY di.drink_id, inv.name";
-        Map<Integer, List<String>> recipes = new java.util.HashMap<>();
-        try (PreparedStatement statement = connection.prepareStatement(query)) {
-            int index = 1;
-            for (String item : RECIPE_SUPPLY_ITEMS) {
-                statement.setString(index++, item);
-            }
-            try (ResultSet results = statement.executeQuery()) {
-                while (results.next()) {
-                    recipes.computeIfAbsent(results.getInt("drink_id"), id -> new ArrayList<>())
-                            .add(results.getString("name"));
-                }
-            }
-        }
-        return recipes;
-    }
-
-    /**
      * Retrieves Kitchen Display tickets (SCRUM-24): either every open order,
      * oldest first, or the orders completed today, newest first. Each order
      * lists its drinks with their customizations; toppings are collected per
@@ -1272,9 +1232,6 @@ public final class database implements AutoCloseable {
                 + "GROUP BY o.order_id, s.sale_id, d.name, sw.percent, i.name "
                 + order;
 
-        // Recipes don't vary per order, so this is one query rather than a join below (SCRUM-181).
-        Map<Integer, List<String>> recipes = getDrinkRecipes();
-
         // Rows arrive one per drink, already sorted; group them into orders in that order.
         Map<Integer, KitchenOrder> orders = new java.util.LinkedHashMap<>();
         try (PreparedStatement statement = connection.prepareStatement(query);
@@ -1296,15 +1253,13 @@ public final class database implements AutoCloseable {
                     orders.put(orderId, ticket);
                 }
                 String[] toppings = (String[]) results.getArray("toppings").getArray();
-                int drinkId = results.getInt("drink_id");
                 ticket.items().add(new KitchenItem(
                         results.getInt("sale_id"),
-                        drinkId,
+                        results.getInt("drink_id"),
                         results.getString("drink"),
                         results.getInt("sweetness"),
                         results.getString("ice"),
-                        List.of(toppings),
-                        recipes.getOrDefault(drinkId, List.of())));
+                        List.of(toppings)));
             }
         }
         return new ArrayList<>(orders.values());
@@ -1410,11 +1365,9 @@ public final class database implements AutoCloseable {
      * @param sweetness sweetness percent
      * @param ice ice level name
      * @param toppings topping names, alphabetical; empty when none
-     * @param recipe the drink's recipe ingredients (base, milk, etc.), alphabetical,
-     *        excluding packaging supplies (SCRUM-181); empty when the drink has none on file
      */
     public record KitchenItem(int saleId, int drinkId, String drink, int sweetness, String ice,
-                              List<String> toppings, List<String> recipe) {
+                              List<String> toppings) {
     }
 
     /**

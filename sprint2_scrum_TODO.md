@@ -23,6 +23,16 @@ Due: Nov 16, 2026
 
 **SCRUM-17 — Kitchen Display**
 
+- **SCRUM-181 — Add Drink Description to Ordering Card**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-24 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Each order card on the Kitchen Display lists what's actually in the drink — tea/coffee/matcha base, milk type, and toppings — not just the drink name
+    - Description stays legible at a glance from the pseudo-private Kitchen Display screen width
+
 - **SCRUM-182 — Change Order Number Generation**
   - Status: [ ] To Do
   - Priority: Medium
@@ -197,19 +207,6 @@ Due: Nov 16, 2026
     - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
 
 ### Done by Meeting 4
-
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-181 — Add Drink Description to Ordering Card**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: SCRUM-24 ✅ done
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / 0.5h
-  - Acceptance criteria:
-    - Each order card on the Kitchen Display lists what's actually in the drink — tea/coffee/matcha base, milk type, and toppings — not just the drink name
-    - Description stays legible at a glance from the pseudo-private Kitchen Display screen width
-  - Note: each drink's recipe (tea/coffee/matcha base, milk, etc.) is looked up from `drink_ingredient`/`inventory`, excluding packaging supplies (cup, straw, sealing film, napkin, ice) via a new `database.getDrinkRecipes()` query — recipes don't vary per order, so this is one query per request rather than another join into the existing per-order query (which would've multiplied rows and broken the existing non-distinct toppings aggregate). `database.KitchenItem` gained a `recipe` field, and the Kitchen Display ticket shows it as a new muted line (`.ticket-recipe`) between the drink name and its sweetness/ice line. Toppings were already shown; this adds the missing base/milk ingredients.
 
 **SCRUM-31 — Customer Kiosk**
 

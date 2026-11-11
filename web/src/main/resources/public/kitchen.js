@@ -2,8 +2,7 @@
 // Tickets come from GET /api/kitchen/orders (SCRUM-24). Orders from the Cashier Display
 // and the Customer Kiosk both appear; each ticket shows its source. Active tickets
 // have a Complete Order button that moves them to Completed (SCRUM-26) and a live
-// wait timer that turns yellow, then red, as the order ages (SCRUM-95). Each drink
-// also lists its recipe ingredients, not just its name (SCRUM-181).
+// wait timer that turns yellow, then red, as the order ages (SCRUM-95).
 
 const TICKETS_PER_PAGE = 8;
 
@@ -214,15 +213,13 @@ function element(tag, className, text) {
   return node;
 }
 
-// One drink on a ticket: name, then what's in it (recipe), then sweetness and
-// ice, then toppings if any (SCRUM-181).
+// One drink on a ticket: name, then sweetness and ice, then toppings if any.
 function renderItem(item) {
   const line = element('li', 'ticket-item');
-  line.append(element('span', 'ticket-drink', item.drink));
-  if (item.recipe.length > 0) {
-    line.append(element('span', 'ticket-recipe', item.recipe.join(', ')));
-  }
-  line.append(element('span', 'ticket-mods', `${item.sweetness}% sweet · ${item.ice}`));
+  line.append(
+    element('span', 'ticket-drink', item.drink),
+    element('span', 'ticket-mods', `${item.sweetness}% sweet · ${item.ice}`),
+  );
   if (item.toppings.length > 0) {
     line.append(element('span', 'ticket-toppings', `+ ${item.toppings.join(', ')}`));
   }
