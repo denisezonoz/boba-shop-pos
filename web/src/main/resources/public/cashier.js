@@ -27,17 +27,6 @@ function setStatus(message, kind = '') {
 
 // ---- Menu ----
 
-function categoryTheme(category) {
-  const themes = {
-    'milk tea': 'milk-tea',
-    'fruit tea': 'fruit-tea',
-    'matcha tea': 'matcha-tea',
-    blended: 'blended',
-    seasonal: 'seasonal',
-  };
-  return themes[category.trim().toLowerCase()] || 'default';
-}
-
 function renderCategoryFilters() {
   const categories = ['All', ...new Set(state.menu.map((drink) => drink.category))];
   const filters = $('category-filters');
@@ -79,7 +68,6 @@ function renderMenu() {
   for (const [category, drinks] of Object.entries(byCategory)) {
     const section = document.createElement('div');
     section.className = 'category';
-    section.dataset.categoryTheme = categoryTheme(category);
     section.innerHTML = `<h3>${category}</h3><div class="menu-grid"></div>`;
     for (const drink of drinks) {
       const button = document.createElement('button');
