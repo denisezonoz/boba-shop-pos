@@ -766,10 +766,18 @@ html { scroll-behavior: smooth; }
 .kitchen-view { min-height: 44px; min-width: 110px; font-weight: 600; }
 .kitchen-view.selected { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
 .kitchen-empty { grid-column: 1 / -1; text-align: center; font-size: 1.4rem; font-weight: 600; padding: 48px 0; margin: 0; }
-.kitchen-clock { grid-column: 2; font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kitchen-center { grid-column: 2; display: grid; justify-items: center; gap: 4px; }
+.kitchen-clock { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kitchen-pager { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; font-weight: 600; }
 .kitchen-pager button { min-height: 44px; min-width: 88px; }
 #page-indicator { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Live connection indicator (SCRUM-25) */
+.kitchen-live { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.kitchen-live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.kitchen-live.ok { color: var(--success); }
+.kitchen-live.ok::before { background: var(--success); }
+.kitchen-live.error { color: var(--error); }
+.kitchen-live.error::before { background: var(--error); }
 .ticket-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 /* Tickets (SCRUM-24); full visual polish is SCRUM-96. */
 .ticket { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -802,6 +810,19 @@ html { scroll-behavior: smooth; }
 .ticket.aging-warn .ticket-timer { background: #f3e2b3; }
 .ticket.aging-late { border-color: var(--error); box-shadow: 0 0 0 3px var(--error); }
 .ticket.aging-late .ticket-timer { background: var(--error); color: #ffffff; }
+/* NEW tickets (SCRUM-25): rose ring and badge for about a minute, or until tapped.
+   New orders are under 5 minutes old, so this never competes with the aging colors. */
+.ticket-new { display: none; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--on-ink); font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.ticket.is-new { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); cursor: pointer; animation: ticket-arrive 1.2s ease-out 2; }
+.ticket.is-new .ticket-new { display: inline-block; }
+@keyframes ticket-arrive {
+  0% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 3px var(--accent-soft); }
+  60% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 14px var(--accent-soft); }
+  100% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 3px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket.is-new { animation: none; }
+}
 /* Complete Order (SCRUM-26): pinned to the bottom of the ticket, sized for touch. */
 .ticket-actions { margin-top: auto; display: grid; gap: 6px; }
 .ticket-complete {
@@ -834,5 +855,5 @@ html { scroll-behavior: smooth; }
 }
 @media (max-width: 560px) {
   .kitchen-toolbar { grid-template-columns: 1fr; justify-items: center; }
-  .kitchen-views, .kitchen-clock, .kitchen-pager { grid-column: 1; justify-self: center; }
+  .kitchen-views, .kitchen-center, .kitchen-pager { grid-column: 1; justify-self: center; }
 }

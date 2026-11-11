@@ -20,7 +20,10 @@
         <button type="button" class="kitchen-view selected" id="view-active" aria-pressed="true">Active</button>
         <button type="button" class="kitchen-view" id="view-completed" aria-pressed="false">Completed</button>
       </div>
-      <time class="kitchen-clock" id="clock" aria-live="off"></time>
+      <div class="kitchen-center">
+        <time class="kitchen-clock" id="clock" aria-live="off"></time>
+        <span class="kitchen-live" id="live-status" role="status">Connecting…</span>
+      </div>
       <nav class="kitchen-pager" aria-label="Ticket pages">
         <button type="button" id="prev-page" aria-label="Previous page">‹ Prev</button>
         <span id="page-indicator">Page 1 of 1</span>
