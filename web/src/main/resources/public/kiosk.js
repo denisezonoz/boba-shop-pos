@@ -165,6 +165,43 @@ function updateCategoryTabSelection() {
   }
 }
 
+// Cup colors for the drink drawing: [flavor word, top layer, bottom layer].
+// The first two flavors named in a drink set the top and bottom layers;
+// drinks with no listed flavor keep the default milk-tea colors.
+const DRINK_COLORS = [
+  ['matcha', '#b5cc8e', '#7fa35a'],
+  ['thai', '#f6bb86', '#e0823e'],
+  ['taro', '#d3bce4', '#a07cc2'],
+  ['strawberry', '#f5b5c4', '#e57b95'],
+  ['lava', '#e57b95', '#f6efe4'],
+  ['berry', '#d98aa6', '#a8466b'],
+  ['mango', '#ffd77a', '#f5b23e'],
+  ['peach', '#ffd3b5', '#f5a77e'],
+  ['passion', '#ffdd80', '#f2b84b'],
+  ['lychee', '#f8e6ea', '#f0cdd6'],
+  ['lemonade', '#fbf1a8', '#f2dd5c'],
+  ['honey', '#f8e2b0', '#e9bf6a'],
+  ['coconut', '#f6efe4', '#e6dccb'],
+  ['hokkaido', '#ead0b6', '#c99568'],
+  ['coffee', '#c9a07c', '#8a5d3b'],
+  ['oreo', '#e2ddd8', '#6b5f59'],
+  ['green', '#e6e8b0', '#c9cf6e'],
+];
+
+function drinkColors(name) {
+  const lower = name.toLowerCase();
+  const matches = DRINK_COLORS
+    .map(([word, top, base]) => ({ at: lower.indexOf(word), end: lower.indexOf(word) + word.length, top, base }))
+    .filter((flavor) => flavor.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  // Skip a flavor found inside an earlier one ("berry" inside "strawberry").
+  const found = matches.filter((flavor, i) => matches.slice(0, i).every((prev) => flavor.at >= prev.end));
+  if (found.length === 0) return null;
+  const first = found[0];
+  const second = found[1] || first;
+  return { top: first.top, base: second.base };
+}
+
 function renderMenu() {
   const visibleDrinks = state.selectedCategory === 'All'
     ? state.menu
@@ -182,6 +219,11 @@ function renderMenu() {
     const item = document.createElement('button');
     item.type = 'button';
     item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
+    const colors = drinkColors(drink.name);
+    if (colors) {
+      item.style.setProperty('--drink-top', colors.top);
+      item.style.setProperty('--drink-base', colors.base);
+    }
     if (drink.soldOut) {
       item.classList.add('sold-out');
       item.disabled = true;
