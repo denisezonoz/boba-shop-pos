@@ -24,6 +24,8 @@
   --radius: 10px;
   --shadow: 0 2px 10px rgba(42, 26, 34, 0.06);
   --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
+  /* Lotus mark used for the title icon, eyebrows, hero and footer */
+  --lotus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%23fffdfb' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%23f0b7c6' d='M32 50C19 52 7 46 3 35C15 32 26 38 32 50Z'/%3E%3Cpath fill='%23f0b7c6' d='M32 50C45 52 57 46 61 35C49 32 38 38 32 50Z'/%3E%3Cpath fill='%23e08aa3' d='M32 49C21 46 13 35 13 21C24 24 31 35 32 49Z'/%3E%3Cpath fill='%23e08aa3' d='M32 49C43 46 51 35 51 21C40 24 33 35 32 49Z'/%3E%3Cpath fill='%23c2577a' d='M32 8C41 20 41 37 32 49C23 37 23 20 32 8Z'/%3E%3C/g%3E%3Cellipse cx='32' cy='55' rx='14' ry='2.6' fill='%237fa38e'/%3E%3C/svg%3E");
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
 }
 
@@ -53,18 +55,13 @@ header {
   border-bottom: 3px double var(--gold);
 }
 header h1 { margin: 0; font-size: 1.3rem; display: flex; align-items: center; gap: 0.55em; }
-/* Cinnabar seal stamp before every page title */
+/* Lotus mark before every page title */
 header h1::before {
-  content: "茶";
-  display: inline-grid;
-  place-items: center;
-  width: 1.6em;
-  height: 1.6em;
+  content: "";
+  width: 1.7em;
+  height: 1.7em;
   flex: none;
-  border-radius: 4px;
-  background: var(--seal);
-  color: var(--on-ink);
-  font-size: 0.8em;
+  background: var(--lotus) center / contain no-repeat;
 }
 header a { color: var(--on-ink); text-decoration: none; opacity: 0.85; }
 header a:hover { opacity: 1; text-decoration: underline; }
@@ -164,6 +161,15 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.5em;
+  vertical-align: -0.45em;
+  background: var(--lotus) center / contain no-repeat;
+}
 
 .hero {
   position: relative;
@@ -190,16 +196,15 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   background: radial-gradient(circle at 35% 35%, #fbeeee, #ecc6cb);
 }
 .hero::after {
-  content: "茶";
+  content: "";
   position: absolute;
   right: 6vw;
   top: 50%;
+  width: min(30vw, 320px);
+  aspect-ratio: 1;
   transform: translateY(-50%);
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: min(30vw, 320px);
-  line-height: 1;
-  color: rgba(194, 87, 122, 0.12);
+  background: var(--lotus) center / contain no-repeat;
+  opacity: 0.35;
   pointer-events: none;
 }
 .hero > * { position: relative; z-index: 1; }
@@ -271,11 +276,7 @@ html { scroll-behavior: smooth; }
   height: 96px;
   margin-bottom: 10px;
   border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 700;
+  background: var(--lotus) center 46% / 58% no-repeat, var(--surface-2);
 }
 .view-grid strong { font-family: var(--font-display); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .view-grid a > span:last-child { color: var(--muted); font-size: 0.95rem; }
@@ -295,10 +296,8 @@ html { scroll-behavior: smooth; }
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 6px;
-  background: var(--seal);
-  font-family: var(--font-display);
-  font-size: 1.6rem;
+  border-radius: 50%;
+  background: var(--lotus) center 45% / 70% no-repeat, rgba(255, 253, 251, 0.08);
 }
 .footer-title { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.16em; text-transform: uppercase; }
 .footer-note { opacity: 0.75; }

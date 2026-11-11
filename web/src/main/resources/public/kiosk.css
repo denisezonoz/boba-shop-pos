@@ -241,7 +241,7 @@ body.kiosk { font-size: 18px; }
 
 .kiosk .confirmation-card { max-width: 680px; margin: 20px auto; text-align: center; padding: 40px; }
 .kiosk .confirmation-thanks { margin: 0 0 20px; font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
-.kiosk .confirmation-thanks::after { content: "谢谢"; display: block; margin-top: 6px; color: var(--seal); font-size: 1.1rem; letter-spacing: 0.3em; }
+.kiosk .confirmation-thanks::after { content: ""; display: block; width: 48px; height: 48px; margin: 12px auto 0; background: var(--lotus) center / contain no-repeat; }
 .kiosk .confirmation-label { margin: 0; font-size: 1.2rem; color: var(--muted); }
 .kiosk .confirmation-number { margin: 0 0 20px; font-family: var(--font-display); color: var(--ink); font-size: 5.5rem; font-weight: 700; line-height: 1; }
 .kiosk .confirmation-payment { font-size: 1.2rem; margin: 0 0 6px; }
