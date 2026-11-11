@@ -1,27 +1,28 @@
 /* Shared styles for every view.
- * Tea house theme: rice-paper background, ink-navy header and primary buttons,
- * jade for selected states, a cinnabar seal accent and gold hairlines. */
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap");
+ * Eastern Modern tea house theme: ivory and blush paper, plum-black ink,
+ * one rose accent, gold hairlines and a seal mark on page titles. */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap");
 
 :root {
-  --bg: #f5efe3;          /* rice paper */
-  --surface: #fffcf5;     /* cards, controls */
-  --surface-2: #efe6d4;   /* subtle fills: table headers, summaries */
-  --text: #1c2636;
-  --muted: #6e675c;
-  --ink: #10203a;         /* header, primary buttons */
-  --ink-hover: #22375a;
-  --on-ink: #f8f1e3;      /* text on ink */
-  --jade: #3e6b58;        /* selected / active */
-  --jade-soft: #dfe9df;
-  --cinnabar: #a8402c;    /* seal accent */
-  --gold: #b39264;        /* hairlines, ornaments */
-  --border: #e2d6c1;
+  --bg: #faf5f0;          /* ivory */
+  --surface: #fffdfb;     /* cards, controls */
+  --surface-2: #f6e6e4;   /* blush fills */
+  --blush: #f2d9da;       /* hero bands */
+  --text: #2a1a22;
+  --muted: #7d6870;
+  --ink: #2a1a22;         /* staff headers, primary buttons */
+  --ink-hover: #45303b;
+  --on-ink: #fbf3ef;      /* text on ink */
+  --accent: #c2577a;      /* rose: selected / active */
+  --accent-soft: #f8e3ea;
+  --seal: #c2577a;        /* seal stamp */
+  --gold: #b8956a;        /* hairlines, ornaments */
+  --border: #ecdcd8;
   --success: #2f6b4f;
   --warn: #c99a2e;
   --error: #b03a2e;
   --radius: 10px;
-  --shadow: 0 2px 10px rgba(16, 32, 58, 0.06);
+  --shadow: 0 2px 10px rgba(42, 26, 34, 0.06);
   --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
 }
@@ -35,7 +36,7 @@ body {
   font-family: var(--font-body);
   background-color: var(--bg);
   /* Faint paper grain */
-  background-image: radial-gradient(rgba(179, 146, 100, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(194, 87, 122, 0.06) 1px, transparent 1px);
   background-size: 22px 22px;
   color: var(--text);
 }
@@ -61,7 +62,7 @@ header h1::before {
   height: 1.6em;
   flex: none;
   border-radius: 4px;
-  background: var(--cinnabar);
+  background: var(--seal);
   color: var(--on-ink);
   font-size: 0.8em;
 }
@@ -94,7 +95,7 @@ button {
   padding: 10px 14px;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
-button:hover { border-color: var(--jade); }
+button:hover { border-color: var(--accent); }
 button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); font-weight: 600; letter-spacing: 0.02em; }
 button.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -128,7 +129,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 .weather-credit { color: var(--text); font-size: 0.8rem; overflow-wrap: anywhere; }
 .weather-credit:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 
-/* Portal Hub: four tiles centered in the page */
+/* Sign-in page: centered card */
 .portal {
   min-height: calc(100vh - 60px);
   display: flex;
@@ -137,43 +138,171 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   justify-content: center;
   text-align: center;
 }
-.portal .eyebrow { margin: 0 0 6px; color: var(--gold); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
-.portal h2 { font-size: 1.6rem; margin-bottom: 28px; }
-.portal-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  width: 100%;
-  max-width: 720px;
+
+/* ===== Storefront pages (Portal Hub + Customer Kiosk) =====
+ * Eastern Modern layout: light header, full-width hero band, stacked
+ * sections with bilingual eyebrows, and an ink footer. */
+.storefront header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 16px clamp(16px, 4vw, 56px);
+  background: rgba(250, 245, 240, 0.94);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
 }
-@media (max-width: 600px) { .portal-grid { grid-template-columns: 1fr; } }
-.portal-grid a {
+.storefront header h1 { font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.18em; }
+.storefront header a { color: var(--text); }
+.storefront main { max-width: none; padding: 0; }
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.hero {
   position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 32px;
+  min-height: 46vh;
+  padding: clamp(40px, 7vw, 96px) clamp(16px, 6vw, 96px);
+  background: var(--blush);
+}
+/* Rising-moon circle and a large ghosted character behind the hero text */
+.hero::before {
+  content: "";
+  position: absolute;
+  right: -6vw;
+  top: 50%;
+  width: min(52vw, 560px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fbeeee, #ecc6cb);
+}
+.hero::after {
+  content: "茶";
+  position: absolute;
+  right: 6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: min(30vw, 320px);
+  line-height: 1;
+  color: rgba(194, 87, 122, 0.12);
+  pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-text { max-width: 640px; }
+.hero-title {
+  margin: 0 0 16px;
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  font-weight: 900;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.hero-sub { margin: 0 0 28px; max-width: 46ch; color: var(--muted); font-size: 1.15rem; line-height: 1.5; }
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.hero-cta:hover { background: var(--accent); }
+.hero-cta:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.section { padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 56px); scroll-margin-top: 72px; }
+html { scroll-behavior: smooth; }
+.section-head { margin-bottom: 28px; text-align: center; }
+.section-head h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+.section-head h2::after {
+  content: "✦";
   display: block;
+  margin-top: 10px;
+  color: var(--gold);
+  font-size: 1rem;
+}
+
+/* Portal Hub view tiles */
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+@media (max-width: 900px) { .view-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .view-grid { grid-template-columns: 1fr; } }
+.view-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 20px 32px;
+  text-align: center;
   text-decoration: none;
   color: inherit;
-  padding: 40px 24px 36px;
-  /* Thin inset frame, like a mounted scroll */
-  outline: 1px solid var(--border);
-  outline-offset: -9px;
-  transition: transform 0.12s, box-shadow 0.12s, outline-color 0.12s;
+  transition: transform 0.15s, box-shadow 0.15s;
 }
-/* Single-character badge per view: 收银 cashier, 点单 order, 管理 manage, 厨房 kitchen */
-.portal-grid a::before {
-  display: block;
-  margin: 0 auto 14px;
+.view-grid a:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(42, 26, 34, 0.12); }
+.view-grid a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.view-char {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--accent);
   font-family: var(--font-display);
-  font-size: 2.4rem;
-  line-height: 1;
-  color: var(--jade);
+  font-size: 2.6rem;
+  font-weight: 700;
 }
-.portal-grid a:nth-child(1)::before { content: "收"; }
-.portal-grid a:nth-child(2)::before { content: "点"; color: var(--cinnabar); }
-.portal-grid a:nth-child(3)::before { content: "管"; color: var(--ink); }
-.portal-grid a:nth-child(4)::before { content: "厨"; color: var(--gold); }
-.portal-grid a:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 32, 58, 0.12); outline-color: var(--gold); }
-.portal-grid strong { display: block; font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 8px; }
-.portal-grid span { color: var(--muted); font-size: 0.95rem; }
+.view-grid strong { font-family: var(--font-display); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.view-grid a > span:last-child { color: var(--muted); font-size: 0.95rem; }
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 36px clamp(16px, 4vw, 56px);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.site-footer p { margin: 0; }
+.footer-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  background: var(--seal);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+.footer-title { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.footer-note { opacity: 0.75; }
+.site-footer a { margin-left: auto; color: var(--on-ink); }
 
 /* Cashier Screen */
 .cashier-layout {
@@ -212,7 +341,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 .category-filters h2 { margin: 0 0 12px; }
 #category-filters { display: grid; gap: 8px; }
 .category-filter { width: 100%; text-align: left; }
-.category-filter.selected { background: var(--jade); border-color: var(--jade); color: var(--on-ink); font-weight: 600; }
+.category-filter.selected { background: var(--accent); border-color: var(--accent); color: var(--on-ink); font-weight: 600; }
 
 /* Customer Kiosk */
 .kiosk-layout { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
@@ -237,7 +366,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 .option-group h4 { margin: 0 0 6px; font-size: 0.9rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 6px 12px; }
-.chips button.selected { background: var(--jade-soft); border-color: var(--jade); color: var(--jade); font-weight: 600; }
+.chips button.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 .cart-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .cart-list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -250,7 +379,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 .checkout-summary-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .checkout-summary h3 { margin: 0; font-size: 0.95rem; text-decoration: underline; }
 .checkout-summary-close { padding: 0; border: 0; background: transparent; color: var(--error); font-size: 1.35rem; font-weight: 800; line-height: 1; }
-.checkout-summary-close:hover { border: 0; background: transparent; color: var(--cinnabar); }
+.checkout-summary-close:hover { border: 0; background: transparent; color: var(--seal); }
 .checkout-summary-list { list-style: none; margin: 0; padding: 0; }
 .checkout-summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
 .checkout-summary-line > :last-child { white-space: nowrap; }
@@ -282,7 +411,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 }
 
 .language-toggle[aria-expanded="true"] {
-  background: var(--jade-soft);
+  background: var(--accent-soft);
 }
 
 .language-menu {
@@ -299,7 +428,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 8px 24px rgba(16, 32, 58, 0.2);
+  box-shadow: 0 8px 24px rgba(42, 26, 34, 0.2);
 }
 
 .language-menu[hidden] {
@@ -324,8 +453,8 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 }
 
 .language-option[aria-pressed="true"] {
-  background: var(--jade-soft);
-  border-color: var(--jade);
+  background: var(--accent-soft);
+  border-color: var(--accent);
   box-shadow: inset 0 0 0 2px var(--surface);
 }
 
@@ -345,7 +474,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 4px 16px rgba(16, 32, 58, 0.16);
+  box-shadow: 0 4px 16px rgba(42, 26, 34, 0.16);
   font-size: 0.85rem;
 }
 
@@ -383,7 +512,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 .manager-tab[aria-selected="true"] {
   background: var(--surface);
   border-color: var(--border);
-  border-top: 3px solid var(--jade);
+  border-top: 3px solid var(--accent);
   border-bottom-color: var(--surface);
   font-weight: 700;
 }
@@ -416,8 +545,8 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   padding: 14px 16px;
 }
 
-.summary-metric { border-top: 3px solid var(--jade); }
-.summary-metric:nth-child(2) { border-top-color: var(--cinnabar); }
+.summary-metric { border-top: 3px solid var(--accent); }
+.summary-metric:nth-child(2) { border-top-color: var(--seal); }
 .summary-metric:nth-child(3) { border-top-color: var(--gold); }
 .summary-metric:nth-child(4) { border-top-color: var(--ink); }
 .summary-value { font-family: var(--font-display); }
@@ -467,8 +596,8 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 }
 
 .report-choice[aria-pressed="true"] {
-  background: var(--jade-soft);
-  border-color: var(--jade);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .report-controls {
@@ -567,7 +696,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 }
 
 .chart-bar {
-  fill: var(--jade);
+  fill: var(--accent);
 }
 
 .chart-tick {
@@ -631,7 +760,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 }
 .kitchen-views { grid-column: 1; justify-self: start; display: flex; gap: 8px; }
 .kitchen-view { min-height: 44px; min-width: 110px; font-weight: 600; }
-.kitchen-view.selected { background: var(--jade); border-color: var(--jade); color: var(--on-ink); }
+.kitchen-view.selected { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
 .kitchen-empty { grid-column: 1 / -1; text-align: center; font-size: 1.4rem; font-weight: 600; padding: 48px 0; margin: 0; }
 .kitchen-clock { grid-column: 2; font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kitchen-pager { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; font-weight: 600; }
@@ -644,7 +773,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
 .ticket-number { margin: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .ticket-source { padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .ticket-source.cashier { background: var(--surface-2); }
-.ticket-source.kiosk { background: var(--jade-soft); color: var(--jade); }
+.ticket-source.kiosk { background: var(--accent-soft); color: var(--accent); }
 .ticket-time { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ticket-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ticket-item { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--border); }
