@@ -161,20 +161,6 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 3
 
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-182 — Change Order Number Generation**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / 0.5h
-  - Acceptance criteria:
-    - Order numbers shown to customers and on Kitchen Display tickets start at 1 for the first order of the business day and increment by 1 from there, instead of the current long, hard-to-remember number
-    - Numbers reset at the start of each business day
-    - No gaps or collisions across concurrent Cashier and Kiosk order submissions
-  - Note: `orders.order_id` stays the real, never-reused primary/join key — it's still what `/api/kitchen/orders/{id}/complete` and `sales_history.order_id` use internally. A new `orders.daily_number` column (migration: `sql_scripts/add_daily_order_number.sql`) is the short number actually shown; it's computed atomically per order inside the existing checkout transaction via an upsert on a new `daily_order_counter(business_date, next_number)` table (`INSERT ... ON CONFLICT (business_date) DO UPDATE SET next_number = next_number + 1 RETURNING next_number`), so concurrent Cashier and Kiosk checkouts can't collide and a new date starts back at 1 on its own — no separate reset job needed. `database.insertOrder` now returns a `CreatedOrder(orderId, dailyNumber)`; `POST /api/orders` returns both as `orderId` and `orderNumber`. Kitchen Display, Kiosk confirmation, and Cashier checkout summary all show `dailyNumber` (falling back to `orderId` for historical orders placed before this existed) so the number told to a customer matches the ticket.
-
 **SCRUM-31 — Customer Kiosk**
 
 - **SCRUM-92 — Sold-Out Feature**
@@ -223,7 +209,19 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-182 — Change Order Number Generation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Order numbers shown to customers and on Kitchen Display tickets start at 1 for the first order of the business day and increment by 1 from there, instead of the current long, hard-to-remember number
+    - Numbers reset at the start of each business day
+    - No gaps or collisions across concurrent Cashier and Kiosk order submissions
+  - Note: `orders.order_id` stays the real, never-reused primary/join key — it's still what `/api/kitchen/orders/{id}/complete` and `sales_history.order_id` use internally. A new `orders.daily_number` column (migration: `sql_scripts/add_daily_order_number.sql`) is the short number actually shown; it's computed atomically per order inside the existing checkout transaction via an upsert on a new `daily_order_counter(business_date, next_number)` table (`INSERT ... ON CONFLICT (business_date) DO UPDATE SET next_number = next_number + 1 RETURNING next_number`), so concurrent Cashier and Kiosk checkouts can't collide and a new date starts back at 1 on its own — no separate reset job needed. `database.insertOrder` now returns a `CreatedOrder(orderId, dailyNumber)`; `POST /api/orders` returns both as `orderId` and `orderNumber`. Kitchen Display, Kiosk confirmation, and Cashier checkout summary all show `dailyNumber` (falling back to `orderId` for historical orders placed before this existed) so the number told to a customer matches the ticket.
 
 ---
 
