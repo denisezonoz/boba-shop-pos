@@ -4,3 +4,4 @@ gui_cashier_manager/out/
 /web/target/
 /web/.env
 __pycache__/
+.DS_Store

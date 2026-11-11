@@ -947,17 +947,23 @@ public final class database implements AutoCloseable {
      * @param employeeId cashier employee id, or null for a self-serve kiosk order
      * @param source where the order was placed: "cashier" or "kiosk"
      * @param paymentMethod "card", "cash", or "gift_card"; null when not recorded (SCRUM-93)
+     * @param tipAmount order tip, stored on the order's first sales_history row so
+     *                  summing tip_amount counts it once
      * @param sales drinks in the order
      * @return generated order id
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
-    public int insertOrder(Integer employeeId, String source, String paymentMethod, List<SaleItem> sales) throws SQLException {
+    public int insertOrder(Integer employeeId, String source, String paymentMethod, java.math.BigDecimal tipAmount,
+                           List<SaleItem> sales) throws SQLException {
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
         if (sales == null || sales.isEmpty()) {
             throw new IllegalArgumentException("An order needs at least one drink.");
+        }
+        if (tipAmount == null || tipAmount.signum() < 0) {
+            throw new IllegalArgumentException("Tip can't be negative.");
         }
         for (SaleItem sale : sales) {
             if (sale == null) {
@@ -991,12 +997,13 @@ public final class database implements AutoCloseable {
             String saleQuery = "INSERT INTO sales_history "
                     + "(order_id, employee_id, customer_id, sale_date, drink_id, ice_level_id, sweetness_id, "
                     + "topping_id, drink_price, topping_price, tip_amount) "
-                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, 0) "
+                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, ?) "
                     + "RETURNING sale_id";
             String toppingQuery = "INSERT INTO sale_topping (sale_id, topping_id, topping_price) "
                     + "VALUES (?, ?, ?)";
             try (PreparedStatement saleStatement = connection.prepareStatement(saleQuery);
                  PreparedStatement toppingStatement = connection.prepareStatement(toppingQuery)) {
+                boolean firstSale = true;
                 for (SaleItem sale : sales) {
                     saleStatement.setInt(1, orderId);
                     if (employeeId == null) {
@@ -1015,6 +1022,9 @@ public final class database implements AutoCloseable {
                     }
                     saleStatement.setBigDecimal(7, sale.getDrinkPrice());
                     saleStatement.setBigDecimal(8, sale.getToppingTotal());
+                    // The tip belongs to the whole order, so only the first drink row carries it.
+                    saleStatement.setBigDecimal(9, firstSale ? tipAmount : java.math.BigDecimal.ZERO);
+                    firstSale = false;
 
                     int saleId;
                     try (ResultSet results = saleStatement.executeQuery()) {

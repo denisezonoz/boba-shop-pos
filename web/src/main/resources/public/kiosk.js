@@ -1,6 +1,6 @@
 // Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
-// checkout + confirmation (SCRUM-37), and payment selection (SCRUM-93).
+// checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), and tipping.
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const translatableElements = [...document.querySelectorAll('[data-translate]')];
@@ -120,6 +120,8 @@ const state = {
   editing: null, // { drink, line } while the customization sheet is open
   picked: { sweetness: null, ice: null, toppings: new Set() },
   paymentMethod: null,
+  tip: '0', // '0', '15', '18', '20' (percent of subtotal) or 'custom'
+  customTip: '', // dollars typed in when tip is 'custom'
   resetTimer: null,
 };
 
@@ -409,6 +411,49 @@ function renderSummary(listId, cart) {
   }
 }
 
+// ---- Tip ----
+
+const MAX_TIP_CENTS = 99999; // sales_history.tip_amount is NUMERIC(5,2)
+const toCents = (dollars) => Math.round(dollars * 100);
+
+// Tip in whole cents, or NaN when the custom amount isn't a valid tip.
+function tipCents() {
+  if (state.tip === 'custom') {
+    const value = Number(state.customTip);
+    const cents = toCents(value);
+    return Number.isFinite(value) && cents >= 0 && cents <= MAX_TIP_CENTS ? cents : NaN;
+  }
+  return Math.round((toCents(cartTotal()) * Number(state.tip)) / 100);
+}
+
+function selectTip(tip) {
+  state.tip = tip;
+  for (const option of document.querySelectorAll('.tip-option')) {
+    const selected = option.dataset.tip === tip;
+    option.setAttribute('aria-checked', String(selected));
+    option.classList.toggle('selected', selected);
+  }
+  $('tip-custom-row').hidden = tip !== 'custom';
+  if (tip === 'custom') $('tip-custom').focus();
+  updateCheckoutTotals();
+}
+
+// Refreshes subtotal, tip, total, and the amount under each percent button.
+function updateCheckoutTotals() {
+  const subtotal = toCents(cartTotal());
+  for (const option of document.querySelectorAll('.tip-option')) {
+    const amount = option.querySelector('[data-tip-amount]');
+    if (amount) amount.textContent = money(Math.round((subtotal * Number(option.dataset.tip)) / 100) / 100);
+  }
+  const tip = tipCents();
+  const valid = !Number.isNaN(tip);
+  $('review-subtotal').textContent = money(subtotal / 100);
+  $('review-tip').textContent = valid ? money(tip / 100) : '—';
+  $('review-total').textContent = valid ? money((subtotal + tip) / 100) : '—';
+  setCheckoutStatus(valid ? '' : 'Enter a tip between $0.00 and $999.99.', valid ? '' : 'error');
+  $('place-order').disabled = state.paymentMethod === null || !valid;
+}
+
 // ---- Checkout + payment (SCRUM-37, SCRUM-93) ----
 
 function selectPayment(method) {
@@ -418,7 +463,7 @@ function selectPayment(method) {
     option.setAttribute('aria-checked', String(selected));
     option.classList.toggle('selected', selected);
   }
-  $('place-order').disabled = method === null;
+  updateCheckoutTotals();
 }
 
 function setCheckoutStatus(message, kind = '') {
@@ -429,14 +474,16 @@ function setCheckoutStatus(message, kind = '') {
 function openCheckout() {
   if (state.cart.length === 0) return;
   renderSummary('review-list', state.cart);
-  $('review-total').textContent = money(cartTotal());
+  state.customTip = '';
+  $('tip-custom').value = '';
+  selectTip('0');
   selectPayment(null);
-  setCheckoutStatus('');
   showScreen('checkout-screen');
 }
 
 async function placeOrder() {
-  if (state.cart.length === 0 || !state.paymentMethod) return;
+  const tip = tipCents();
+  if (state.cart.length === 0 || !state.paymentMethod || Number.isNaN(tip)) return;
   $('place-order').disabled = true;
   $('back-to-menu').disabled = true;
   setCheckoutStatus('Sending your order…');
@@ -451,9 +498,11 @@ async function placeOrder() {
     const result = await api('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source: 'kiosk', paymentMethod: state.paymentMethod, items }),
+      body: JSON.stringify({
+        source: 'kiosk', paymentMethod: state.paymentMethod, tipAmount: tip / 100, items,
+      }),
     });
-    showConfirmation(result.orderId, state.cart, state.paymentMethod);
+    showConfirmation(result.orderId, state.cart, state.paymentMethod, tip);
     state.cart = [];
     renderCart();
   } catch (error) {
@@ -464,12 +513,12 @@ async function placeOrder() {
   }
 }
 
-function showConfirmation(orderId, cart, method) {
+function showConfirmation(orderId, cart, method, tip) {
   $('confirmation-number').textContent = `#${orderId}`;
   renderSummary('confirmation-list', cart);
-  $('confirmation-total').textContent = money(
-    cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0),
-  );
+  const subtotal = toCents(cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0));
+  $('confirmation-tip').textContent = money(tip / 100);
+  $('confirmation-total').textContent = money((subtotal + tip) / 100);
   $('confirmation-method').textContent = PAYMENT_LABELS[method];
   for (const note of document.querySelectorAll('[data-pay-note]')) {
     note.hidden = note.dataset.payNote !== method;
@@ -514,6 +563,13 @@ async function init() {
   for (const option of document.querySelectorAll('.payment-option')) {
     option.onclick = () => selectPayment(option.dataset.method);
   }
+  for (const option of document.querySelectorAll('.tip-option')) {
+    option.onclick = () => selectTip(option.dataset.tip);
+  }
+  $('tip-custom').addEventListener('input', (event) => {
+    state.customTip = event.target.value;
+    updateCheckoutTotals();
+  });
 
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
