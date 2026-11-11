@@ -221,6 +221,10 @@ Due: Nov 16, 2026
     - Submitted order total (sent to `POST /api/orders`) reflects tax, not just the item subtotal
   - Note: tax is computed server-side (`Server.TAX_RATE`, 8.25% — Texas state + College Station local) from the server-trusted drink/topping prices, never from client input, for kiosk orders only (cashier out of scope, same as tipping). Stored in a new `sales_history.tax_amount` column (migration: `sql_scripts/add_order_tax.sql`), on the order's first row only, same pattern as `tip_amount`. `POST /api/orders` returns the authoritative `taxAmount` so the confirmation screen matches what was recorded; the checkout screen shows a client-side estimate (same rate) before submission.
 
+---
+
+## DENISE
+
 ### Backlog
 
 **SCRUM-31 — Customer Kiosk**
