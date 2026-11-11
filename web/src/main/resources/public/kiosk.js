@@ -219,6 +219,8 @@ function renderMenu() {
     const item = document.createElement('button');
     item.type = 'button';
     item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
+    // Older servers don't send hasPearls; only an explicit false hides them.
+    if (drink.hasPearls === false) item.classList.add('no-pearls');
     const colors = drinkColors(drink.name);
     if (colors) {
       item.style.setProperty('--drink-top', colors.top);
