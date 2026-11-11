@@ -135,17 +135,6 @@ async function api(path, options) {
   return body;
 }
 
-function categoryTheme(category) {
-  const themes = {
-    'milk tea': 'milk-tea',
-    'fruit tea': 'fruit-tea',
-    'matcha tea': 'matcha-tea',
-    blended: 'blended',
-    seasonal: 'seasonal',
-  };
-  return themes[category.trim().toLowerCase()] || 'default';
-}
-
 function renderCategoryTabs() {
   const categories = ['All', ...new Set(state.menu.map((drink) => drink.category))];
   const tabs = $('category-filters');
@@ -192,7 +181,6 @@ function renderMenu() {
   for (const drink of visibleDrinks) {
     const item = document.createElement('button');
     item.type = 'button';
-    item.dataset.categoryTheme = categoryTheme(drink.category);
     item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
     if (drink.soldOut) {
       item.classList.add('sold-out');

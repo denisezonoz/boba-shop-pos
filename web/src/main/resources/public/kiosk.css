@@ -43,8 +43,8 @@ body.kiosk { font-size: 18px; }
 .kiosk #menu > .empty, .kiosk #menu > .status { font-size: 1.3rem; }
 .kiosk .menu-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
 .kiosk .menu-grid button {
-  min-height: 170px;
-  padding: 80px 22px 20px;
+  min-height: 130px;
+  padding: 22px;
   border-radius: 24px;
   font-size: 1.35rem;
   font-weight: 600;
@@ -52,28 +52,8 @@ body.kiosk { font-size: 18px; }
   text-align: left;
   box-shadow: 0 4px 0 var(--border);
 }
-.kiosk .menu-grid button::after { top: 0; bottom: auto; height: 60px; }
-/* A boba "pearl" sitting on the color band */
-.kiosk .menu-grid button::before {
-  content: "";
-  position: absolute;
-  top: 34px;
-  right: 22px;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 4px solid var(--surface);
-}
 .kiosk .menu-grid button small { margin-top: 8px; font-size: 1.15rem; font-weight: 500; }
 .kiosk .menu-grid button.sold-out { box-shadow: none; }
-.kiosk .menu-grid button.sold-out::before { background: var(--muted); }
-.kiosk .menu-grid button[data-category-theme="milk-tea"] { --category-gradient: var(--tea-milk); }
-.kiosk .menu-grid button[data-category-theme="fruit-tea"] { --category-gradient: var(--tea-fruit); }
-.kiosk .menu-grid button[data-category-theme="matcha-tea"] { --category-gradient: var(--tea-matcha); }
-.kiosk .menu-grid button[data-category-theme="blended"] { --category-gradient: var(--tea-blended); }
-.kiosk .menu-grid button[data-category-theme="seasonal"] { --category-gradient: var(--tea-seasonal); }
 
 /* ---- Cart ---- */
 .kiosk .kiosk-layout { grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; }

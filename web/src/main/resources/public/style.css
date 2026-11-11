@@ -196,24 +196,7 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   .cashier-layout > .stack { grid-column: auto; grid-template-columns: 1fr; }
 }
 
-/* Muted tea tones per category (also used by kiosk tiles). */
-:root {
-  --tea-default: linear-gradient(90deg, #c8b48f, #8f7650);
-  --tea-milk: linear-gradient(90deg, #cfae8a, #8a5d3b);
-  --tea-fruit: linear-gradient(90deg, #dd9a7f, #a8402c);
-  --tea-matcha: linear-gradient(90deg, #a9bf8e, #3e6b58);
-  --tea-blended: linear-gradient(90deg, #bfa8c6, #6d5179);
-  --tea-seasonal: linear-gradient(90deg, #dcb06a, #8a5d3b);
-}
-.category {
-  --category-gradient: var(--tea-default);
-  margin-bottom: 24px;
-}
-.category[data-category-theme="milk-tea"] { --category-gradient: var(--tea-milk); }
-.category[data-category-theme="fruit-tea"] { --category-gradient: var(--tea-fruit); }
-.category[data-category-theme="matcha-tea"] { --category-gradient: var(--tea-matcha); }
-.category[data-category-theme="blended"] { --category-gradient: var(--tea-blended); }
-.category[data-category-theme="seasonal"] { --category-gradient: var(--tea-seasonal); }
+.category { margin-bottom: 24px; }
 .category h3 { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.12em; }
 .category h3::before { content: "✦ "; color: var(--gold); }
 .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
@@ -222,16 +205,6 @@ select { font: inherit; color: var(--text); background: var(--surface); padding:
   overflow: hidden;
   text-align: left;
   min-height: 72px;
-  padding-bottom: 16px;
-}
-.menu-grid button::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 5px;
-  background: var(--category-gradient, var(--tea-default));
-  content: "";
 }
 .menu-grid button { box-shadow: var(--shadow); }
 .menu-grid button small { display: block; color: var(--muted); margin-top: 4px; }
