@@ -185,21 +185,6 @@ Due: Nov 16, 2026
     - Sold-out items can't be added to the cart
   - Note: added an explicit `drink.sold_out` column (manual manager toggle, independent of inventory stock — stock is only ever consulted at checkout, not for menu visibility). Manager Dashboard's menu table gained a Status column and a "Mark sold out"/"Mark available" toggle button (`PATCH /api/menu/{id}/sold-out`). Kiosk's `renderMenu()` disables and badges sold-out items, and `addToCart()` guards against them as defense in depth. Cashier is intentionally unaffected — out of this ticket's scope.
 
-**SCRUM-119 — Written Materials**
-
-- **SCRUM-122 — Meeting 3 Materials**
-  - Status: [x] Done
-  - Priority: Medium
-  - Dependencies: SCRUM-121 ✅ done
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / 0.5h
-  - Acceptance criteria:
-    - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
-
-### Done by Meeting 4
-
-**SCRUM-31 — Customer Kiosk**
-
 - **SCRUM-181 — Add Drink Description to Ordering Card**
   - Status: [x] Done
   - Priority: Medium
@@ -221,6 +206,21 @@ Due: Nov 16, 2026
     - Checkout screen calculates and displays tax on the order subtotal
     - Submitted order total (sent to `POST /api/orders`) reflects tax, not just the item subtotal
   - Note: tax is computed server-side (`Server.TAX_RATE`, 8.25% — Texas state + College Station local) from the server-trusted drink/topping prices, never from client input, for kiosk orders only (cashier out of scope, same as tipping). Stored in a new `sales_history.tax_amount` column (migration: `sql_scripts/add_order_tax.sql`), on the order's first row only, same pattern as `tip_amount`. `POST /api/orders` returns the authoritative `taxAmount` so the confirmation screen matches what was recorded; the checkout screen shows a client-side estimate (same rate) before submission.
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-122 — Meeting 3 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-121 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Meeting 3's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
+
+### Done by Meeting 4
+
+_None yet._
 
 ---
 
