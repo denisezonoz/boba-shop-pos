@@ -1,7 +1,7 @@
 // Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
-// checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, and
-// tax calculation (SCRUM-137).
+// checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, tax
+// calculation (SCRUM-137), and drink descriptions on the ordering card (SCRUM-181).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const translatableElements = [...document.querySelectorAll('[data-translate]')];
@@ -293,6 +293,9 @@ function openCustomize(drink, line = null) {
         toppings: new Set(),
       };
   $('customize-title').textContent = drink.name;
+  // What's actually in the drink — tea/coffee/matcha base, milk, etc. (SCRUM-181).
+  $('customize-description').textContent = drink.description || '';
+  $('customize-description').hidden = !drink.description;
   renderCustomize();
   $('customize').showModal();
 }

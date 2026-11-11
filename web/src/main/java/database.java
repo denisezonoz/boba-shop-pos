@@ -52,23 +52,42 @@ public final class database implements AutoCloseable {
      * @return menu items
      * @throws SQLException if the database operation fails
      */
+    /**
+     * Recipe items that aren't flavor-relevant and shouldn't show up in a drink's
+     * description on the Customer Kiosk (SCRUM-181): packaging and consumable supplies.
+     */
+    private static final String[] RECIPE_SUPPLY_ITEMS =
+            {"Ice", "Cup", "Sealing Film", "Boba Straw", "Napkin"};
+
     public List<menu_items> getMenuItems() throws SQLException {
         List<menu_items> menuItems = new ArrayList<>();
 
+        // description is a scalar subquery (one row per drink, no join fan-out) listing the
+        // drink's recipe ingredients (tea/coffee/matcha base, milk, etc.), excluding packaging.
+        String placeholders = String.join(", ", java.util.Collections.nCopies(RECIPE_SUPPLY_ITEMS.length, "?"));
         String query = "SELECT d.drink_id, d.name, d.category, d.price, d.sold_out, "
                 + "EXISTS (SELECT 1 FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
-                + "WHERE di.drink_id = d.drink_id AND i.name ILIKE 'pearl%') AS has_pearls "
+                + "WHERE di.drink_id = d.drink_id AND i.name ILIKE 'pearl%') AS has_pearls, "
+                + "(SELECT string_agg(i.name, ', ' ORDER BY i.name) "
+                + "FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
+                + "WHERE di.drink_id = d.drink_id AND i.name NOT IN (" + placeholders + ")) AS description "
                 + "FROM drink d ORDER BY d.drink_id";
-        try (PreparedStatement statement = connection.prepareStatement(query);
-             ResultSet results = statement.executeQuery()) {
-            while (results.next()) {
-                menuItems.add(new menu_items(
-                        results.getInt("drink_id"),
-                        results.getString("name"),
-                        results.getString("category"),
-                        results.getBigDecimal("price"),
-                        results.getBoolean("sold_out"),
-                        results.getBoolean("has_pearls")));
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            int index = 1;
+            for (String item : RECIPE_SUPPLY_ITEMS) {
+                statement.setString(index++, item);
+            }
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    menuItems.add(new menu_items(
+                            results.getInt("drink_id"),
+                            results.getString("name"),
+                            results.getString("category"),
+                            results.getBigDecimal("price"),
+                            results.getBoolean("sold_out"),
+                            results.getBoolean("has_pearls"),
+                            results.getString("description")));
+                }
             }
         }
 

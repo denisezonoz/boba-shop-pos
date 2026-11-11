@@ -170,6 +170,7 @@ body.kiosk { font-size: 18px; }
 .kiosk-sheet .sheet-body { padding: 32px; }
 .kiosk-sheet h2 { margin: 0; font-size: 2rem; }
 .kiosk-sheet { border-top: 6px solid var(--accent); }
+.kiosk-sheet .sheet-description { margin: 8px 0 0; font-size: 1.05rem; color: var(--muted); }
 .kiosk-sheet .sheet-price { margin: 4px 0 20px; font-size: 1.5rem; color: var(--muted); font-weight: 600; }
 .kiosk-sheet .option-group { margin: 0 0 22px; padding: 0; border: 0; }
 .kiosk-sheet legend { padding: 0; margin-bottom: 10px; font-size: 1.25rem; font-weight: 600; }

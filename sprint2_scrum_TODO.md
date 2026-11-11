@@ -23,16 +23,6 @@ Due: Nov 16, 2026
 
 **SCRUM-17 — Kitchen Display**
 
-- **SCRUM-181 — Add Drink Description to Ordering Card**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24 ✅ done
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Each order card on the Kitchen Display lists what's actually in the drink — tea/coffee/matcha base, milk type, and toppings — not just the drink name
-    - Description stays legible at a glance from the pseudo-private Kitchen Display screen width
-
 - **SCRUM-182 — Change Order Number Generation**
   - Status: [ ] To Do
   - Priority: Medium
@@ -209,6 +199,17 @@ Due: Nov 16, 2026
 ### Done by Meeting 4
 
 **SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-181 — Add Drink Description to Ordering Card**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-38 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Each ordering card on the Customer Kiosk lists what's actually in the drink — tea/coffee/matcha base, milk type, and toppings — not just the drink name
+    - Description stays legible at a glance
+  - Note: this is a Customer Kiosk feature, not Kitchen Display — first implemented against the wrong screen and reverted, then redone here. `menu_items`/`GET /api/menu` gained a `description` field (a scalar subquery over `drink_ingredient`/`inventory`, excluding packaging supplies — no join fan-out, unlike the existing `hasPearls` flag's own EXISTS subquery this sits beside). The customization sheet (SCRUM-38), the kiosk's actual "ordering card," shows it under the drink name; toppings were already shown there via the existing sweetness/ice/topping chips.
 
 - **SCRUM-137 — Tax Calculation**
   - Status: [x] Done
