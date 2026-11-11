@@ -330,21 +330,6 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-96 — UI Polishing**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24
-  - Story points: 2
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Layout follows conventions of a standard kitchen display system (e.g. a ticket/card per order laid out in a grid, not a dense table)
-    - Kitchen Display's layout is legible at a glance from a distance (pseudo-private screen behind the counter, not handheld)
-    - Visual style (colors, fonts, spacing) is consistent with the rest of the site
-    - Open vs. aging vs. completed orders are visually distinguishable
-    - All interactive elements are sized and spaced for touch input (familiar end user, touch-first screen)
-
 **SCRUM-19 — API: Translation on Customer Kiosk**
 
 - **SCRUM-111 — Test Translation**
@@ -457,6 +442,18 @@ _None yet._
     - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
     - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
 
+- **SCRUM-96 — UI Polishing**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24
+  - Story points: 2
+  - Est. time / Actual time: 1.5h / 1h
+  - Acceptance criteria:
+    - Layout follows conventions of a standard kitchen display system (e.g. a ticket/card per order laid out in a grid, not a dense table)
+    - Kitchen Display's layout is legible at a glance from a distance (pseudo-private screen behind the counter, not handheld)
+    - Visual style (colors, fonts, spacing) is consistent with the rest of the site
+    - Open vs. aging vs. completed orders are visually distinguishable
+    - All interactive elements are sized and spaced for touch input (familiar end user, touch-first screen)
 
 ### Done by Meeting 4
 

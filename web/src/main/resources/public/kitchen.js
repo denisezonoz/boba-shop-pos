@@ -423,12 +423,20 @@ function renderCompleteButton(order) {
   return actions;
 }
 
-// Completed tickets: "Completed at" with the time below, in the Cashier order summary's color.
+// Completed tickets: "Completed at" with the time below, colored by how long the order took
+// from placement to completion, using the same thresholds as the wait timer (AGING):
+// green on time, yellow running long, red late. The prep time is shown too, so the
+// color isn't the only cue.
 function renderCompletedFooter(order) {
-  const footer = element('div', 'ticket-completed');
+  // Both ages are measured by the database at the same moment, so their difference is the prep time.
+  const prepSeconds = Math.max(0, order.ageSeconds - order.completedAgeSeconds);
+  const level = agingLevel(prepSeconds);
+  const footer = element('div', `ticket-completed timing-${level}`);
   footer.append(
     element('span', 'ticket-completed-label', 'Completed at'),
     timeElement('ticket-completed-time', completedAt(order)),
+    element('span', 'ticket-completed-prep',
+      `Made in ${formatElapsed(prepSeconds)}${level === 'late' ? ' · Late' : ''}`),
   );
   return footer;
 }

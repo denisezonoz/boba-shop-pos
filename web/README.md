@@ -258,9 +258,12 @@ shared database. Use inexpensive drinks and note the order numbers.
 Each active ticket has a green **Complete Order** button at the bottom, sized
 for touch. Tapping it calls `POST /api/kitchen/orders/{id}/complete`, which sets
 `orders.completed_at`, then reloads the tickets: the order leaves Active and
-appears at the top of Completed. Completed tickets show **Completed at** and the
-time in a footer the same color as the Cashier order summary. The Completed
-view lists orders completed today (by the database's date).
+appears at the top of Completed. Completed tickets show **Completed at**, the
+time, and how long the order took ("Made in 4:12"). The footer is colored by
+that prep time, using the same thresholds as the wait timer (SCRUM-95): green
+under 5 minutes, yellow from 5 to 10, and red at 10 or more (also labeled
+"Late"). The Completed view lists orders completed today (by the database's
+date).
 
 Completing an order that is already complete succeeds and keeps the original
 completion time, so a double tap or a second kitchen screen is harmless. While
@@ -288,9 +291,13 @@ second (`0:42`, `12:05`, or `1:03:27` past an hour). Thresholds are set in
 
 | Wait | Ticket |
 |---|---|
-| under 5 minutes | neutral timer, labeled "Waiting" |
-| 5 to 10 minutes | yellow timer and yellow ring, labeled "Waiting" |
-| 10 minutes or more | red timer and red ring, labeled "Late" |
+| under 5 minutes | neutral timer, labeled "Waiting"; green Complete Order button |
+| 5 to 10 minutes | yellow timer, yellow ring, and yellow button, labeled "Waiting" |
+| 10 minutes or more | red timer, red ring, and red button, labeled "Late" |
+
+All Kitchen Display text (tickets, buttons, order numbers, the clock, and the
+recipe pop-up) uses the site's serif display font, the same font as the page
+header and headings across the site.
 
 The wait is measured from the database's `ageSeconds`, so it is correct even if
 the server and kitchen screen clocks or time zones differ. Timers update in
