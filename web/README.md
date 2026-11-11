@@ -273,7 +273,7 @@ only Google accounts permitted to sign in; anyone else gets a 403 at
 
 ## Run locally
 
-Requires Java 21 and Maven. From the `web` directory, build and run:
+Requires Java 25 LTS and Maven. From the `web` directory, build and run:
 
 ```powershell
 mvn package
