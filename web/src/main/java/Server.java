@@ -82,9 +82,14 @@ public final class Server {
      * source is "cashier" or "kiosk" and defaults to "cashier" when omitted; the
      * Kitchen Display shows it on each ticket. paymentMethod is "card", "cash", or
      * "gift_card"; kiosk orders must include it, cashier orders may omit it (SCRUM-93).
+     * tipAmount is the optional tip in dollars; omitted/null means no tip.
      */
-    record OrderRequest(Integer employeeId, String source, String paymentMethod, List<OrderLine> items) {
+    record OrderRequest(Integer employeeId, String source, String paymentMethod, BigDecimal tipAmount,
+                        List<OrderLine> items) {
     }
+
+    /** Largest tip that fits sales_history.tip_amount NUMERIC(5,2). */
+    private static final BigDecimal MAX_TIP = new BigDecimal("999.99");
 
     /** Payment methods a customer can choose at checkout (SCRUM-93). */
     private static final Set<String> PAYMENT_METHODS = Set.of("card", "cash", "gift_card");
@@ -618,6 +623,13 @@ public final class Server {
         if (paymentMethod != null && !PAYMENT_METHODS.contains(paymentMethod)) {
             throw new IllegalArgumentException("Payment method must be 'card', 'cash', or 'gift_card'.");
         }
+        BigDecimal tipAmount = request.tipAmount() == null ? BigDecimal.ZERO : request.tipAmount();
+        if (tipAmount.signum() < 0 || tipAmount.compareTo(MAX_TIP) > 0) {
+            throw new IllegalArgumentException("Tip must be between $0.00 and $999.99.");
+        }
+        if (tipAmount.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Tip can't have fractions of a cent.");
+        }
 
         withDatabase(ctx, db -> {
             Map<Integer, BigDecimal> drinkPrices = new HashMap<>();
@@ -649,7 +661,7 @@ public final class Server {
                         toppingIds, drinkPrice, prices));
             }
 
-            int orderId = db.insertOrder(request.employeeId(), source, paymentMethod, sales);
+            int orderId = db.insertOrder(request.employeeId(), source, paymentMethod, tipAmount, sales);
             ctx.status(201).json(Map.of("orderId", orderId));
         });
     }
