@@ -113,7 +113,7 @@ body.kiosk { font-size: 18px; }
     radial-gradient(circle at 70% 88%, var(--ink) 0 5px, transparent 6px),
     radial-gradient(circle at 40% 78%, var(--ink) 0 5px, transparent 6px),
     radial-gradient(circle at 60% 79%, var(--ink) 0 5px, transparent 6px),
-    linear-gradient(var(--ink) 0 14%, var(--accent) 14% 22%, #f3ddd3 22% 40%, #e2bba9 40%);
+    linear-gradient(var(--ink) 0 14%, var(--accent) 14% 22%, var(--drink-top, #f3ddd3) 22% 40%, var(--drink-base, #e2bba9) 40%);
 }
 .kiosk .menu-grid button small {
   margin-top: 8px;
