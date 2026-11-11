@@ -1,7 +1,8 @@
 // Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
 // checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, tax
-// calculation (SCRUM-137), and drink descriptions on the ordering card (SCRUM-181).
+// calculation (SCRUM-137), drink descriptions on the ordering card (SCRUM-181), and
+// the short per-day order number shown at confirmation (SCRUM-182).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const translatableElements = [...document.querySelectorAll('[data-translate]')];
@@ -551,7 +552,9 @@ async function placeOrder() {
     // The server recomputes tax from its own prices; use its figure, not our estimate,
     // so the confirmation screen always matches what was actually recorded.
     const tax = toCents(Number(result.taxAmount));
-    showConfirmation(result.orderId, state.cart, state.paymentMethod, tip, tax);
+    // orderNumber is the short, per-day ticket number (SCRUM-182) — easier to
+    // remember and call out than the ever-increasing internal order id.
+    showConfirmation(result.orderNumber, state.cart, state.paymentMethod, tip, tax);
     state.cart = [];
     renderCart();
   } catch (error) {
@@ -562,8 +565,8 @@ async function placeOrder() {
   }
 }
 
-function showConfirmation(orderId, cart, method, tip, tax) {
-  $('confirmation-number').textContent = `#${orderId}`;
+function showConfirmation(orderNumber, cart, method, tip, tax) {
+  $('confirmation-number').textContent = `#${orderNumber}`;
   renderSummary('confirmation-list', cart);
   const subtotal = toCents(cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0));
   $('confirmation-tax').textContent = money(tax / 100);

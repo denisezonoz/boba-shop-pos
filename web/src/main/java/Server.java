@@ -680,8 +680,10 @@ public final class Server {
                 taxAmount = subtotal.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
             }
 
-            int orderId = db.insertOrder(request.employeeId(), source, paymentMethod, tipAmount, taxAmount, sales);
-            ctx.status(201).json(Map.of("orderId", orderId, "taxAmount", taxAmount));
+            database.CreatedOrder created = db.insertOrder(
+                    request.employeeId(), source, paymentMethod, tipAmount, taxAmount, sales);
+            ctx.status(201).json(Map.of(
+                    "orderId", created.orderId(), "orderNumber", created.dailyNumber(), "taxAmount", taxAmount));
         });
     }
 
