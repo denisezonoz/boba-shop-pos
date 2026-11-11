@@ -1,6 +1,7 @@
 // Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
-// checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), and tipping.
+// checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, and
+// tax calculation (SCRUM-137).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const translatableElements = [...document.querySelectorAll('[data-translate]')];
@@ -443,10 +444,18 @@ function renderSummary(listId, cart) {
   }
 }
 
+// ---- Tax (SCRUM-137) ----
+
+// Texas state (6.25%) + College Station local (1.75%); must match Server.java's TAX_RATE.
+// This is only an estimate for display before checkout — the server recomputes and
+// returns the authoritative tax amount with the order, which the confirmation screen uses.
+const TAX_RATE = 0.0825;
+const toCents = (dollars) => Math.round(dollars * 100);
+const taxCents = () => Math.round(toCents(cartTotal()) * TAX_RATE);
+
 // ---- Tip ----
 
 const MAX_TIP_CENTS = 99999; // sales_history.tip_amount is NUMERIC(5,2)
-const toCents = (dollars) => Math.round(dollars * 100);
 
 // Tip in whole cents, or NaN when the custom amount isn't a valid tip.
 function tipCents() {
@@ -470,18 +479,20 @@ function selectTip(tip) {
   updateCheckoutTotals();
 }
 
-// Refreshes subtotal, tip, total, and the amount under each percent button.
+// Refreshes subtotal, tax, tip, total, and the amount under each percent button.
 function updateCheckoutTotals() {
   const subtotal = toCents(cartTotal());
   for (const option of document.querySelectorAll('.tip-option')) {
     const amount = option.querySelector('[data-tip-amount]');
     if (amount) amount.textContent = money(Math.round((subtotal * Number(option.dataset.tip)) / 100) / 100);
   }
+  const tax = taxCents();
   const tip = tipCents();
   const valid = !Number.isNaN(tip);
   $('review-subtotal').textContent = money(subtotal / 100);
+  $('review-tax').textContent = money(tax / 100);
   $('review-tip').textContent = valid ? money(tip / 100) : '—';
-  $('review-total').textContent = valid ? money((subtotal + tip) / 100) : '—';
+  $('review-total').textContent = valid ? money((subtotal + tax + tip) / 100) : '—';
   setCheckoutStatus(valid ? '' : 'Enter a tip between $0.00 and $999.99.', valid ? '' : 'error');
   $('place-order').disabled = state.paymentMethod === null || !valid;
 }
@@ -534,7 +545,10 @@ async function placeOrder() {
         source: 'kiosk', paymentMethod: state.paymentMethod, tipAmount: tip / 100, items,
       }),
     });
-    showConfirmation(result.orderId, state.cart, state.paymentMethod, tip);
+    // The server recomputes tax from its own prices; use its figure, not our estimate,
+    // so the confirmation screen always matches what was actually recorded.
+    const tax = toCents(Number(result.taxAmount));
+    showConfirmation(result.orderId, state.cart, state.paymentMethod, tip, tax);
     state.cart = [];
     renderCart();
   } catch (error) {
@@ -545,12 +559,13 @@ async function placeOrder() {
   }
 }
 
-function showConfirmation(orderId, cart, method, tip) {
+function showConfirmation(orderId, cart, method, tip, tax) {
   $('confirmation-number').textContent = `#${orderId}`;
   renderSummary('confirmation-list', cart);
   const subtotal = toCents(cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0));
+  $('confirmation-tax').textContent = money(tax / 100);
   $('confirmation-tip').textContent = money(tip / 100);
-  $('confirmation-total').textContent = money((subtotal + tip) / 100);
+  $('confirmation-total').textContent = money((subtotal + tax + tip) / 100);
   $('confirmation-method').textContent = PAYMENT_LABELS[method];
   for (const note of document.querySelectorAll('[data-pay-note]')) {
     note.hidden = note.dataset.payNote !== method;

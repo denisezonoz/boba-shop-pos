@@ -8,12 +8,12 @@ Due: Nov 16, 2026
 
 | Person | Story Points |
 | --- | --- |
-| Elisa | 27 |
-| Denise | 21 |
+| Elisa | 30 |
+| Denise | 25 |
 | Will | 25 |
 | Andy | 24 |
-| Alan | 16 |
-| **Total** | **113** |
+| Alan | 20 |
+| **Total** | **124** |
 
 ---
 
@@ -22,6 +22,27 @@ Due: Nov 16, 2026
 ### Backlog
 
 **SCRUM-17 — Kitchen Display**
+
+- **SCRUM-181 — Add Drink Description to Ordering Card**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-24 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Each order card on the Kitchen Display lists what's actually in the drink — tea/coffee/matcha base, milk type, and toppings — not just the drink name
+    - Description stays legible at a glance from the pseudo-private Kitchen Display screen width
+
+- **SCRUM-182 — Change Order Number Generation**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Order numbers shown to customers and on Kitchen Display tickets start at 1 for the first order of the business day and increment by 1 from there, instead of the current long, hard-to-remember number
+    - Numbers reset at the start of each business day
+    - No gaps or collisions across concurrent Cashier and Kiosk order submissions
 
 - **SCRUM-97 — Test Kitchen Display**
   - Status: [ ] To Do
@@ -187,13 +208,32 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-31 — Customer Kiosk**
 
----
-
-## DENISE
+- **SCRUM-137 — Tax Calculation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-37 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Checkout screen calculates and displays tax on the order subtotal
+    - Submitted order total (sent to `POST /api/orders`) reflects tax, not just the item subtotal
+  - Note: tax is computed server-side (`Server.TAX_RATE`, 8.25% — Texas state + College Station local) from the server-trusted drink/topping prices, never from client input, for kiosk orders only (cashier out of scope, same as tipping). Stored in a new `sales_history.tax_amount` column (migration: `sql_scripts/add_order_tax.sql`), on the order's first row only, same pattern as `tip_amount`. `POST /api/orders` returns the authoritative `taxAmount` so the confirmation screen matches what was recorded; the checkout screen shows a client-side estimate (same rate) before submission.
 
 ### Backlog
+
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-136 — Re-styling with Images**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-39 ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Menu/cart items are re-styled with images so customers can visually identify items at a glance
+    - Styling is consistent with the kiosk's overall visual design (SCRUM-39)
 
 **SCRUM-114 — PR Reviews**
 
@@ -307,6 +347,16 @@ _None yet._
   - Acceptance criteria:
     - Customer can choose a payment method (e.g. card, cash, gift card) as part of checkout
     - Selected payment method is recorded with the submitted order
+
+- **SCRUM-135 — Tip Calculation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-37 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Customer can optionally add a tip as part of checkout
+    - Submitted order total (sent to `POST /api/orders`) reflects the tip, not just the item subtotal
 
 **SCRUM-19 — API: Translation on Customer Kiosk**
 
@@ -623,7 +673,29 @@ _None yet._
 
 ### Backlog
 
-_Nothing in backlog._
+**SCRUM-19 — API: Translation on Customer Kiosk**
+
+- **SCRUM-138 — Debugging Translation**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done, SCRUM-28 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Bugs found in the translation flow (route, language selector, error handling) are identified and fixed
+    - Translation works correctly across the kiosk's supported languages
+  - Note: assigned at the end of Meeting 2, due by Meeting 3.
+
+- **SCRUM-139 — Full Translation Done on Customer Kiosk**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done, SCRUM-28 ✅ done, SCRUM-138
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - All kiosk menu/UI text (not just a partial subset) is translated when a language is selected
+    - Verified complete across every kiosk screen, not just the menu
+  - Note: assigned at the end of Meeting 2, due by Meeting 3.
 
 ### Done by Meeting 1
 

@@ -203,7 +203,7 @@ N/A, first meeting of Sprint 2.
 - Elisa and Denise clear the rest of the Customer Kiosk chain that was blocked on SCRUM-34 (now done): cart, sold-out, customization, visual design
 - Will finishes the remaining Kitchen Display features now that order listing, auto-refresh, and mark-complete already exist: recipes, timer, polish (the Manager Dashboard PR review is already done — Elisa did it at Meeting 1, not Will)
 - Andy continues the weather feature now that the endpoint, display, location, and caching already exist: error handling, visual design, weather-based suggestion
-- Alan continues the translation feature now that the Express route exists: language selector, caching
+- Alan continues the translation feature now that the Express route exists: language selector, caching; he also needs to debug the translation flow and get the full kiosk translated end-to-end, both due by Meeting 3
 - Denise also picks up the Render translation credentials task now that Alan's API credentials are acquired
 - Written-materials tasks (SCRUM-121 excepted) remain held for Meeting 4
 
@@ -225,6 +225,8 @@ N/A, first meeting of Sprint 2.
 | SCRUM-105 — Weather-Based Menu Suggestion | Andy |
 | SCRUM-28 — Translation: language selector | Alan |
 | SCRUM-106 — Translation Caching | Alan |
+| SCRUM-138 — Debugging Translation | Alan |
+| SCRUM-139 — Full Translation Done on Customer Kiosk | Alan |
 
 #### Minutes from Previous Meeting
 
@@ -328,6 +330,7 @@ N/A, first meeting of Sprint 2.
 
 | Task Description | Assigned to | Completed? (yes/no) |
 | --- | --- | --- |
+| SCRUM-111 — Test Translation | Will | Yes |
 
 #### Before The Next Meeting
 
