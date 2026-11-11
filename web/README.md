@@ -209,8 +209,9 @@ orders is SCRUM-36; only `source` matters to the Kitchen Display.
   "createdAt": "2026-11-06T14:32:07", "completedAt": null,
   "ageSeconds": 95, "completedAgeSeconds": null,
   "items": [
-    { "saleId": 171620, "drinkId": 4, "drink": "Taro Milk Tea",
-      "sweetness": 50, "ice": "Less", "toppings": ["Boba", "Pudding"] }
+    { "saleId": 171620, "drinkId": 6, "drink": "Taro Pearl Milk Tea", "category": "Milk Tea",
+      "sweetness": 50, "ice": "Less", "toppings": ["Pudding"],
+      "ingredients": ["Whole Milk", "Taro Powder", "Pearls", "Cup", "Sealing Film", "Boba Straw", "Napkin"] }
   ]
 }
 ```
@@ -218,7 +219,9 @@ orders is SCRUM-36; only `source` matters to the Kitchen Display.
 `ageSeconds` and `completedAgeSeconds` (null while the order is open) are
 measured by the database, so the page works out when the order was placed and
 completed (and later, SCRUM-95's timer) without relying on the screen's clock
-or time zone. `drinkId` is included for recipe lookups (SCRUM-94).
+or time zone. `toppings` are the extras the customer added; `category` and
+`ingredients` (the drink's linked inventory items) let the Kitchen Display build
+standard steps for drinks without a written recipe (SCRUM-94).
 In `kitchen.js`, `loadOrders()` is the single function that loads tickets.
 SCRUM-25 (live updates) and SCRUM-26 (mark complete) should call it.
 
@@ -346,6 +349,61 @@ Manual verification (places real orders on the shared database):
 5. Stop the server: the indicator turns red. Start it again: it returns to
    "Live" and any orders placed meanwhile appear.
 6. While signed out, `GET /api/kitchen/stream` must return 401.
+
+## Kitchen Display: drink recipes (SCRUM-94)
+
+Each drink on a ticket is a card showing its name, sweetness, ice, and extra
+toppings. Tapping it opens a pop-up with numbered steps for making that drink
+with exactly those customizations. Steps that come from the order (sweetness,
+ice, extra toppings) are highlighted. Close the pop-up with **Close**, Esc, or
+by tapping outside it. Live refreshes don't close it. Tapping a drink card on a
+NEW ticket also clears its NEW highlight.
+
+Recipes are in `src/main/resources/public/kitchen-recipes.js`, a plain
+JavaScript file (`*.json` is gitignored). Every drink on the menu as of
+2026-11-11 has a written recipe for the standard 24 oz cup:
+
+- **Recipe fields:** `method` (`shaken`, `layered` for fresh milk drinks, or
+  `blended`), plus `prep`, `cup` (bottom of the cup), `base` (shaker, blender,
+  or poured over ice), `top`, and `note`. Don't list sweetness, ice, or extra
+  toppings; they are added from the order.
+- **Sweetness** is sugar syrup: 30% 0.5 oz, 50% 0.75 oz, 80% 1.25 oz,
+  100% 1.5 oz, 0% none. Honey and condensed milk in a recipe are unchanged.
+- **Ice:** shaken drinks use a full scoop (Regular) or half scoop (Less) in the
+  shaker; layered drinks fill the cup or half the cup; blended drinks use 1.5 or
+  1 cup. No Ice tops the drink off with extra of its main liquid.
+- **Extra toppings** (boba, popping boba, jellies, pudding, and ice cream) go
+  into the bottom of the cup first, before the drink. Only Crema goes on top.
+- **Matching:** recipes are matched by the drink's menu name, ignoring case.
+  Renaming a drink in the Manager Dashboard means renaming its entry too.
+- **New drinks:** a drink with no entry gets standard steps built from its
+  linked ingredients and category, and the pop-up says no written recipe exists
+  yet. Add an entry to replace them.
+
+### Seasonal drink data to fix (Manager Dashboard)
+
+The Seasonal recipes follow the drink names, but their linked ingredients don't
+match, so inventory deduction for them is incomplete:
+
+| Drink | Linked now | Missing from links | Not in inventory |
+|---|---|---|---|
+| Strawberry Banana Blast | nothing | Strawberry Puree, Whole Milk, packaging | banana |
+| Pumpkin Spice Milk Tea | nothing | Black Tea, Whole Milk, packaging | pumpkin spice syrup, cinnamon |
+| Pumpkin Spice Matcha | Black Tea (not in the drink) | Matcha Powder, Whole Milk, packaging | pumpkin spice syrup |
+| Midnight Poison Tea | Black Tea, Oreo Crumbs, Honey, Sugar Syrup, Blackberry Syrup | packaging (Cup, Sealing Film, Boba Straw, Napkin) | none |
+| Peppermint Mocha Milk Tea | Black Tea, Coffee, Whole Milk, Ice, packaging | Napkin | mocha sauce, peppermint syrup |
+
+Manual verification (read-only; no database writes):
+
+1. Open `/kitchen.html` with an active order and tap a drink card. The pop-up
+   shows the order number, the drink, its customizations, and numbered steps.
+2. Check that sweetness, ice, and each extra topping appear as highlighted
+   steps, for example 0% (no sugar syrup), No Ice (top off), Ice Cream or a
+   jelly (bottom of the cup, before the drink), and Crema (on top).
+3. Close with the button, Esc, and a tap outside. Leave it open while a new
+   order arrives; it stays open.
+4. Check the pop-up on a touch screen at kitchen-screen width and on a narrow
+   window (steps scroll inside the pop-up).
 
 ## Configuration
 

@@ -332,26 +332,6 @@ _None yet._
 
 **SCRUM-17 — Kitchen Display**
 
-- **SCRUM-25 — New Orders Appear Automatically**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: SCRUM-24
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Newly submitted orders appear on the Kitchen Display without a manual page refresh
-    - New orders are visually distinguishable from orders already being worked
-
-- **SCRUM-94 — Recipe per Order**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
-    - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
-
 - **SCRUM-96 — UI Polishing**
   - Status: [ ] To Do
   - Priority: Medium
@@ -466,6 +446,16 @@ _None yet._
   - Acceptance criteria:
     - Newly submitted orders appear on the Kitchen Display without a manual page refresh
     - New orders are visually distinguishable from orders already being worked
+
+- **SCRUM-94 — Recipe per Order**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
+    - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
 
 
 ### Done by Meeting 4
