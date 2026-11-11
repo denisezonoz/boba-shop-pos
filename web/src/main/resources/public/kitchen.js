@@ -4,6 +4,8 @@
 // have a Complete Order button that moves them to Completed (SCRUM-26) and a live
 // wait timer that turns yellow, then red, as the order ages (SCRUM-95). New orders
 // appear on their own, highlighted as NEW, through a live server connection (SCRUM-25).
+// Each drink on a ticket is a card that opens its recipe with the order's customizations
+// (SCRUM-94; recipes are in kitchen-recipes.js).
 
 const TICKETS_PER_PAGE = 8;
 
@@ -304,16 +306,63 @@ function element(tag, className, text) {
 }
 
 // One drink on a ticket: name, then sweetness and ice, then toppings if any.
-function renderItem(item) {
-  const line = element('li', 'ticket-item');
-  line.append(
+// One drink on a ticket, as a tappable card: name, then sweetness and ice, then extra
+// toppings if any. Tapping it opens the drink's recipe with these customizations (SCRUM-94).
+function renderItem(item, order) {
+  const line = element('li', 'ticket-item-row');
+  const card = element('button', 'ticket-item');
+  card.type = 'button';
+  card.setAttribute('aria-haspopup', 'dialog');
+  card.setAttribute('aria-label', `${item.drink}, ${item.sweetness}% sweet, ${item.ice} ice`
+    + `${item.toppings.length > 0 ? `, plus ${item.toppings.join(', ')}` : ''}. Show recipe.`);
+  card.append(
     element('span', 'ticket-drink', item.drink),
     element('span', 'ticket-mods', `${item.sweetness}% sweet · ${item.ice}`),
   );
   if (item.toppings.length > 0) {
-    line.append(element('span', 'ticket-toppings', `+ ${item.toppings.join(', ')}`));
+    card.append(element('span', 'ticket-toppings', `+ ${item.toppings.join(', ')}`));
   }
+  card.append(element('span', 'ticket-recipe-hint', 'Tap for recipe'));
+  card.onclick = () => openRecipe(item, order);
+  line.append(card);
   return line;
+}
+
+// ---- Recipe pop-up (SCRUM-94) ----
+
+// Shows exactly how to make one drink with its customizations. Recipes and the
+// customization rules live in kitchen-recipes.js.
+function openRecipe(item, order) {
+  const recipe = KitchenRecipes.build(item);
+  $('recipe-order').textContent = `Order #${order.orderId} · ${SOURCE_LABELS[order.source] || order.source}`;
+  $('recipe-title').textContent = item.drink;
+
+  const mods = [`${item.sweetness}% sweet`, `${item.ice} ice`, ...item.toppings.map((name) => `+ ${name}`)];
+  $('recipe-mods').replaceChildren(...mods.map((text) => element('li', 'recipe-mod', text)));
+
+  $('recipe-generated').hidden = !recipe.generated;
+
+  $('recipe-steps').replaceChildren(...recipe.steps.map((entry) => {
+    const stepLine = element('li', entry.custom ? 'recipe-step custom' : 'recipe-step');
+    stepLine.append(element('span', 'recipe-step-text', entry.text));
+    if (entry.lines.length > 0) {
+      const lines = element('ul', 'recipe-step-lines');
+      lines.append(...entry.lines.map((text) => element('li', '', text)));
+      stepLine.append(lines);
+    }
+    return stepLine;
+  }));
+
+  $('recipe-note').textContent = recipe.note;
+  $('recipe-note').hidden = !recipe.note;
+
+  const dialog = $('recipe-dialog');
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('.recipe-body').scrollTop = 0;
+}
+
+function closeRecipe() {
+  $('recipe-dialog').close();
 }
 
 // Text is always set with textContent, never innerHTML, since order details come from the server.
@@ -330,15 +379,16 @@ function renderTicket(order) {
   );
 
   const items = element('ul', 'ticket-items');
-  items.append(...order.items.map(renderItem));
+  items.append(...order.items.map((item) => renderItem(item, order)));
 
   if (order.completedAgeSeconds == null) {
     card.dataset.placedAt = placedAt(order).getTime();
     // Shown only while the card has .is-new (see updateTimer and style.css).
     header.append(element('span', 'ticket-new', 'New'));
-    // Tapping a NEW ticket (anywhere but its button) marks it as being worked on.
+    // Tapping a NEW ticket (anywhere but Complete Order, including a drink card to see its
+    // recipe) marks it as being worked on.
     card.addEventListener('click', (event) => {
-      if (event.target.closest('button') || !state.newUntil.delete(order.orderId)) return;
+      if (event.target.closest('.ticket-complete') || !state.newUntil.delete(order.orderId)) return;
       card.classList.remove('is-new');
     });
     card.append(header, renderTimer(), items, renderCompleteButton(order));
@@ -390,6 +440,11 @@ function init() {
   $('view-completed').onclick = () => setView('completed');
   $('prev-page').onclick = () => goToPage(-1);
   $('next-page').onclick = () => goToPage(1);
+  $('recipe-close').onclick = closeRecipe;
+  // Tapping the dimmed area outside the pop-up closes it too (Esc works by default).
+  $('recipe-dialog').addEventListener('click', (event) => {
+    if (event.target === $('recipe-dialog')) closeRecipe();
+  });
   tick();
   setInterval(tick, 1000);
   setView('active');
