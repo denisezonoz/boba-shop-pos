@@ -20,7 +20,10 @@
         <button type="button" class="kitchen-view selected" id="view-active" aria-pressed="true">Active</button>
         <button type="button" class="kitchen-view" id="view-completed" aria-pressed="false">Completed</button>
       </div>
-      <time class="kitchen-clock" id="clock" aria-live="off"></time>
+      <div class="kitchen-center">
+        <time class="kitchen-clock" id="clock" aria-live="off"></time>
+        <span class="kitchen-live" id="live-status" role="status">Connecting…</span>
+      </div>
       <nav class="kitchen-pager" aria-label="Ticket pages">
         <button type="button" id="prev-page" aria-label="Previous page">‹ Prev</button>
         <span id="page-indicator">Page 1 of 1</span>
@@ -29,6 +32,25 @@
     </div>
     <section class="ticket-grid" id="tickets" aria-label="Open orders"></section>
   </main>
+  <!-- Recipe pop-up (SCRUM-94). The dialog sits outside the ticket grid so live refreshes never close it. -->
+  <dialog class="recipe-dialog" id="recipe-dialog" aria-labelledby="recipe-title">
+    <div class="recipe-header">
+      <div>
+        <p class="recipe-order" id="recipe-order"></p>
+        <h2 class="recipe-title" id="recipe-title"></h2>
+      </div>
+      <button type="button" class="recipe-close" id="recipe-close">Close</button>
+    </div>
+    <div class="recipe-body">
+      <ul class="recipe-mods" id="recipe-mods" aria-label="Customizations"></ul>
+      <p class="recipe-generated" id="recipe-generated" hidden>
+        No written recipe for this drink yet. These are standard steps built from its menu ingredients.
+      </p>
+      <ol class="recipe-steps" id="recipe-steps"></ol>
+      <p class="recipe-note" id="recipe-note" hidden></p>
+    </div>
+  </dialog>
+  <script src="/kitchen-recipes.js"></script>
   <script src="/kitchen.js"></script>
   <script src="/user-badge.js"></script>
 </body>

@@ -136,6 +136,11 @@ public final class Server {
 
         requireEnv("DB_URL");
         credentials = new db_setup(requireEnv("DB_USER"), requireEnv("DB_PASSWORD"));
+        try (database db = new database(credentials)) {
+            db.correctCoffeeCremaName();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Could not correct the Coffee Crema menu item name.", exception);
+        }
         googleClientId = requireEnv("GOOGLE_CLIENT_ID");
         googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
         googleRedirectUri = requireEnv("GOOGLE_REDIRECT_URI");
@@ -179,6 +184,7 @@ public final class Server {
         app.post("/translate", Server::translateKioskText);
         app.get("/api/kitchen/orders", Server::getKitchenOrders);
         app.post("/api/kitchen/orders/{id}/complete", Server::completeKitchenOrder);
+        app.sse("/api/kitchen/stream", KitchenEvents::connect);
 
         app.get("/oauth/login", Server::startGoogleLogin);
         app.get("/oauth/callback", Server::handleGoogleCallback);
@@ -251,7 +257,9 @@ public final class Server {
         try {
             requestBody = JSON.writeValueAsString(Map.of(
                     "text", request.texts(),
-                    "target_lang", targetLanguage));
+                    "target_lang", targetLanguage,
+                    "context", "Customer-facing bubble tea kiosk text. Translate product names and flavor words "
+                            + "into the target language where appropriate."));
         } catch (IOException exception) {
             ctx.status(500).json(Map.of("error", "Could not prepare the translation request."));
             return;
@@ -684,6 +692,8 @@ public final class Server {
                     request.employeeId(), source, paymentMethod, tipAmount, taxAmount, sales);
             ctx.status(201).json(Map.of(
                     "orderId", created.orderId(), "orderNumber", created.dailyNumber(), "taxAmount", taxAmount));
+            // The order is committed; open Kitchen Displays reload and show it (SCRUM-25).
+            KitchenEvents.orderCreated(created.orderId(), source);
         });
     }
 
@@ -722,6 +732,8 @@ public final class Server {
                 return;
             }
             ctx.json(Map.of("orderId", orderId, "completed", true));
+            // Other open Kitchen Displays move the ticket to Completed too (SCRUM-25).
+            KitchenEvents.orderCompleted(orderId);
         });
     }
 

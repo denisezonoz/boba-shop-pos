@@ -66,8 +66,8 @@ public final class database implements AutoCloseable {
         // drink's recipe ingredients (tea/coffee/matcha base, milk, etc.), excluding packaging.
         String placeholders = String.join(", ", java.util.Collections.nCopies(RECIPE_SUPPLY_ITEMS.length, "?"));
         String query = "SELECT d.drink_id, d.name, d.category, d.price, d.sold_out, "
-                + "EXISTS (SELECT 1 FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
-                + "WHERE di.drink_id = d.drink_id AND i.name ILIKE 'pearl%') AS has_pearls, "
+                + "ARRAY(SELECT i.name FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
+                + "WHERE di.drink_id = d.drink_id ORDER BY i.item_id) AS ingredients, "
                 + "(SELECT string_agg(i.name, ', ' ORDER BY i.name) "
                 + "FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
                 + "WHERE di.drink_id = d.drink_id AND i.name NOT IN (" + placeholders + ")) AS description "
@@ -85,13 +85,27 @@ public final class database implements AutoCloseable {
                             results.getString("category"),
                             results.getBigDecimal("price"),
                             results.getBoolean("sold_out"),
-                            results.getBoolean("has_pearls"),
+                            List.of((String[]) results.getArray("ingredients").getArray()),
                             results.getString("description")));
                 }
             }
         }
 
         return menuItems;
+    }
+
+    /**
+     * Corrects the existing menu spelling without changing the drink's ID or recipe links.
+     *
+     * @throws SQLException if the database update fails
+     */
+    public void correctCoffeeCremaName() throws SQLException {
+        String query = "UPDATE drink SET name = ? WHERE name = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, "Coffee Crema");
+            statement.setString(2, "Coffee Creama");
+            statement.executeUpdate();
+        }
     }
 
     /**
@@ -1267,9 +1281,12 @@ public final class database implements AutoCloseable {
         String query = "SELECT o.order_id, o.daily_number, o.source, o.created_at, o.completed_at, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at))::int AS completed_age_seconds, "
-                + "s.sale_id, s.drink_id, d.name AS drink, sw.percent AS sweetness, i.name AS ice, "
+                + "s.sale_id, s.drink_id, d.name AS drink, d.category, sw.percent AS sweetness, i.name AS ice, "
                 + "COALESCE(array_agg(tp.name ORDER BY tp.name) FILTER (WHERE tp.name IS NOT NULL), "
-                + "'{}') AS toppings "
+                + "'{}') AS toppings, "
+                // Linked ingredients, for drinks without a written recipe in kitchen-recipes.js (SCRUM-94).
+                + "ARRAY(SELECT inv.name FROM drink_ingredient di JOIN inventory inv ON inv.item_id = di.item_id "
+                + "WHERE di.drink_id = s.drink_id ORDER BY inv.item_id) AS ingredients "
                 + "FROM orders o "
                 + "JOIN sales_history s ON s.order_id = o.order_id "
                 + "JOIN drink d ON d.drink_id = s.drink_id "
@@ -1278,7 +1295,7 @@ public final class database implements AutoCloseable {
                 + "LEFT JOIN sale_topping st ON st.sale_id = s.sale_id "
                 + "LEFT JOIN topping tp ON tp.topping_id = st.topping_id "
                 + filter
-                + "GROUP BY o.order_id, s.sale_id, d.name, sw.percent, i.name "
+                + "GROUP BY o.order_id, s.sale_id, d.name, d.category, sw.percent, i.name "
                 + order;
 
         // Rows arrive one per drink, already sorted; group them into orders in that order.
@@ -1304,13 +1321,16 @@ public final class database implements AutoCloseable {
                     orders.put(orderId, ticket);
                 }
                 String[] toppings = (String[]) results.getArray("toppings").getArray();
+                String[] ingredients = (String[]) results.getArray("ingredients").getArray();
                 ticket.items().add(new KitchenItem(
                         results.getInt("sale_id"),
                         results.getInt("drink_id"),
                         results.getString("drink"),
+                        results.getString("category"),
                         results.getInt("sweetness"),
                         results.getString("ice"),
-                        List.of(toppings)));
+                        List.of(toppings),
+                        List.of(ingredients)));
             }
         }
         return new ArrayList<>(orders.values());
@@ -1415,12 +1435,15 @@ public final class database implements AutoCloseable {
      * @param saleId sales_history row id
      * @param drinkId drink id, used to look up recipes
      * @param drink drink name
+     * @param category menu category, used for drinks without a written recipe
      * @param sweetness sweetness percent
      * @param ice ice level name
-     * @param toppings topping names, alphabetical; empty when none
+     * @param toppings extra topping names the customer added, alphabetical; empty when none
+     * @param ingredients the drink's linked inventory ingredients (including packaging),
+     *        used for drinks without a written recipe in kitchen-recipes.js (SCRUM-94)
      */
-    public record KitchenItem(int saleId, int drinkId, String drink, int sweetness, String ice,
-                              List<String> toppings) {
+    public record KitchenItem(int saleId, int drinkId, String drink, String category, int sweetness,
+                              String ice, List<String> toppings, List<String> ingredients) {
     }
 
     /**

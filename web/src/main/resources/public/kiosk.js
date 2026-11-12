@@ -5,13 +5,77 @@
 // the short per-day order number shown at confirmation (SCRUM-182).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
-const translatableElements = [...document.querySelectorAll('[data-translate]')];
-const originalText = translatableElements.map((element) => element.textContent.trim());
 const languageStatus = document.getElementById('language-status');
 const languagePicker = document.getElementById('language-picker');
 const languageToggle = document.getElementById('language-toggle');
 const languageMenu = document.getElementById('language-menu');
+const MAX_TRANSLATION_BATCH_SIZE = 40;
+const MAX_TRANSLATION_TEXT_LENGTH = 1000;
+const MAX_TRANSLATION_CACHE_ENTRIES = 500;
+const TRANSLATION_CACHE_STORAGE_KEY = 'kiosk-translation-cache-v2';
+const translationCache = new Map();
+const trackedTextNodes = new Map();
 let translationRequest = 0;
+let currentLanguage = 'en';
+let translating = false;
+let translationPending = false;
+let translationTimer;
+
+function translationCacheKey(text, language) {
+  return `${language}\u0000${text}`;
+}
+
+function loadTranslationCache() {
+  try {
+    const savedEntries = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_STORAGE_KEY) || '[]');
+    if (!Array.isArray(savedEntries)) return;
+    for (const entry of savedEntries) {
+      if (Array.isArray(entry) && entry.length === 2
+          && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
+        translationCache.set(entry[0], entry[1]);
+      }
+    }
+    while (translationCache.size > MAX_TRANSLATION_CACHE_ENTRIES) {
+      translationCache.delete(translationCache.keys().next().value);
+    }
+  } catch (error) {
+    console.warn('Unable to load saved kiosk translations.', error);
+  }
+}
+
+function saveTranslationCache() {
+  try {
+    localStorage.setItem(TRANSLATION_CACHE_STORAGE_KEY, JSON.stringify([...translationCache]));
+  } catch (error) {
+    console.warn('Unable to save kiosk translations.', error);
+  }
+}
+
+function cacheTranslation(text, language, translatedText) {
+  const key = translationCacheKey(text, language);
+  translationCache.delete(key);
+  translationCache.set(key, translatedText);
+  while (translationCache.size > MAX_TRANSLATION_CACHE_ENTRIES) {
+    translationCache.delete(translationCache.keys().next().value);
+  }
+}
+
+function setTranslatableText(element, source) {
+  element.dataset.translate = '';
+  element.textContent = source;
+  const textNode = element.firstChild;
+  if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return;
+
+  const translated = currentLanguage === 'en'
+    ? undefined
+    : translationCache.get(translationCacheKey(source, currentLanguage));
+  if (translated !== undefined) {
+    textNode.nodeValue = translated;
+    trackedTextNodes.set(textNode, { source, rendered: translated });
+  }
+}
+
+loadTranslationCache();
 
 function setLanguageMenuOpen(isOpen) {
   languageMenu.hidden = !isOpen;
@@ -44,49 +108,174 @@ async function translateTexts(texts, targetLanguage) {
   return result.translatedTexts;
 }
 
+function isExcludedTextNode(node) {
+  return !node.parentElement
+    || !node.parentElement.closest('[data-translate]')
+    || node.parentElement.closest(
+      '#language-picker, #user-badge, #reset-countdown, script, style, [aria-hidden="true"]',
+    );
+}
+
+function getTranslatableTextNodes() {
+  const entries = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+
+  while ((node = walker.nextNode())) {
+    const rawText = node.nodeValue;
+    if (!rawText.trim() || !/\p{L}/u.test(rawText) || isExcludedTextNode(node)) continue;
+
+    let tracked = trackedTextNodes.get(node);
+    if (!tracked || rawText !== tracked.rendered) {
+      tracked = { source: rawText, rendered: rawText };
+      trackedTextNodes.set(node, tracked);
+    }
+
+    const translateElement = node.parentElement.closest('[data-translate]');
+    entries.push({
+      node,
+      tracked,
+      rendered: rawText,
+      originalSource: tracked.source.trim(),
+      source: translateElement.dataset.translationSource || tracked.source.trim(),
+      leadingWhitespace: rawText.match(/^\s*/)[0],
+      trailingWhitespace: rawText.match(/\s*$/)[0],
+    });
+  }
+
+  for (const trackedNode of trackedTextNodes.keys()) {
+    if (!trackedNode.isConnected) trackedTextNodes.delete(trackedNode);
+  }
+  return entries;
+}
+
+function restoreOriginalText() {
+  for (const [node, tracked] of trackedTextNodes) {
+    if (!node.isConnected) {
+      trackedTextNodes.delete(node);
+      continue;
+    }
+    if (node.nodeValue === tracked.rendered) {
+      tracked.rendered = tracked.source;
+      node.nodeValue = tracked.source;
+    } else {
+      tracked.source = node.nodeValue;
+      tracked.rendered = node.nodeValue;
+    }
+  }
+}
+
+async function translateDocument(targetLanguage, request) {
+  const entries = getTranslatableTextNodes();
+  const untranslated = [...new Set(entries
+    .map((entry) => entry.source)
+    .filter((text) => text.length <= MAX_TRANSLATION_TEXT_LENGTH
+      && !translationCache.has(translationCacheKey(text, targetLanguage))))];
+
+  for (let index = 0; index < untranslated.length; index += MAX_TRANSLATION_BATCH_SIZE) {
+    const batch = untranslated.slice(index, index + MAX_TRANSLATION_BATCH_SIZE);
+    const translations = await translateTexts(batch, targetLanguage);
+    if (request !== translationRequest) return;
+    batch.forEach((text, batchIndex) => {
+      cacheTranslation(text, targetLanguage, translations[batchIndex]);
+    });
+    saveTranslationCache();
+  }
+
+  if (request !== translationRequest) return;
+  for (const entry of entries) {
+    if (!entry.node.isConnected || entry.node.nodeValue !== entry.rendered
+        || entry.tracked.source.trim() !== entry.originalSource) continue;
+    const translated = translationCache.get(translationCacheKey(entry.source, targetLanguage));
+    if (translated === undefined) continue;
+    const rendered = `${entry.leadingWhitespace}${translated}${entry.trailingWhitespace}`;
+    entry.tracked.rendered = rendered;
+    entry.node.nodeValue = rendered;
+  }
+}
+
+function setLanguageStatus(message, isError = false) {
+  languageStatus.textContent = message;
+  languageStatus.classList.toggle('error', isError);
+}
+
+function finishTranslation(request, userInitiated = false) {
+  if (request !== translationRequest) return;
+  translating = false;
+  if (userInitiated) languageButtons.forEach((button) => { button.disabled = false; });
+  if (translationPending && currentLanguage !== 'en') {
+    translationPending = false;
+    queueTranslation();
+  }
+}
+
+function queueTranslation() {
+  if (currentLanguage === 'en') return;
+  if (translating) {
+    translationPending = true;
+    return;
+  }
+
+  clearTimeout(translationTimer);
+  translationTimer = setTimeout(async () => {
+    if (currentLanguage === 'en') return;
+    const request = ++translationRequest;
+    translating = true;
+    try {
+      await translateDocument(currentLanguage, request);
+    } catch (error) {
+      if (request === translationRequest) {
+        currentLanguage = 'en';
+        translationPending = false;
+        restoreOriginalText();
+        document.documentElement.lang = 'en';
+        selectLanguageButton('en');
+        setLanguageStatus(`Translation unavailable. Showing English. ${error.message}`, true);
+      }
+    } finally {
+      finishTranslation(request);
+    }
+  }, 80);
+}
+
 async function changeLanguage(language) {
   const request = ++translationRequest;
+  clearTimeout(translationTimer);
+  currentLanguage = language;
   selectLanguageButton(language);
   languageButtons.forEach((button) => { button.disabled = true; });
-  languageStatus.className = 'status';
+  translationPending = false;
+  setLanguageStatus('');
 
   if (language === 'en') {
-    translatableElements.forEach((element, index) => {
-      element.textContent = originalText[index];
-    });
+    restoreOriginalText();
     document.documentElement.lang = 'en';
-    languageStatus.textContent = '';
+    translating = false;
     languageButtons.forEach((button) => { button.disabled = false; });
     setLanguageMenuOpen(false);
     languageToggle.focus();
     return;
   }
 
-  languageStatus.textContent = 'Translating…';
+  translating = true;
+  setLanguageStatus('Translating…');
   try {
-    const translatedTexts = await translateTexts(originalText, language);
+    await translateDocument(language, request);
     if (request !== translationRequest) return;
-    translatableElements.forEach((element, index) => {
-      element.textContent = translatedTexts[index];
-    });
     document.documentElement.lang = language;
-    languageStatus.textContent = '';
+    setLanguageStatus('');
     setLanguageMenuOpen(false);
     languageToggle.focus();
   } catch (error) {
     if (request !== translationRequest) return;
-    translatableElements.forEach((element, index) => {
-      element.textContent = originalText[index];
-    });
+    currentLanguage = 'en';
+    restoreOriginalText();
     document.documentElement.lang = 'en';
     selectLanguageButton('en');
-    languageStatus.textContent = `Translation unavailable. Showing English. ${error.message}`;
-    languageStatus.className = 'status error';
+    setLanguageStatus(`Translation unavailable. Showing English. ${error.message}`, true);
     setLanguageMenuOpen(true);
   } finally {
-    if (request === translationRequest) {
-      languageButtons.forEach((button) => { button.disabled = false; });
-    }
+    finishTranslation(request, true);
   }
 }
 
@@ -108,6 +297,24 @@ document.addEventListener('click', (event) => {
 languageButtons.forEach((button) => {
   button.addEventListener('click', () => changeLanguage(button.dataset.language));
 });
+
+const translationObserver = new MutationObserver((mutations) => {
+  const contentChanged = mutations.some((mutation) => {
+    const targetElement = mutation.target.nodeType === Node.ELEMENT_NODE
+      ? mutation.target : mutation.target.parentElement;
+    if (targetElement?.closest('#language-picker, #user-badge, #reset-countdown')) return false;
+    if (mutation.type === 'characterData') {
+      if (!mutation.target.parentElement?.closest('[data-translate]')) return false;
+      const tracked = trackedTextNodes.get(mutation.target);
+      return !tracked || mutation.target.nodeValue !== tracked.rendered;
+    }
+    if (targetElement?.closest('[data-translate]')) return mutation.addedNodes.length > 0;
+    return [...mutation.addedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE
+      && (node.matches('[data-translate]') || node.querySelector('[data-translate]')));
+  });
+  if (contentChanged) queueTranslation();
+});
+translationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
 
 // ---- Menu, categories, and cart ----
 
@@ -145,7 +352,7 @@ function renderCategoryTabs() {
   for (const category of categories) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = category;
+    setTranslatableText(button, category);
     button.className = 'category-filter';
     button.dataset.category = category;
     button.onclick = () => {
@@ -204,6 +411,31 @@ function drinkColors(name) {
   return { top: first.top, base: second.base };
 }
 
+// Recipe ingredients the cup drawing shows, matched by the start of the
+// inventory name. Each one gets a t-<key> class that kiosk.css draws.
+const DRINK_TOPPINGS = [
+  ['pearl', 'pearls'],
+  ['crystal boba', 'crystal-boba'],
+  ['mango popping boba', 'mango-popping'],
+  ['strawberry popping boba', 'strawberry-popping'],
+  ['lychee jelly', 'lychee-jelly'],
+  ['coffee jelly', 'coffee-jelly'],
+  ['honey jelly', 'honey-jelly'],
+  ['pudding', 'pudding'],
+  ['ice cream', 'ice-cream'],
+  ['crema', 'crema'],
+  ['oreo', 'oreo'],
+];
+
+function drinkToppings(drink) {
+  // Older servers don't send ingredients; keep the classic pearl drawing.
+  if (!Array.isArray(drink.ingredients)) return ['pearls'];
+  const names = drink.ingredients.map((name) => name.toLowerCase());
+  return DRINK_TOPPINGS
+    .filter(([prefix]) => names.some((name) => name.startsWith(prefix)))
+    .map(([, key]) => key);
+}
+
 function renderMenu() {
   const visibleDrinks = state.selectedCategory === 'All'
     ? state.menu
@@ -211,7 +443,10 @@ function renderMenu() {
 
   $('menu').innerHTML = '';
   if (visibleDrinks.length === 0) {
-    $('menu').innerHTML = '<p class="empty">No menu items in this category.</p>';
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'empty';
+    setTranslatableText(emptyMessage, 'No menu items in this category.');
+    $('menu').appendChild(emptyMessage);
     return;
   }
 
@@ -220,9 +455,12 @@ function renderMenu() {
   for (const drink of visibleDrinks) {
     const item = document.createElement('button');
     item.type = 'button';
-    item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
-    // Older servers don't send hasPearls; only an explicit false hides them.
-    if (drink.hasPearls === false) item.classList.add('no-pearls');
+    const name = document.createElement('span');
+    setTranslatableText(name, drink.name);
+    const price = document.createElement('small');
+    price.textContent = money(drink.price);
+    item.append(name, price);
+    for (const topping of drinkToppings(drink)) item.classList.add(`t-${topping}`);
     const colors = drinkColors(drink.name);
     if (colors) {
       item.style.setProperty('--drink-top', colors.top);
@@ -231,7 +469,10 @@ function renderMenu() {
     if (drink.soldOut) {
       item.classList.add('sold-out');
       item.disabled = true;
-      item.innerHTML += '<small class="sold-out-badge">Sold out</small>';
+      const soldOutBadge = document.createElement('small');
+      soldOutBadge.className = 'sold-out-badge';
+      setTranslatableText(soldOutBadge, 'Sold out');
+      item.appendChild(soldOutBadge);
       item.setAttribute('aria-label', `${drink.name} is sold out`);
     } else {
       item.setAttribute('aria-label', `Customize and add ${drink.name}`);
@@ -251,7 +492,7 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
   for (const item of items) {
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.textContent = label(item);
+    setTranslatableText(chip, label(item));
     const selected = isSelected(item);
     chip.classList.toggle('selected', selected);
     if (multi) {
@@ -293,9 +534,9 @@ function openCustomize(drink, line = null) {
         ice: iceLevels[iceLevels.length - 1],
         toppings: new Set(),
       };
-  $('customize-title').textContent = drink.name;
+  setTranslatableText($('customize-title'), drink.name);
   // What's actually in the drink — tea/coffee/matcha base, milk, etc. (SCRUM-181).
-  $('customize-description').textContent = drink.description || '';
+  setTranslatableText($('customize-description'), drink.description || '');
   $('customize-description').hidden = !drink.description;
   renderCustomize();
   $('customize').showModal();
@@ -369,12 +610,12 @@ function renderCart() {
     info.setAttribute('aria-label', `Edit ${line.drink.name}`);
     const name = document.createElement('span');
     name.className = 'cart-item-name';
-    name.textContent = line.drink.name;
+    setTranslatableText(name, line.drink.name);
     const details = document.createElement('small');
-    details.textContent = describe(line);
+    setTranslatableText(details, describe(line));
     const edit = document.createElement('small');
     edit.className = 'cart-item-edit-hint';
-    edit.textContent = 'Tap to edit';
+    setTranslatableText(edit, 'Tap to edit');
     info.append(name, details, edit);
     info.onclick = () => openCustomize(line.drink, line);
 
@@ -437,9 +678,12 @@ function renderSummary(listId, cart) {
     const info = document.createElement('div');
     const name = document.createElement('span');
     name.className = 'summary-name';
-    name.textContent = line.quantity > 1 ? `${line.quantity} × ${line.drink.name}` : line.drink.name;
+    if (line.quantity > 1) name.append(document.createTextNode(`${line.quantity} × `));
+    const drinkName = document.createElement('span');
+    setTranslatableText(drinkName, line.drink.name);
+    name.appendChild(drinkName);
     const details = document.createElement('small');
-    details.textContent = describe(line);
+    setTranslatableText(details, describe(line));
     info.append(name, details);
     const price = document.createElement('span');
     price.textContent = money(unitPrice(line) * line.quantity);
