@@ -26,6 +26,9 @@
   --font-display: "Noto Serif SC", "Songti SC", Georgia, serif;
   /* Lotus mark used for the title icon, eyebrows, hero and footer */
   --lotus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%23fffdfb' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%23f0b7c6' d='M32 50C19 52 7 46 3 35C15 32 26 38 32 50Z'/%3E%3Cpath fill='%23f0b7c6' d='M32 50C45 52 57 46 61 35C49 32 38 38 32 50Z'/%3E%3Cpath fill='%23e08aa3' d='M32 49C21 46 13 35 13 21C24 24 31 35 32 49Z'/%3E%3Cpath fill='%23e08aa3' d='M32 49C43 46 51 35 51 21C40 24 33 35 32 49Z'/%3E%3Cpath fill='%23c2577a' d='M32 8C41 20 41 37 32 49C23 37 23 20 32 8Z'/%3E%3C/g%3E%3Cellipse cx='32' cy='55' rx='14' ry='2.6' fill='%237fa38e'/%3E%3C/svg%3E");
+  /* Fairy wand cursor: gold star normally, rose star over clickable things */
+  --wand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M8 8L29 29' stroke='%23fffdfb' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M8 8L29 29' stroke='%232a1a22' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M23 23L26 26' stroke='%23b8956a' stroke-width='3'/%3E%3Cpath d='M7 .5L8.53 4.9L13.18 5L9.47 7.8L10.82 12.26L7 9.6L3.18 12.26L4.53 7.8L.82 5L5.47 4.9Z' fill='%23f2c14e' stroke='%232a1a22' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M19 2Q19.6 4.4 22 5Q19.6 5.6 19 8Q18.4 5.6 16 5Q18.4 4.4 19 2Z' fill='%23e08aa3' stroke='%23fffdfb' stroke-width='.6'/%3E%3Cpath d='M5 17Q5.6 19.4 8 20Q5.6 20.6 5 23Q4.4 20.6 2 20Q4.4 19.4 5 17Z' fill='%23e08aa3' stroke='%23fffdfb' stroke-width='.6'/%3E%3C/svg%3E");
+  --wand-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M8 8L29 29' stroke='%23fffdfb' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M8 8L29 29' stroke='%232a1a22' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M23 23L26 26' stroke='%23b8956a' stroke-width='3'/%3E%3Cpath d='M7 .5L8.53 4.9L13.18 5L9.47 7.8L10.82 12.26L7 9.6L3.18 12.26L4.53 7.8L.82 5L5.47 4.9Z' fill='%23f0b7c6' stroke='%232a1a22' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M19 2Q19.6 4.4 22 5Q19.6 5.6 19 8Q18.4 5.6 16 5Q18.4 4.4 19 2Z' fill='%23c2577a' stroke='%23fffdfb' stroke-width='.6'/%3E%3Cpath d='M5 17Q5.6 19.4 8 20Q5.6 20.6 5 23Q4.4 20.6 2 20Q4.4 19.4 5 17Z' fill='%23c2577a' stroke='%23fffdfb' stroke-width='.6'/%3E%3C/svg%3E");
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
 }
 
@@ -82,9 +85,13 @@ main { padding: 24px; max-width: 1400px; margin: 0 auto; }
 
 h2 { margin: 0 0 12px; font-size: 1.15rem; }
 
+html { cursor: var(--wand) 7 7, auto; }
+a, button, select, summary, label, [role="button"], input[type="checkbox"], input[type="radio"] {
+  cursor: var(--wand-hover) 7 7, pointer;
+}
+
 button {
   font: inherit;
-  cursor: pointer;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -869,7 +876,7 @@ html { scroll-behavior: smooth; }
 /* NEW tickets (SCRUM-25): rose ring and badge for about a minute, or until tapped.
    New orders are under 5 minutes old, so this never competes with the aging colors. */
 .ticket-new { display: none; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--on-ink); font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
-.ticket.is-new { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); cursor: pointer; animation: ticket-arrive 1.2s ease-out 2; }
+.ticket.is-new { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); cursor: var(--wand-hover) 7 7, pointer; animation: ticket-arrive 1.2s ease-out 2; }
 .ticket.is-new .ticket-new { display: inline-block; }
 @keyframes ticket-arrive {
   0% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 3px var(--accent-soft); }
