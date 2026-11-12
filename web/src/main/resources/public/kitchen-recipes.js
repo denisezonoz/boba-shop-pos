@@ -30,7 +30,7 @@ const RECIPES = {
     base: ['Black tea, 8 oz', 'Non-dairy creamer, 2 scoops', 'Honey, 1 oz'],
     note: 'Honey is part of the recipe; the sweetness level only changes the sugar syrup.',
   },
-  'Coffee Creama': {
+  'Coffee Crema': {
     method: 'shaken',
     base: ['Black tea, 6 oz', 'Coffee, 2 oz', 'Non-dairy creamer, 2 scoops'],
     top: ['Crema, 2 oz, spooned gently over the top so it floats'],
