@@ -8,6 +8,9 @@ const languagePicker = document.getElementById('language-picker');
 const languageToggle = document.getElementById('language-toggle');
 const languageMenu = document.getElementById('language-menu');
 const MAX_TRANSLATION_BATCH_SIZE = 40;
+const MAX_TRANSLATION_TEXT_LENGTH = 1000;
+const MAX_TRANSLATION_CACHE_ENTRIES = 500;
+const TRANSLATION_CACHE_STORAGE_KEY = 'kiosk-translation-cache-v1';
 const translationCache = new Map();
 const trackedTextNodes = new Map();
 let translationRequest = 0;
@@ -15,6 +18,46 @@ let currentLanguage = 'en';
 let translating = false;
 let translationPending = false;
 let translationTimer;
+
+function loadTranslationCache() {
+  try {
+    const savedEntries = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_STORAGE_KEY) || '[]');
+    if (!Array.isArray(savedEntries)) return;
+    for (const entry of savedEntries) {
+      if (Array.isArray(entry) && entry.length === 2
+          && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
+        translationCache.set(entry[0], entry[1]);
+      }
+    }
+    while (translationCache.size > MAX_TRANSLATION_CACHE_ENTRIES) {
+      translationCache.delete(translationCache.keys().next().value);
+    }
+  } catch (error) {
+    console.warn('Unable to load saved kiosk translations.', error);
+  }
+}
+
+function saveTranslationCache() {
+  try {
+    localStorage.setItem(
+      TRANSLATION_CACHE_STORAGE_KEY,
+      JSON.stringify([...translationCache]),
+    );
+  } catch (error) {
+    console.warn('Unable to save kiosk translations.', error);
+  }
+}
+
+function cacheTranslation(text, language, translatedText) {
+  const key = translationCacheKey(text, language);
+  translationCache.delete(key);
+  translationCache.set(key, translatedText);
+  while (translationCache.size > MAX_TRANSLATION_CACHE_ENTRIES) {
+    translationCache.delete(translationCache.keys().next().value);
+  }
+}
+
+loadTranslationCache();
 
 function setLanguageMenuOpen(isOpen) {
   languageMenu.hidden = !isOpen;
@@ -53,7 +96,10 @@ async function translateTexts(texts, targetLanguage) {
 
 function isExcludedTextNode(node) {
   return !node.parentElement
-    || node.parentElement.closest('#language-picker, script, style, [aria-hidden="true"]');
+    || !node.parentElement.closest('[data-translate]')
+    || node.parentElement.closest(
+      '#language-picker, #user-badge, #reset-countdown, script, style, [aria-hidden="true"]',
+    );
 }
 
 function getTranslatableTextNodes() {
@@ -76,7 +122,8 @@ function getTranslatableTextNodes() {
       tracked,
       rendered: rawText,
       originalSource: tracked.source.trim(),
-      source: node.parentElement.dataset.translationSource || tracked.source.trim(),
+      source: node.parentElement.closest('[data-translate]').dataset.translationSource
+        || tracked.source.trim(),
       leadingWhitespace: rawText.match(/^\s*/)[0],
       trailingWhitespace: rawText.match(/\s*$/)[0],
     });
@@ -108,15 +155,17 @@ async function translateDocument(targetLanguage, request) {
   const entries = getTranslatableTextNodes();
   const untranslated = [...new Set(entries
     .map((entry) => entry.source)
-    .filter((text) => !translationCache.has(translationCacheKey(text, targetLanguage))))];
+    .filter((text) => text.length <= MAX_TRANSLATION_TEXT_LENGTH
+      && !translationCache.has(translationCacheKey(text, targetLanguage))))];
 
   for (let index = 0; index < untranslated.length; index += MAX_TRANSLATION_BATCH_SIZE) {
     const batch = untranslated.slice(index, index + MAX_TRANSLATION_BATCH_SIZE);
     const translations = await translateTexts(batch, targetLanguage);
     if (request !== translationRequest) return;
     batch.forEach((text, batchIndex) => {
-      translationCache.set(translationCacheKey(text, targetLanguage), translations[batchIndex]);
+      cacheTranslation(text, targetLanguage, translations[batchIndex]);
     });
+    saveTranslationCache();
   }
 
   if (request !== translationRequest) return;
@@ -136,10 +185,10 @@ function setLanguageStatus(message, isError = false) {
   languageStatus.classList.toggle('error', isError);
 }
 
-function finishTranslation(request) {
+function finishTranslation(request, userInitiated = false) {
   if (request !== translationRequest) return;
   translating = false;
-  languageButtons.forEach((button) => { button.disabled = false; });
+  if (userInitiated) languageButtons.forEach((button) => { button.disabled = false; });
   if (translationPending && currentLanguage !== 'en') {
     translationPending = false;
     queueTranslation();
@@ -158,14 +207,16 @@ function queueTranslation() {
     if (currentLanguage === 'en') return;
     const request = ++translationRequest;
     translating = true;
-    languageButtons.forEach((button) => { button.disabled = true; });
-    setLanguageStatus('Translating…');
     try {
       await translateDocument(currentLanguage, request);
-      if (request === translationRequest) setLanguageStatus('');
     } catch (error) {
       if (request === translationRequest) {
-        setLanguageStatus(`Some kiosk text could not be translated. ${error.message}`, true);
+        currentLanguage = 'en';
+        translationPending = false;
+        restoreOriginalText();
+        document.documentElement.lang = 'en';
+        selectLanguageButton('en');
+        setLanguageStatus(`Translation unavailable. Showing English. ${error.message}`, true);
       }
     } finally {
       finishTranslation(request);
@@ -210,7 +261,7 @@ async function changeLanguage(language) {
     setLanguageStatus(`Translation unavailable. Showing English. ${error.message}`, true);
     setLanguageMenuOpen(true);
   } finally {
-    finishTranslation(request);
+    finishTranslation(request, true);
   }
 }
 
@@ -218,12 +269,15 @@ const translationObserver = new MutationObserver((mutations) => {
   const contentChanged = mutations.some((mutation) => {
     const targetElement = mutation.target.nodeType === Node.ELEMENT_NODE
       ? mutation.target : mutation.target.parentElement;
-    if (targetElement?.closest('#language-picker')) return false;
+    if (targetElement?.closest('#language-picker, #user-badge, #reset-countdown')) return false;
     if (mutation.type === 'characterData') {
+      if (!mutation.target.parentElement?.closest('[data-translate]')) return false;
       const tracked = trackedTextNodes.get(mutation.target);
       return !tracked || mutation.target.nodeValue !== tracked.rendered;
     }
-    return mutation.addedNodes.length > 0;
+    if (targetElement?.closest('[data-translate]')) return mutation.addedNodes.length > 0;
+    return [...mutation.addedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE
+      && (node.matches('[data-translate]') || node.querySelector('[data-translate]')));
   });
   if (contentChanged) queueTranslation();
 });
