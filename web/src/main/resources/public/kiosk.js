@@ -1,6 +1,6 @@
 // Customer Kiosk: base screen (SCRUM-130), category tabs (SCRUM-34), cart (SCRUM-35),
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
-// checkout + confirmation (SCRUM-37), and payment selection (SCRUM-93).
+// checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), and tipping.
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const languageStatus = document.getElementById('language-status');
@@ -18,6 +18,10 @@ let currentLanguage = 'en';
 let translating = false;
 let translationPending = false;
 let translationTimer;
+
+function translationCacheKey(text, language) {
+  return `${language}\u0000${text}`;
+}
 
 function loadTranslationCache() {
   try {
@@ -39,10 +43,7 @@ function loadTranslationCache() {
 
 function saveTranslationCache() {
   try {
-    localStorage.setItem(
-      TRANSLATION_CACHE_STORAGE_KEY,
-      JSON.stringify([...translationCache]),
-    );
+    localStorage.setItem(TRANSLATION_CACHE_STORAGE_KEY, JSON.stringify([...translationCache]));
   } catch (error) {
     console.warn('Unable to save kiosk translations.', error);
   }
@@ -68,10 +69,6 @@ function selectLanguageButton(language) {
   for (const button of languageButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   }
-}
-
-function translationCacheKey(text, language) {
-  return `${language}\u0000${text}`;
 }
 
 async function translateTexts(texts, targetLanguage) {
@@ -117,13 +114,13 @@ function getTranslatableTextNodes() {
       trackedTextNodes.set(node, tracked);
     }
 
+    const translateElement = node.parentElement.closest('[data-translate]');
     entries.push({
       node,
       tracked,
       rendered: rawText,
       originalSource: tracked.source.trim(),
-      source: node.parentElement.closest('[data-translate]').dataset.translationSource
-        || tracked.source.trim(),
+      source: translateElement.dataset.translationSource || tracked.source.trim(),
       leadingWhitespace: rawText.match(/^\s*/)[0],
       trailingWhitespace: rawText.match(/\s*$/)[0],
     });
@@ -265,24 +262,6 @@ async function changeLanguage(language) {
   }
 }
 
-const translationObserver = new MutationObserver((mutations) => {
-  const contentChanged = mutations.some((mutation) => {
-    const targetElement = mutation.target.nodeType === Node.ELEMENT_NODE
-      ? mutation.target : mutation.target.parentElement;
-    if (targetElement?.closest('#language-picker, #user-badge, #reset-countdown')) return false;
-    if (mutation.type === 'characterData') {
-      if (!mutation.target.parentElement?.closest('[data-translate]')) return false;
-      const tracked = trackedTextNodes.get(mutation.target);
-      return !tracked || mutation.target.nodeValue !== tracked.rendered;
-    }
-    if (targetElement?.closest('[data-translate]')) return mutation.addedNodes.length > 0;
-    return [...mutation.addedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE
-      && (node.matches('[data-translate]') || node.querySelector('[data-translate]')));
-  });
-  if (contentChanged) queueTranslation();
-});
-translationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
-
 languageToggle.addEventListener('click', () => {
   setLanguageMenuOpen(languageMenu.hidden);
 });
@@ -302,6 +281,24 @@ languageButtons.forEach((button) => {
   button.addEventListener('click', () => changeLanguage(button.dataset.language));
 });
 
+const translationObserver = new MutationObserver((mutations) => {
+  const contentChanged = mutations.some((mutation) => {
+    const targetElement = mutation.target.nodeType === Node.ELEMENT_NODE
+      ? mutation.target : mutation.target.parentElement;
+    if (targetElement?.closest('#language-picker, #user-badge, #reset-countdown')) return false;
+    if (mutation.type === 'characterData') {
+      if (!mutation.target.parentElement?.closest('[data-translate]')) return false;
+      const tracked = trackedTextNodes.get(mutation.target);
+      return !tracked || mutation.target.nodeValue !== tracked.rendered;
+    }
+    if (targetElement?.closest('[data-translate]')) return mutation.addedNodes.length > 0;
+    return [...mutation.addedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE
+      && (node.matches('[data-translate]') || node.querySelector('[data-translate]')));
+  });
+  if (contentChanged) queueTranslation();
+});
+translationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
+
 // ---- Menu, categories, and cart ----
 
 const PAYMENT_LABELS = { card: 'Card', cash: 'Cash', gift_card: 'Gift card' };
@@ -315,6 +312,8 @@ const state = {
   editing: null, // { drink, line } while the customization sheet is open
   picked: { sweetness: null, ice: null, toppings: new Set() },
   paymentMethod: null,
+  tip: '0', // '0', '15', '18', '20' (percent of subtotal) or 'custom'
+  customTip: '', // dollars typed in when tip is 'custom'
   resetTimer: null,
 };
 
@@ -326,17 +325,6 @@ async function api(path, options) {
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
   return body;
-}
-
-function categoryTheme(category) {
-  const themes = {
-    'milk tea': 'milk-tea',
-    'fruit tea': 'fruit-tea',
-    'matcha tea': 'matcha-tea',
-    blended: 'blended',
-    seasonal: 'seasonal',
-  };
-  return themes[category.trim().toLowerCase()] || 'default';
 }
 
 function renderCategoryTabs() {
@@ -370,6 +358,43 @@ function updateCategoryTabSelection() {
   }
 }
 
+// Cup colors for the drink drawing: [flavor word, top layer, bottom layer].
+// The first two flavors named in a drink set the top and bottom layers;
+// drinks with no listed flavor keep the default milk-tea colors.
+const DRINK_COLORS = [
+  ['matcha', '#b5cc8e', '#7fa35a'],
+  ['thai', '#f6bb86', '#e0823e'],
+  ['taro', '#d3bce4', '#a07cc2'],
+  ['strawberry', '#f5b5c4', '#e57b95'],
+  ['lava', '#e57b95', '#f6efe4'],
+  ['berry', '#d98aa6', '#a8466b'],
+  ['mango', '#ffd77a', '#f5b23e'],
+  ['peach', '#ffd3b5', '#f5a77e'],
+  ['passion', '#ffdd80', '#f2b84b'],
+  ['lychee', '#f8e6ea', '#f0cdd6'],
+  ['lemonade', '#fbf1a8', '#f2dd5c'],
+  ['honey', '#f8e2b0', '#e9bf6a'],
+  ['coconut', '#f6efe4', '#e6dccb'],
+  ['hokkaido', '#ead0b6', '#c99568'],
+  ['coffee', '#c9a07c', '#8a5d3b'],
+  ['oreo', '#e2ddd8', '#6b5f59'],
+  ['green', '#e6e8b0', '#c9cf6e'],
+];
+
+function drinkColors(name) {
+  const lower = name.toLowerCase();
+  const matches = DRINK_COLORS
+    .map(([word, top, base]) => ({ at: lower.indexOf(word), end: lower.indexOf(word) + word.length, top, base }))
+    .filter((flavor) => flavor.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  // Skip a flavor found inside an earlier one ("berry" inside "strawberry").
+  const found = matches.filter((flavor, i) => matches.slice(0, i).every((prev) => flavor.at >= prev.end));
+  if (found.length === 0) return null;
+  const first = found[0];
+  const second = found[1] || first;
+  return { top: first.top, base: second.base };
+}
+
 function renderMenu() {
   const visibleDrinks = state.selectedCategory === 'All'
     ? state.menu
@@ -386,13 +411,19 @@ function renderMenu() {
   for (const drink of visibleDrinks) {
     const item = document.createElement('button');
     item.type = 'button';
-    item.dataset.categoryTheme = categoryTheme(drink.category);
     const name = document.createElement('span');
     name.dataset.translate = '';
     name.textContent = drink.name;
     const price = document.createElement('small');
     price.textContent = money(drink.price);
     item.append(name, price);
+    // Older servers don't send hasPearls; only an explicit false hides them.
+    if (drink.hasPearls === false) item.classList.add('no-pearls');
+    const colors = drinkColors(drink.name);
+    if (colors) {
+      item.style.setProperty('--drink-top', colors.top);
+      item.style.setProperty('--drink-base', colors.base);
+    }
     if (drink.soldOut) {
       item.classList.add('sold-out');
       item.disabled = true;
@@ -536,14 +567,15 @@ function renderCart() {
     info.setAttribute('aria-label', `Edit ${line.drink.name}`);
     const name = document.createElement('span');
     name.className = 'cart-item-name';
-    name.dataset.translate = '';
-    name.textContent = line.drink.name;
-    const details = document.createElement('small');
-    details.textContent = describe(line);
-    const edit = document.createElement('small');
-    edit.className = 'cart-item-edit-hint';
-    edit.textContent = 'Tap to edit';
-    edit.dataset.translate = '';
+      name.dataset.translate = '';
+      name.textContent = line.drink.name;
+      const details = document.createElement('small');
+      details.dataset.translate = '';
+      details.textContent = describe(line);
+      const edit = document.createElement('small');
+      edit.className = 'cart-item-edit-hint';
+      edit.textContent = 'Tap to edit';
+      edit.dataset.translate = '';
     info.append(name, details, edit);
     info.onclick = () => openCustomize(line.drink, line);
 
@@ -609,6 +641,7 @@ function renderSummary(listId, cart) {
     name.dataset.translate = '';
     name.textContent = line.quantity > 1 ? `${line.quantity} × ${line.drink.name}` : line.drink.name;
     const details = document.createElement('small');
+    details.dataset.translate = '';
     details.textContent = describe(line);
     info.append(name, details);
     const price = document.createElement('span');
@@ -616,6 +649,49 @@ function renderSummary(listId, cart) {
     item.append(info, price);
     list.appendChild(item);
   }
+}
+
+// ---- Tip ----
+
+const MAX_TIP_CENTS = 99999; // sales_history.tip_amount is NUMERIC(5,2)
+const toCents = (dollars) => Math.round(dollars * 100);
+
+// Tip in whole cents, or NaN when the custom amount isn't a valid tip.
+function tipCents() {
+  if (state.tip === 'custom') {
+    const value = Number(state.customTip);
+    const cents = toCents(value);
+    return Number.isFinite(value) && cents >= 0 && cents <= MAX_TIP_CENTS ? cents : NaN;
+  }
+  return Math.round((toCents(cartTotal()) * Number(state.tip)) / 100);
+}
+
+function selectTip(tip) {
+  state.tip = tip;
+  for (const option of document.querySelectorAll('.tip-option')) {
+    const selected = option.dataset.tip === tip;
+    option.setAttribute('aria-checked', String(selected));
+    option.classList.toggle('selected', selected);
+  }
+  $('tip-custom-row').hidden = tip !== 'custom';
+  if (tip === 'custom') $('tip-custom').focus();
+  updateCheckoutTotals();
+}
+
+// Refreshes subtotal, tip, total, and the amount under each percent button.
+function updateCheckoutTotals() {
+  const subtotal = toCents(cartTotal());
+  for (const option of document.querySelectorAll('.tip-option')) {
+    const amount = option.querySelector('[data-tip-amount]');
+    if (amount) amount.textContent = money(Math.round((subtotal * Number(option.dataset.tip)) / 100) / 100);
+  }
+  const tip = tipCents();
+  const valid = !Number.isNaN(tip);
+  $('review-subtotal').textContent = money(subtotal / 100);
+  $('review-tip').textContent = valid ? money(tip / 100) : '—';
+  $('review-total').textContent = valid ? money((subtotal + tip) / 100) : '—';
+  setCheckoutStatus(valid ? '' : 'Enter a tip between $0.00 and $999.99.', valid ? '' : 'error');
+  $('place-order').disabled = state.paymentMethod === null || !valid;
 }
 
 // ---- Checkout + payment (SCRUM-37, SCRUM-93) ----
@@ -627,7 +703,7 @@ function selectPayment(method) {
     option.setAttribute('aria-checked', String(selected));
     option.classList.toggle('selected', selected);
   }
-  $('place-order').disabled = method === null;
+  updateCheckoutTotals();
 }
 
 function setCheckoutStatus(message, kind = '') {
@@ -638,14 +714,16 @@ function setCheckoutStatus(message, kind = '') {
 function openCheckout() {
   if (state.cart.length === 0) return;
   renderSummary('review-list', state.cart);
-  $('review-total').textContent = money(cartTotal());
+  state.customTip = '';
+  $('tip-custom').value = '';
+  selectTip('0');
   selectPayment(null);
-  setCheckoutStatus('');
   showScreen('checkout-screen');
 }
 
 async function placeOrder() {
-  if (state.cart.length === 0 || !state.paymentMethod) return;
+  const tip = tipCents();
+  if (state.cart.length === 0 || !state.paymentMethod || Number.isNaN(tip)) return;
   $('place-order').disabled = true;
   $('back-to-menu').disabled = true;
   setCheckoutStatus('Sending your order…');
@@ -660,9 +738,11 @@ async function placeOrder() {
     const result = await api('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ source: 'kiosk', paymentMethod: state.paymentMethod, items }),
+      body: JSON.stringify({
+        source: 'kiosk', paymentMethod: state.paymentMethod, tipAmount: tip / 100, items,
+      }),
     });
-    showConfirmation(result.orderId, state.cart, state.paymentMethod);
+    showConfirmation(result.orderId, state.cart, state.paymentMethod, tip);
     state.cart = [];
     renderCart();
   } catch (error) {
@@ -673,12 +753,12 @@ async function placeOrder() {
   }
 }
 
-function showConfirmation(orderId, cart, method) {
+function showConfirmation(orderId, cart, method, tip) {
   $('confirmation-number').textContent = `#${orderId}`;
   renderSummary('confirmation-list', cart);
-  $('confirmation-total').textContent = money(
-    cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0),
-  );
+  const subtotal = toCents(cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0));
+  $('confirmation-tip').textContent = money(tip / 100);
+  $('confirmation-total').textContent = money((subtotal + tip) / 100);
   $('confirmation-method').textContent = PAYMENT_LABELS[method];
   for (const note of document.querySelectorAll('[data-pay-note]')) {
     note.hidden = note.dataset.payNote !== method;
@@ -723,6 +803,13 @@ async function init() {
   for (const option of document.querySelectorAll('.payment-option')) {
     option.onclick = () => selectPayment(option.dataset.method);
   }
+  for (const option of document.querySelectorAll('.tip-option')) {
+    option.onclick = () => selectTip(option.dataset.tip);
+  }
+  $('tip-custom').addEventListener('input', (event) => {
+    state.customTip = event.target.value;
+    updateCheckoutTotals();
+  });
 
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);

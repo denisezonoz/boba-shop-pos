@@ -1,24 +1,17 @@
 /* Customer Kiosk layout and sizing (SCRUM-39).
- * Loaded after style.css and scoped to body.kiosk. Uses the shared pastel palette
- * from style.css so the kiosk matches the rest of the site; what sets it apart from
- * the Cashier Screen is the interaction style: top category tabs, large tiles, a
- * customization sheet, and full-screen checkout/confirmation steps, all with large
- * touch targets for a customer with no training. */
+ * Loaded after style.css and scoped to body.kiosk. The menu screen uses the shared
+ * storefront layout (hero, sections, footer) from style.css; this file adds the
+ * kiosk's text-style category tabs, illustrated drink tiles, customization sheet,
+ * and full-screen checkout/confirmation steps, all with large touch targets for
+ * a customer with no training. */
 
 body.kiosk { font-size: 18px; }
 
 .kiosk [hidden] { display: none !important; }
 
 /* ---- Header ---- */
-.kiosk header { padding: 18px 32px; flex-wrap: wrap; gap: 12px; }
-.kiosk .header-left { align-items: center; gap: 16px; }
-.kiosk header h1 { font-size: 2rem; }
-.kiosk .language-toggle {
-  min-height: 52px;
-  border-color: #d94f83;
-  box-shadow: 0 2px 6px rgba(125, 55, 83, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
-  font-size: 1rem;
-}
+.kiosk header { flex-wrap: wrap; gap: 12px; }
+.kiosk .language-toggle { min-height: 52px; font-size: 1rem; border-color: var(--border); }
 
 /* ---- Base controls: every target is at least 56px tall ---- */
 .kiosk button {
@@ -27,63 +20,117 @@ body.kiosk { font-size: 18px; }
   border-radius: 999px;
   border: 2px solid var(--border);
   font-size: 1.1rem;
-  transition: transform 80ms ease, background-color 120ms ease;
+  transition: transform 80ms ease, background-color 120ms ease, border-color 120ms ease;
 }
 .kiosk button:active:not(:disabled) { transform: scale(0.97); }
 .kiosk button:focus-visible,
 .kiosk a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .kiosk button:disabled { opacity: 0.5; cursor: not-allowed; }
-.kiosk button.primary { font-weight: 700; }
-.kiosk .kiosk-big { width: 100%; min-height: 76px; font-size: 1.45rem; }
+.kiosk button.primary { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.kiosk button.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+.kiosk .kiosk-big { width: 100%; min-height: 76px; font-size: 1.35rem; }
 
-.kiosk .card { border-radius: 24px; padding: 24px; }
+.kiosk .card { border-radius: 20px; padding: 24px; }
 .kiosk h2 { font-size: 1.6rem; }
 .kiosk main { max-width: 1600px; padding: 28px 32px; }
+.kiosk main.kiosk-menu { max-width: none; padding: 0; }
+.kiosk .hero-title { font-size: clamp(2.4rem, 6vw, 4.6rem); }
+.kiosk .section-head h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
 
-/* ---- Category tabs: big pills across the top ---- */
-.kiosk .kiosk-tabs { margin-bottom: 8px; }
-.kiosk .kiosk-tabs #category-filters { gap: 14px; padding: 6px 4px 14px; }
-.kiosk .kiosk-tabs .category-filter { min-height: 64px; padding: 14px 30px; font-size: 1.25rem; }
-
-/* ---- Menu tiles ---- */
-.kiosk #menu > .empty, .kiosk #menu > .status { font-size: 1.3rem; }
-.kiosk .menu-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-.kiosk .menu-grid button {
-  min-height: 170px;
-  padding: 80px 22px 20px;
-  border-radius: 24px;
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: left;
-  box-shadow: 0 4px 0 var(--border);
+/* Weather sits in the hero as a small frosted card */
+.kiosk .hero-weather {
+  flex: 0 1 340px;
+  margin: 0;
+  background: rgba(255, 253, 251, 0.82);
+  backdrop-filter: blur(4px);
 }
-.kiosk .menu-grid button::after { top: 0; bottom: auto; height: 60px; }
-/* A boba "pearl" sitting on the color band */
+.kiosk .hero-weather h2 { font-size: 1.1rem; }
+
+/* ---- Menu section ---- */
+.kiosk .kiosk-layout { max-width: 1500px; margin: 0 auto; }
+
+/* ---- Category tabs: a quiet text row with a rose underline ---- */
+.kiosk .kiosk-tabs { margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.kiosk .kiosk-tabs #category-filters { justify-content: center; gap: 4px; padding: 0 4px; }
+.kiosk .kiosk-tabs .category-filter {
+  min-height: 64px;
+  padding: 14px 22px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kiosk .kiosk-tabs .category-filter:hover { color: var(--text); }
+.kiosk .kiosk-tabs .category-filter.selected { background: transparent; color: var(--text); border-bottom-color: var(--accent); }
+
+/* ---- Drink tiles: a drawn cup on a blush plate, name and price below ---- */
+.kiosk #menu > .empty, .kiosk #menu > .status { font-size: 1.3rem; text-align: center; }
+.kiosk .menu-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px; }
+.kiosk .menu-grid button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 300px;
+  padding: 196px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.kiosk .menu-grid button:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 12px 28px rgba(42, 26, 34, 0.12); }
+/* Blush plate */
 .kiosk .menu-grid button::before {
   content: "";
   position: absolute;
-  top: 34px;
-  right: 22px;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 4px solid var(--surface);
+  inset: 10px 10px auto;
+  height: 172px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 120%, #ecc6cb 0 55%, var(--surface-2) 56%);
 }
-.kiosk .menu-grid button small { margin-top: 8px; font-size: 1.15rem; font-weight: 500; }
-.kiosk .menu-grid button.sold-out { box-shadow: none; }
-.kiosk .menu-grid button.sold-out::before { background: var(--muted); }
-.kiosk .menu-grid button[data-category-theme="milk-tea"] { --category-gradient: linear-gradient(90deg, #d8b08c, #9a6b45, #654321); }
-.kiosk .menu-grid button[data-category-theme="fruit-tea"] { --category-gradient: linear-gradient(90deg, #e7475e, #ff8a3d, #ffd34e); }
-.kiosk .menu-grid button[data-category-theme="matcha-tea"] { --category-gradient: linear-gradient(90deg, #d9edb5, #9fbd68, #426b36); }
-.kiosk .menu-grid button[data-category-theme="blended"] { --category-gradient: linear-gradient(90deg, #b99ad7, #e97878, #f2a06b, #79513b); }
-.kiosk .menu-grid button[data-category-theme="seasonal"] { --category-gradient: linear-gradient(90deg, #f7a34b, #9b542f, #704080); }
+/* Cup: rose lid band, milk tea body, pearls at the bottom, straw on top */
+.kiosk .menu-grid button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  width: 70px;
+  height: 112px;
+  transform: translateX(-50%);
+  clip-path: polygon(44% 0, 52% 0, 52% 14%, 100% 14%, 88% 100%, 12% 100%, 0 14%, 44% 14%);
+  background:
+    radial-gradient(circle at 30% 88%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 92%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 88%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 40% 78%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    radial-gradient(circle at 60% 79%, var(--pearl, var(--ink)) 0 5px, transparent 6px),
+    linear-gradient(var(--ink) 0 14%, var(--accent) 14% 22%, var(--drink-top, #f3ddd3) 22% 40%, var(--drink-base, #e2bba9) 40%);
+}
+.kiosk .menu-grid button small {
+  margin-top: 8px;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.kiosk .menu-grid button.no-pearls { --pearl: transparent; }
+.kiosk .menu-grid button.sold-out { box-shadow: none; filter: grayscale(1); }
+.kiosk .menu-grid button.sold-out small { color: var(--muted); }
+.kiosk .menu-grid button.sold-out .sold-out-badge { color: var(--error); }
 
 /* ---- Cart ---- */
-.kiosk .kiosk-layout { grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; }
-.kiosk .kiosk-cart { top: 20px; }
+.kiosk .kiosk-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
+.kiosk .kiosk-cart { top: 96px; }
+.kiosk .kiosk-cart h2 { text-transform: uppercase; letter-spacing: 0.08em; font-size: 1.3rem; }
 .kiosk .cart-list li { align-items: center; padding: 14px 0; border-bottom: 2px dashed var(--border); flex-wrap: wrap; }
 .kiosk .cart-list .cart-item-edit {
   min-height: 0;
@@ -97,7 +144,7 @@ body.kiosk { font-size: 18px; }
 }
 .kiosk .cart-item-actions { margin-left: auto; }
 .kiosk .cart-item-edit small { font-size: 0.9rem; }
-.kiosk .cart-item-edit .cart-item-edit-hint { color: #b03a6a; font-weight: 600; }
+.kiosk .cart-item-edit .cart-item-edit-hint { color: var(--accent); font-weight: 600; }
 .kiosk .cart-list .qty-button {
   width: 48px;
   min-height: 48px;
@@ -119,9 +166,10 @@ body.kiosk { font-size: 18px; }
   background: var(--surface);
   color: var(--text);
 }
-.kiosk-sheet::backdrop { background: rgba(74, 50, 57, 0.55); }
+.kiosk-sheet::backdrop { background: rgba(42, 26, 34, 0.55); }
 .kiosk-sheet .sheet-body { padding: 32px; }
 .kiosk-sheet h2 { margin: 0; font-size: 2rem; }
+.kiosk-sheet { border-top: 6px solid var(--accent); }
 .kiosk-sheet .sheet-price { margin: 4px 0 20px; font-size: 1.5rem; color: var(--muted); font-weight: 600; }
 .kiosk-sheet .option-group { margin: 0 0 22px; padding: 0; border: 0; }
 .kiosk-sheet legend { padding: 0; margin-bottom: 10px; font-size: 1.25rem; font-weight: 600; }
@@ -146,6 +194,36 @@ body.kiosk { font-size: 18px; }
 .kiosk .summary-list small { display: block; color: var(--muted); font-size: 0.95rem; }
 .kiosk .summary-list li > :last-child { white-space: nowrap; font-weight: 600; }
 
+.kiosk .subtotal-row { display: flex; justify-content: space-between; margin: 12px 0 0; font-size: 1.2rem; color: var(--muted); }
+.kiosk .subtotal-row + .total { margin-top: 12px; }
+
+.kiosk .tip-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 12px; }
+.kiosk .tip-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 76px;
+  padding: 8px;
+  border-radius: 20px;
+  border-width: 3px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.kiosk .tip-option small { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+.kiosk .tip-option.selected { background: var(--accent-soft); border-color: var(--accent); }
+.kiosk .tip-custom { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }
+.kiosk .tip-custom input {
+  flex: 1;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 3px solid var(--border);
+  border-radius: 16px;
+  font-size: 1.3rem;
+}
+.kiosk #payment-heading { margin-top: 28px; }
+
 .kiosk .payment-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 12px; }
 .kiosk .payment-option {
   display: flex;
@@ -160,12 +238,13 @@ body.kiosk { font-size: 18px; }
   font-weight: 600;
 }
 .kiosk .payment-option .payment-icon { font-size: 2.6rem; line-height: 1; }
-.kiosk .payment-option.selected { background: var(--pink); border-color: var(--pink-strong); }
+.kiosk .payment-option.selected { background: var(--accent-soft); border-color: var(--accent); }
 
 .kiosk .confirmation-card { max-width: 680px; margin: 20px auto; text-align: center; padding: 40px; }
-.kiosk .confirmation-thanks { margin: 0 0 20px; font-size: 2rem; font-weight: 700; }
+.kiosk .confirmation-thanks { margin: 0 0 20px; font-family: var(--font-display); font-size: 2rem; font-weight: 700; }
+.kiosk .confirmation-thanks::after { content: ""; display: block; width: 48px; height: 48px; margin: 12px auto 0; background: var(--lotus) center / contain no-repeat; }
 .kiosk .confirmation-label { margin: 0; font-size: 1.2rem; color: var(--muted); }
-.kiosk .confirmation-number { margin: 0 0 20px; font-size: 5.5rem; font-weight: 700; line-height: 1; }
+.kiosk .confirmation-number { margin: 0 0 20px; font-family: var(--font-display); color: var(--ink); font-size: 5.5rem; font-weight: 700; line-height: 1; }
 .kiosk .confirmation-payment { font-size: 1.2rem; margin: 0 0 6px; }
 .kiosk .pay-note { margin: 0 0 24px; font-size: 1.15rem; font-weight: 600; }
 .kiosk #reset-countdown { margin: 14px 0 0; }
@@ -177,11 +256,13 @@ body.kiosk { font-size: 18px; }
   .kiosk .kiosk-cart { position: static; }
 }
 @media (max-width: 600px) {
+  .kiosk .kiosk-tabs #category-filters { justify-content: flex-start; }
   .kiosk main { padding: 16px; }
   .kiosk header { padding: 14px 16px; }
   .kiosk header h1 { font-size: 1.5rem; }
   .kiosk .menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
   .kiosk .payment-options { grid-template-columns: 1fr; }
+  .kiosk .tip-options { grid-template-columns: repeat(3, 1fr); }
   .kiosk .payment-option { min-height: 88px; flex-direction: row; }
   .kiosk .confirmation-number { font-size: 4rem; }
 }

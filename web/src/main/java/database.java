@@ -55,7 +55,10 @@ public final class database implements AutoCloseable {
     public List<menu_items> getMenuItems() throws SQLException {
         List<menu_items> menuItems = new ArrayList<>();
 
-        String query = "SELECT drink_id, name, category, price, sold_out FROM drink ORDER BY drink_id";
+        String query = "SELECT d.drink_id, d.name, d.category, d.price, d.sold_out, "
+                + "EXISTS (SELECT 1 FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
+                + "WHERE di.drink_id = d.drink_id AND i.name ILIKE 'pearl%') AS has_pearls "
+                + "FROM drink d ORDER BY d.drink_id";
         try (PreparedStatement statement = connection.prepareStatement(query);
              ResultSet results = statement.executeQuery()) {
             while (results.next()) {
@@ -64,7 +67,8 @@ public final class database implements AutoCloseable {
                         results.getString("name"),
                         results.getString("category"),
                         results.getBigDecimal("price"),
-                        results.getBoolean("sold_out")));
+                        results.getBoolean("sold_out"),
+                        results.getBoolean("has_pearls")));
             }
         }
 
@@ -947,17 +951,23 @@ public final class database implements AutoCloseable {
      * @param employeeId cashier employee id, or null for a self-serve kiosk order
      * @param source where the order was placed: "cashier" or "kiosk"
      * @param paymentMethod "card", "cash", or "gift_card"; null when not recorded (SCRUM-93)
+     * @param tipAmount order tip, stored on the order's first sales_history row so
+     *                  summing tip_amount counts it once
      * @param sales drinks in the order
      * @return generated order id
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
-    public int insertOrder(Integer employeeId, String source, String paymentMethod, List<SaleItem> sales) throws SQLException {
+    public int insertOrder(Integer employeeId, String source, String paymentMethod, java.math.BigDecimal tipAmount,
+                           List<SaleItem> sales) throws SQLException {
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
         if (sales == null || sales.isEmpty()) {
             throw new IllegalArgumentException("An order needs at least one drink.");
+        }
+        if (tipAmount == null || tipAmount.signum() < 0) {
+            throw new IllegalArgumentException("Tip can't be negative.");
         }
         for (SaleItem sale : sales) {
             if (sale == null) {
@@ -991,12 +1001,13 @@ public final class database implements AutoCloseable {
             String saleQuery = "INSERT INTO sales_history "
                     + "(order_id, employee_id, customer_id, sale_date, drink_id, ice_level_id, sweetness_id, "
                     + "topping_id, drink_price, topping_price, tip_amount) "
-                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, 0) "
+                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, ?) "
                     + "RETURNING sale_id";
             String toppingQuery = "INSERT INTO sale_topping (sale_id, topping_id, topping_price) "
                     + "VALUES (?, ?, ?)";
             try (PreparedStatement saleStatement = connection.prepareStatement(saleQuery);
                  PreparedStatement toppingStatement = connection.prepareStatement(toppingQuery)) {
+                boolean firstSale = true;
                 for (SaleItem sale : sales) {
                     saleStatement.setInt(1, orderId);
                     if (employeeId == null) {
@@ -1015,6 +1026,9 @@ public final class database implements AutoCloseable {
                     }
                     saleStatement.setBigDecimal(7, sale.getDrinkPrice());
                     saleStatement.setBigDecimal(8, sale.getToppingTotal());
+                    // The tip belongs to the whole order, so only the first drink row carries it.
+                    saleStatement.setBigDecimal(9, firstSale ? tipAmount : java.math.BigDecimal.ZERO);
+                    firstSale = false;
 
                     int saleId;
                     try (ResultSet results = saleStatement.executeQuery()) {
@@ -1199,9 +1213,12 @@ public final class database implements AutoCloseable {
         String query = "SELECT o.order_id, o.source, o.created_at, o.completed_at, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at))::int AS completed_age_seconds, "
-                + "s.sale_id, s.drink_id, d.name AS drink, sw.percent AS sweetness, i.name AS ice, "
+                + "s.sale_id, s.drink_id, d.name AS drink, d.category, sw.percent AS sweetness, i.name AS ice, "
                 + "COALESCE(array_agg(tp.name ORDER BY tp.name) FILTER (WHERE tp.name IS NOT NULL), "
-                + "'{}') AS toppings "
+                + "'{}') AS toppings, "
+                // Linked ingredients, for drinks without a written recipe in kitchen-recipes.js (SCRUM-94).
+                + "ARRAY(SELECT inv.name FROM drink_ingredient di JOIN inventory inv ON inv.item_id = di.item_id "
+                + "WHERE di.drink_id = s.drink_id ORDER BY inv.item_id) AS ingredients "
                 + "FROM orders o "
                 + "JOIN sales_history s ON s.order_id = o.order_id "
                 + "JOIN drink d ON d.drink_id = s.drink_id "
@@ -1210,7 +1227,7 @@ public final class database implements AutoCloseable {
                 + "LEFT JOIN sale_topping st ON st.sale_id = s.sale_id "
                 + "LEFT JOIN topping tp ON tp.topping_id = st.topping_id "
                 + filter
-                + "GROUP BY o.order_id, s.sale_id, d.name, sw.percent, i.name "
+                + "GROUP BY o.order_id, s.sale_id, d.name, d.category, sw.percent, i.name "
                 + order;
 
         // Rows arrive one per drink, already sorted; group them into orders in that order.
@@ -1234,13 +1251,16 @@ public final class database implements AutoCloseable {
                     orders.put(orderId, ticket);
                 }
                 String[] toppings = (String[]) results.getArray("toppings").getArray();
+                String[] ingredients = (String[]) results.getArray("ingredients").getArray();
                 ticket.items().add(new KitchenItem(
                         results.getInt("sale_id"),
                         results.getInt("drink_id"),
                         results.getString("drink"),
+                        results.getString("category"),
                         results.getInt("sweetness"),
                         results.getString("ice"),
-                        List.of(toppings)));
+                        List.of(toppings),
+                        List.of(ingredients)));
             }
         }
         return new ArrayList<>(orders.values());
@@ -1343,12 +1363,15 @@ public final class database implements AutoCloseable {
      * @param saleId sales_history row id
      * @param drinkId drink id, used to look up recipes
      * @param drink drink name
+     * @param category menu category, used for drinks without a written recipe
      * @param sweetness sweetness percent
      * @param ice ice level name
-     * @param toppings topping names, alphabetical; empty when none
+     * @param toppings extra topping names the customer added, alphabetical; empty when none
+     * @param ingredients the drink's linked inventory ingredients (including packaging),
+     *        used for drinks without a written recipe in kitchen-recipes.js (SCRUM-94)
      */
-    public record KitchenItem(int saleId, int drinkId, String drink, int sweetness, String ice,
-                              List<String> toppings) {
+    public record KitchenItem(int saleId, int drinkId, String drink, String category, int sweetness,
+                              String ice, List<String> toppings, List<String> ingredients) {
     }
 
     /**

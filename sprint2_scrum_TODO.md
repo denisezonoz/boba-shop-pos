@@ -8,10 +8,10 @@ Due: Nov 16, 2026
 
 | Person | Story Points |
 | --- | --- |
-| Elisa | 26 |
+| Elisa | 27 |
 | Denise | 21 |
 | Will | 25 |
-| Andy | 25 |
+| Andy | 24 |
 | Alan | 16 |
 | **Total** | **113** |
 
@@ -46,6 +46,19 @@ Due: Nov 16, 2026
   - Acceptance criteria:
     - PR reviewed against the Weather Forecast subtasks' acceptance criteria
     - Comments/change requests left, or PR approved and merged
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-126 — Burndown Charts**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
+    - Product burndown chart (ideal + actual) generated and pasted in
+  - Note: held for Meeting 4 (the sprint's written-materials meeting) rather than assigned for Meeting 2 — needs the fullest possible data series, so it's pasted in at the very end alongside the rest of the written materials. Reassigned from Andy to Elisa on 2026-11-10.
 
 ### Done by Meeting 1
 
@@ -182,63 +195,6 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-31 — Customer Kiosk**
-
-- **SCRUM-38 — Customization screen (size, sugar, etc.)**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-34 (will be unblocked once Elisa completes it by Meeting 2)
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer can set applicable customization options (e.g. size, sugar/ice level) for an item before adding it to the cart
-    - Selected customizations are carried through to the cart, order endpoint, and kitchen view
-  - Note: reassigned from Elisa to Denise on 2026-11-04 in exchange for SCRUM-34, to keep story point totals even. Targeted for completion by Meeting 3.
-
-- **SCRUM-37 — Checkout + confirmation screen**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-35, SCRUM-36
-  - Story points: 5
-  - Est. time / Actual time: 2.5h / TBD
-  - Acceptance criteria:
-    - Customer can review the cart and confirm/submit the order from a checkout screen, POSTing to the existing `POST /api/orders` endpoint (same pattern as `cashier.js`'s `checkout()`)
-    - After submission, a confirmation screen shows the finalized order (items, total, and an order reference)
-
-- **SCRUM-39 — Kiosk visual design (theme, colors, large touch targets)**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Kiosk screens are aesthetically and interactively distinct from the Cashier Display specifically (different theme/layout/interaction style, not just themed to match the rest of the site) — rubric requires the two to be clearly different experiences
-    - Touch targets are large enough for an unassisted, casual customer on a large public lobby kiosk
-    - Keyboard-and-mouse input also works as an accessibility fallback alongside touch
-    - Layout checked at large kiosk/tablet widths
-
-- **SCRUM-93 — Payment Selection Feature**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-37
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer can choose a payment method (e.g. card, cash, gift card) as part of checkout
-    - Selected payment method is recorded with the submitted order
-
-**SCRUM-19 — API: Translation on Customer Kiosk**
-
-- **SCRUM-110 — Add API credentials to Render**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-109
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Translation API key is set in Render's Environment tab with production values
-    - Production deployment can successfully call the translation API
-
 **SCRUM-114 — PR Reviews**
 
 - **SCRUM-118 — Translation API PR Review**
@@ -307,7 +263,62 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-38 — Customization screen (size, sugar, etc.)**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-34 ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Customer can set applicable customization options (e.g. size, sugar/ice level) for an item before adding it to the cart
+    - Selected customizations are carried through to the cart, order endpoint, and kitchen view
+  - Note: reassigned from Elisa to Denise on 2026-11-04 in exchange for SCRUM-34, to keep story point totals even.
+
+- **SCRUM-37 — Checkout + confirmation screen**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-35 ✅ done, SCRUM-36 ✅ done
+  - Story points: 5
+  - Est. time / Actual time: 2.5h / 2.5h
+  - Acceptance criteria:
+    - Customer can review the cart and confirm/submit the order from a checkout screen, POSTing to the existing `POST /api/orders` endpoint (same pattern as `cashier.js`'s `checkout()`)
+    - After submission, a confirmation screen shows the finalized order (items, total, and an order reference)
+
+- **SCRUM-39 — Kiosk visual design (theme, colors, large touch targets)**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Kiosk screens are aesthetically and interactively distinct from the Cashier Display specifically (different theme/layout/interaction style, not just themed to match the rest of the site) — rubric requires the two to be clearly different experiences
+    - Touch targets are large enough for an unassisted, casual customer on a large public lobby kiosk
+    - Keyboard-and-mouse input also works as an accessibility fallback alongside touch
+    - Layout checked at large kiosk/tablet widths
+
+- **SCRUM-93 — Payment Selection Feature**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-37 ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Customer can choose a payment method (e.g. card, cash, gift card) as part of checkout
+    - Selected payment method is recorded with the submitted order
+
+**SCRUM-19 — API: Translation on Customer Kiosk**
+
+- **SCRUM-110 — Add API credentials to Render**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-109 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Translation API key is set in Render's Environment tab with production values
+    - Production deployment can successfully call the translation API
 
 ### Done by Meeting 4
 
@@ -318,41 +329,6 @@ _None yet._
 ## WILL
 
 ### Backlog
-
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-25 — New Orders Appear Automatically**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: SCRUM-24
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Newly submitted orders appear on the Kitchen Display without a manual page refresh
-    - New orders are visually distinguishable from orders already being worked
-
-- **SCRUM-94 — Recipe per Order**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
-    - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
-
-- **SCRUM-96 — UI Polishing**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24
-  - Story points: 2
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Layout follows conventions of a standard kitchen display system (e.g. a ticket/card per order laid out in a grid, not a dense table)
-    - Kitchen Display's layout is legible at a glance from a distance (pseudo-private screen behind the counter, not handheld)
-    - Visual style (colors, fonts, spacing) is consistent with the rest of the site
-    - Open vs. aging vs. completed orders are visually distinguishable
-    - All interactive elements are sized and spaced for touch input (familiar end user, touch-first screen)
 
 **SCRUM-19 — API: Translation on Customer Kiosk**
 
@@ -444,7 +420,40 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-25 — New Orders Appear Automatically**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: SCRUM-24
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Newly submitted orders appear on the Kitchen Display without a manual page refresh
+    - New orders are visually distinguishable from orders already being worked
+
+- **SCRUM-94 — Recipe per Order**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Each open order on the Kitchen Display shows the recipe/prep instructions for the items in that order
+    - Recipe details are specific to each item's customizations (e.g. size, sugar/ice level)
+
+- **SCRUM-96 — UI Polishing**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24
+  - Story points: 2
+  - Est. time / Actual time: 1.5h / 1h
+  - Acceptance criteria:
+    - Layout follows conventions of a standard kitchen display system (e.g. a ticket/card per order laid out in a grid, not a dense table)
+    - Kitchen Display's layout is legible at a glance from a distance (pseudo-private screen behind the counter, not handheld)
+    - Visual style (colors, fonts, spacing) is consistent with the rest of the site
+    - Open vs. aging vs. completed orders are visually distinguishable
+    - All interactive elements are sized and spaced for touch input (familiar end user, touch-first screen)
 
 ### Done by Meeting 4
 
@@ -471,26 +480,6 @@ _None yet._
     - Any bugs found are filed as GitHub issues
 
 **SCRUM-20 — API: Weather display**
-
-- **SCRUM-102 — Weather API Error Handling**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-100, SCRUM-101
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - If the external weather API is unavailable, slow, or rate-limited, the page still loads normally (no crash/blank state)
-    - A sensible fallback (e.g. hidden widget or "weather unavailable" message) is shown instead of broken data
-
-- **SCRUM-103 — Weather Location Setting**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-100
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Weather is fetched for the restaurant's actual location (configured via an env var/constant, not hardcoded coordinates in the request)
-    - Wrong/missing location config fails gracefully instead of silently showing weather for the wrong place
 
 - **SCRUM-104 — Weather Display Visual Design**
   - Status: [ ] To Do
@@ -548,17 +537,6 @@ _None yet._
     - Pasted into `sprint2_materials_template.md`'s Retrospective Summary section
   - Note: held for Meeting 4 — a sprint retrospective needs the sprint's actual end state, so it's written up then along with the rest of the written materials.
 
-- **SCRUM-126 — Burndown Charts**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
-    - Product burndown chart (ideal + actual) generated and pasted in
-  - Note: held for Meeting 4 (the sprint's written-materials meeting) rather than assigned for Meeting 2 — needs the fullest possible data series, so it's pasted in at the very end alongside the rest of the written materials.
-
 ### Done by Meeting 1
 
 **SCRUM-98 — Carryover Sprint 1**
@@ -609,7 +587,29 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-20 — API: Weather display**
+
+- **SCRUM-102 — Weather API Error Handling**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-100 ✅ done, SCRUM-101 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - If the external weather API is unavailable, slow, or rate-limited, the page still loads normally (no crash/blank state)
+    - A sensible fallback (e.g. hidden widget or "weather unavailable" message) is shown instead of broken data
+  - Note: `Server.java`'s `/weather` handler catches `IOException`/`InterruptedException` and returns a generic 502/503 "Weather temporarily unavailable" message while logging the real failure reason server-side only; kiosk keeps the existing nonblocking request + 15s timeout so the rest of the UI stays usable. Done alongside SCRUM-103 in the same PR (#22).
+
+- **SCRUM-103 — Weather Location Setting**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-100 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Weather is fetched for the restaurant's actual location (configured via an env var/constant, not hardcoded coordinates in the request)
+    - Wrong/missing location config fails gracefully instead of silently showing weather for the wrong place
+  - Note: `RESTAURANT_LATITUDE`/`RESTAURANT_LONGITUDE` constants replaced with `WEATHER_LATITUDE`/`WEATHER_LONGITUDE` env vars (documented in `.env.example`); `WeatherService.endpointForLocation()` validates both are finite and in-range before building the request, otherwise throws so `/weather` returns its existing 502 fallback — never substitutes a different location. Done alongside SCRUM-102 in the same PR (#22).
 
 ### Done by Meeting 4
 

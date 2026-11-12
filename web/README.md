@@ -28,6 +28,7 @@ API routes (in `src/main/java/Server.java`):
 | `POST /api/orders` | saves an order from `source` `cashier` or `kiosk` (default `cashier`); returns `{"orderId": n}` |
 | `GET /api/kitchen/orders?view=active\|completed` | Kitchen Display tickets; requires sign-in |
 | `POST /api/kitchen/orders/{id}/complete` | marks an order complete (repeat calls also succeed); 404 if no such order; requires sign-in |
+| `GET /api/kitchen/stream` | live Kitchen Display events (`order-created`, `order-completed`) over Server-Sent Events; requires sign-in |
 | `GET /oauth/login` | redirects to Google's consent screen |
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
@@ -117,9 +118,15 @@ are not implemented; the latest successful update wins.
 ## Weather endpoint (SCRUM-100)
 
 `GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
-conditions at restaurant coordinates `30.6214971, -96.3401547`. These are named
-constants in `WeatherService.java`; configurable location settings are deferred
-to SCRUM-103. No API key or additional environment variables are required.
+conditions at the restaurant location configured by `WEATHER_LATITUDE` and
+`WEATHER_LONGITUDE` (SCRUM-103). Set both in your local `web/.env` or the deployed
+service's environment settings on Render, then restart/redeploy the service.
+The example values `30.6214971, -96.3401547` preserve the previous College Station
+location; verify these coordinates match your restaurant. No API key is required.
+Latitude must be finite and between -90 and 90; longitude between -180 and 180.
+Missing, blank, nonnumeric, or out-of-range settings make only weather unavailable,
+without preventing server startup or substituting a different location. Valid but
+incorrect coordinates cannot be detected automatically; confirm them on a map.
 
 Example response (values are illustrative):
 
@@ -140,6 +147,13 @@ Failed requests or invalid provider data return HTTP 502 with
 503. No database access is performed by this endpoint. Each request fetches
 fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
 
+SCRUM-102 uses the existing nonblocking kiosk request and 15-second browser timeout.
+Provider errors (including rate limiting), request timeouts, malformed data, and
+invalid location configuration show "Weather temporarily unavailable." while the
+rest of the kiosk remains usable. The server logs the failure reason for diagnosis;
+the public response contains only the generic message. No automatic retries or
+caching are added here.
+
 Manual verification:
 
 1. Run `mvn package` and start the app using the existing local configuration.
@@ -149,6 +163,13 @@ Manual verification:
    above; weather values change over time.
 4. With outbound access to the weather provider blocked in a local test
    environment, verify a JSON 502 response rather than a Google sign-in error.
+5. Remove either location setting, or try a blank value, `abc`, `NaN`, latitude
+   `91`, or longitude `181`. Restart the server and verify `/api/health` still works,
+   `/weather` returns the generic 502, and the kiosk remains usable with its fallback.
+6. Restore both valid settings and restart. Block `/weather` in browser developer
+   tools, then reload the kiosk. Verify the fallback and that menu interaction works.
+   Also simulate an HTTP 429, malformed JSON, and a request delayed beyond 15 seconds
+   using a local mock/response override; each should show the same fallback.
 ## Kitchen Display: open orders (SCRUM-24)
 
 Every order gets one row in the `orders` table: `order_id`, `source`
@@ -188,8 +209,9 @@ orders is SCRUM-36; only `source` matters to the Kitchen Display.
   "createdAt": "2026-11-06T14:32:07", "completedAt": null,
   "ageSeconds": 95, "completedAgeSeconds": null,
   "items": [
-    { "saleId": 171620, "drinkId": 4, "drink": "Taro Milk Tea",
-      "sweetness": 50, "ice": "Less", "toppings": ["Boba", "Pudding"] }
+    { "saleId": 171620, "drinkId": 6, "drink": "Taro Pearl Milk Tea", "category": "Milk Tea",
+      "sweetness": 50, "ice": "Less", "toppings": ["Pudding"],
+      "ingredients": ["Whole Milk", "Taro Powder", "Pearls", "Cup", "Sealing Film", "Boba Straw", "Napkin"] }
   ]
 }
 ```
@@ -197,7 +219,9 @@ orders is SCRUM-36; only `source` matters to the Kitchen Display.
 `ageSeconds` and `completedAgeSeconds` (null while the order is open) are
 measured by the database, so the page works out when the order was placed and
 completed (and later, SCRUM-95's timer) without relying on the screen's clock
-or time zone. `drinkId` is included for recipe lookups (SCRUM-94).
+or time zone. `toppings` are the extras the customer added; `category` and
+`ingredients` (the drink's linked inventory items) let the Kitchen Display build
+standard steps for drinks without a written recipe (SCRUM-94).
 In `kitchen.js`, `loadOrders()` is the single function that loads tickets.
 SCRUM-25 (live updates) and SCRUM-26 (mark complete) should call it.
 
@@ -229,8 +253,164 @@ shared database. Use inexpensive drinks and note the order numbers.
 4. While signed out, `GET /api/kitchen/orders` must return 401.
 5. With more than 8 open orders, verify the page controls.
 
-The Kitchen Display does not refresh on its own yet (SCRUM-25); reload the
-page to see new orders.
+## Kitchen Display: mark order complete (SCRUM-26)
+
+Each active ticket has a green **Complete Order** button at the bottom, sized
+for touch. Tapping it calls `POST /api/kitchen/orders/{id}/complete`, which sets
+`orders.completed_at`, then reloads the tickets: the order leaves Active and
+appears at the top of Completed. Completed tickets show **Completed at**, the
+time, and how long the order took ("Made in 4:12"). The footer is colored by
+that prep time, using the same thresholds as the wait timer (SCRUM-95): green
+under 5 minutes, yellow from 5 to 10, and red at 10 or more (also labeled
+"Late"). The Completed view lists orders completed today (by the database's
+date).
+
+Completing an order that is already complete succeeds and keeps the original
+completion time, so a double tap or a second kitchen screen is harmless. While
+the request is in flight the button is disabled; if it fails, the button comes
+back with an error message on the ticket. Completing does not change sales or
+inventory. There is no undo.
+
+Manual verification (this writes `completed_at` on the shared database):
+
+1. Sign in, open `/kitchen.html`, and tap **Complete Order** on an active
+   ticket. It leaves Active, and Completed shows it with the correct time.
+2. With two kitchen tabs open, complete an order in one. The other tab moves
+   it to Completed on its own (SCRUM-25), and tapping the button again anywhere
+   still succeeds with the first completion time kept.
+3. While signed out, the complete route must return 401. A nonexistent order id
+   returns 404, and a non-numeric id returns 400.
+4. On a touch screen, confirm the button is easy to hit and the page controls
+   still work when completing the last ticket on a page.
+
+## Kitchen Display: order timers (SCRUM-95)
+
+Each active ticket shows how long the order has been waiting, updated every
+second (`0:42`, `12:05`, or `1:03:27` past an hour). Thresholds are set in
+`AGING` at the top of `kitchen.js`:
+
+| Wait | Ticket |
+|---|---|
+| under 5 minutes | neutral timer, labeled "Waiting"; green Complete Order button |
+| 5 to 10 minutes | yellow timer, yellow ring, and yellow button, labeled "Waiting" |
+| 10 minutes or more | red timer, red ring, and red button, labeled "Late" |
+
+All Kitchen Display text (tickets, buttons, order numbers, the clock, and the
+recipe pop-up) uses the site's serif display font, the same font as the page
+header and headings across the site.
+
+The wait is measured from the database's `ageSeconds`, so it is correct even if
+the server and kitchen screen clocks or time zones differ. Timers update in
+place without re-rendering tickets, so they never interrupt a tap on Complete
+Order. Completed tickets show their completion time instead of a timer. No
+server or database changes were needed.
+
+Manual verification:
+
+1. Place an order and open `/kitchen.html`: the timer starts near `0:00` and
+   counts up every second.
+2. Temporarily lower `AGING` (for example 30 and 60 seconds) to watch a ticket
+   turn yellow and then red with the "Late" label; restore the values after.
+3. Reload the page: timers continue from the order's real age, not from zero.
+4. Complete a ticket: it moves to Completed with no timer.
+
+## Kitchen Display: new orders appear automatically (SCRUM-25)
+
+Open Kitchen Displays receive live updates over Server-Sent Events from
+`GET /api/kitchen/stream` (`KitchenEvents.java`). When the Cashier or Kiosk
+saves an order, `POST /api/orders` sends `order-created` after the order is
+committed. When any kitchen screen completes an order, the complete route sends
+`order-completed`. Each screen then reloads its tickets from
+`/api/kitchen/orders`. Events only signal that something changed, so a missed
+event can't leave a screen with wrong data.
+
+- **NEW highlight:** an order that arrives while the page is open gets a rose
+  ring and a **NEW** badge for about a minute, or until someone taps the ticket.
+  Orders already open when the page loads are not highlighted.
+- **Counts:** the view buttons read `Active (n)` and `Completed (n)`, so a new
+  order is noticeable even when it lands on a later page.
+- **Live indicator:** under the clock, "Live" (green) means updates are
+  arriving; "Reconnecting…" or "Could not refresh orders" (red) means the
+  screen may be behind. The browser reconnects on its own and the page reloads
+  tickets on reconnect.
+- **Safety nets:** the page also reloads every 30 seconds and whenever the
+  screen becomes visible again. The server sends a keep-alive every 25 seconds
+  so proxies such as Render's don't close idle connections.
+
+The stream requires sign-in like the other `/api/kitchen/` routes. Connected
+screens are tracked in the server's memory, which suits the current single
+Render instance; running several instances would need a shared channel such as
+Postgres `LISTEN/NOTIFY`. To inspect the stream with curl, send
+`Accept: text/event-stream` (browsers do this automatically).
+
+Manual verification (places real orders on the shared database):
+
+1. Open `/kitchen.html` and confirm the indicator under the clock reads "Live".
+2. Place a Cashier order in another window. Without reloading, the ticket
+   appears within a second or two with a NEW badge and rose ring, and the
+   Active count goes up. Repeat from the Customer Kiosk.
+3. Tap the NEW ticket (not its button): the highlight clears. Untapped, it
+   clears after about a minute.
+4. With two kitchen tabs open, complete an order in one; the other moves it to
+   Completed on its own.
+5. Stop the server: the indicator turns red. Start it again: it returns to
+   "Live" and any orders placed meanwhile appear.
+6. While signed out, `GET /api/kitchen/stream` must return 401.
+
+## Kitchen Display: drink recipes (SCRUM-94)
+
+Each drink on a ticket is a card showing its name, sweetness, ice, and extra
+toppings. Tapping it opens a pop-up with numbered steps for making that drink
+with exactly those customizations. Steps that come from the order (sweetness,
+ice, extra toppings) are highlighted. Close the pop-up with **Close**, Esc, or
+by tapping outside it. Live refreshes don't close it. Tapping a drink card on a
+NEW ticket also clears its NEW highlight.
+
+Recipes are in `src/main/resources/public/kitchen-recipes.js`, a plain
+JavaScript file (`*.json` is gitignored). Every drink on the menu as of
+2026-11-11 has a written recipe for the standard 24 oz cup:
+
+- **Recipe fields:** `method` (`shaken`, `layered` for fresh milk drinks, or
+  `blended`), plus `prep`, `cup` (bottom of the cup), `base` (shaker, blender,
+  or poured over ice), `top`, and `note`. Don't list sweetness, ice, or extra
+  toppings; they are added from the order.
+- **Sweetness** is sugar syrup: 30% 0.5 oz, 50% 0.75 oz, 80% 1.25 oz,
+  100% 1.5 oz, 0% none. Honey and condensed milk in a recipe are unchanged.
+- **Ice:** shaken drinks use a full scoop (Regular) or half scoop (Less) in the
+  shaker; layered drinks fill the cup or half the cup; blended drinks use 1.5 or
+  1 cup. No Ice tops the drink off with extra of its main liquid.
+- **Extra toppings** (boba, popping boba, jellies, pudding, and ice cream) go
+  into the bottom of the cup first, before the drink. Only Crema goes on top.
+- **Matching:** recipes are matched by the drink's menu name, ignoring case.
+  Renaming a drink in the Manager Dashboard means renaming its entry too.
+- **New drinks:** a drink with no entry gets standard steps built from its
+  linked ingredients and category, and the pop-up says no written recipe exists
+  yet. Add an entry to replace them.
+
+### Seasonal drink data to fix (Manager Dashboard)
+
+The Seasonal recipes follow the drink names, but their linked ingredients don't
+match, so inventory deduction for them is incomplete:
+
+| Drink | Linked now | Missing from links | Not in inventory |
+|---|---|---|---|
+| Strawberry Banana Blast | nothing | Strawberry Puree, Whole Milk, packaging | banana |
+| Pumpkin Spice Milk Tea | nothing | Black Tea, Whole Milk, packaging | pumpkin spice syrup, cinnamon |
+| Pumpkin Spice Matcha | Black Tea (not in the drink) | Matcha Powder, Whole Milk, packaging | pumpkin spice syrup |
+| Midnight Poison Tea | Black Tea, Oreo Crumbs, Honey, Sugar Syrup, Blackberry Syrup | packaging (Cup, Sealing Film, Boba Straw, Napkin) | none |
+| Peppermint Mocha Milk Tea | Black Tea, Coffee, Whole Milk, Ice, packaging | Napkin | mocha sauce, peppermint syrup |
+
+Manual verification (read-only; no database writes):
+
+1. Open `/kitchen.html` with an active order and tap a drink card. The pop-up
+   shows the order number, the drink, its customizations, and numbered steps.
+2. Check that sweetness, ice, and each extra topping appear as highlighted
+   steps, for example 0% (no sugar syrup), No Ice (top off), Ice Cream or a
+   jelly (bottom of the cup, before the drink), and Crema (on top).
+3. Close with the button, Esc, and a tap outside. Leave it open while a new
+   order arrives; it stays open.
+4. Check the pop-up on a touch screen at kitchen-screen width and on a narrow
+   window (steps scroll inside the pop-up).
 
 ## Configuration
 
@@ -253,7 +433,7 @@ only Google accounts permitted to sign in; anyone else gets a 403 at
 
 ## Run locally
 
-Requires Java 21 and Maven. From the `web` directory, build and run:
+Requires Java 25 LTS and Maven. From the `web` directory, build and run:
 
 ```powershell
 mvn package
