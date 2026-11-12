@@ -11,7 +11,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DRINKS = [
     ("Classic Pearl Milk Tea", "Milk Tea", "5.50"),
     ("Honey Pearl Milk Tea", "Milk Tea", "5.75"),
-    ("Coffee Creama", "Milk Tea", "6.00"),
+    ("Coffee Crema", "Milk Tea", "6.00"),
     ("Coffee Milk Tea w/ Coffee Jelly", "Milk Tea", "6.00"),
     ("Hokkaido Pearl Milk Tea", "Milk Tea", "6.00"),
     ("Taro Pearl Milk Tea", "Milk Tea", "6.00"),
