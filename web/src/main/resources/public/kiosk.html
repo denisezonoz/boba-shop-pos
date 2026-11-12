@@ -42,22 +42,22 @@
   <main class="kiosk-main" id="menu-screen">
     <section class="card weather-card" aria-labelledby="weather-heading">
       <div class="weather-details">
-        <h2 id="weather-heading">Weather at the shop</h2>
-        <p id="weather-status" role="status">Loading weather…</p>
+        <h2 id="weather-heading" data-translate>Weather at the shop</h2>
+        <p id="weather-status" role="status" data-translate>Loading weather…</p>
         <div id="weather-current" class="weather-current" hidden>
           <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
           <span id="weather-temperature" class="weather-temperature"></span>
           <span id="weather-condition"></span>
         </div>
       </div>
-      <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>
+      <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" data-translate>Weather data by Open-Meteo.com</a>
     </section>
     <div class="kiosk-layout">
       <nav class="kiosk-tabs" aria-label="Drink categories">
         <div id="category-filters"></div>
       </nav>
       <section>
-        <div id="menu"><p class="empty">Loading menu…</p></div>
+        <div id="menu"><p class="empty" data-translate>Loading menu…</p></div>
       </section>
       <aside class="card kiosk-cart">
         <h2 data-translate>Your Order</h2>
@@ -72,7 +72,7 @@
   <!-- Customization sheet (SCRUM-38) -->
   <dialog id="customize" class="kiosk-sheet" aria-labelledby="customize-title">
     <div class="sheet-body">
-      <h2 id="customize-title"></h2>
+      <h2 id="customize-title" data-translate></h2>
       <p class="sheet-price" id="customize-price"></p>
       <fieldset class="option-group">
         <legend data-translate>Sweetness</legend>
@@ -132,7 +132,7 @@
       <ul class="summary-list" id="confirmation-list"></ul>
       <div class="total"><span data-translate data-translation-source="Order total">Total</span><span id="confirmation-total"></span></div>
       <p class="confirmation-payment">
-        <span data-translate>Payment:</span> <strong id="confirmation-method"></strong>
+        <span data-translate>Payment:</span> <strong id="confirmation-method" data-translate></strong>
       </p>
       <p class="pay-note" data-pay-note="card" hidden data-translate>Your card payment is complete.</p>
       <p class="pay-note" data-pay-note="cash" hidden data-translate>Please pay with cash at the counter.</p>

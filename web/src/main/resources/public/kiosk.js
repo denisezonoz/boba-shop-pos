@@ -348,6 +348,7 @@ function renderCategoryTabs() {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = category;
+    button.dataset.translate = '';
     button.className = 'category-filter';
     button.dataset.category = category;
     button.onclick = () => {
@@ -376,7 +377,7 @@ function renderMenu() {
 
   $('menu').innerHTML = '';
   if (visibleDrinks.length === 0) {
-    $('menu').innerHTML = '<p class="empty">No menu items in this category.</p>';
+    $('menu').innerHTML = '<p class="empty" data-translate>No menu items in this category.</p>';
     return;
   }
 
@@ -386,11 +387,20 @@ function renderMenu() {
     const item = document.createElement('button');
     item.type = 'button';
     item.dataset.categoryTheme = categoryTheme(drink.category);
-    item.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
+    const name = document.createElement('span');
+    name.dataset.translate = '';
+    name.textContent = drink.name;
+    const price = document.createElement('small');
+    price.textContent = money(drink.price);
+    item.append(name, price);
     if (drink.soldOut) {
       item.classList.add('sold-out');
       item.disabled = true;
-      item.innerHTML += '<small class="sold-out-badge">Sold out</small>';
+      const soldOutBadge = document.createElement('small');
+      soldOutBadge.className = 'sold-out-badge';
+      soldOutBadge.dataset.translate = '';
+      soldOutBadge.textContent = 'Sold out';
+      item.appendChild(soldOutBadge);
       item.setAttribute('aria-label', `${drink.name} is sold out`);
     } else {
       item.setAttribute('aria-label', `Customize and add ${drink.name}`);
@@ -411,6 +421,7 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.textContent = label(item);
+    chip.dataset.translate = '';
     const selected = isSelected(item);
     chip.classList.toggle('selected', selected);
     if (multi) {
@@ -525,12 +536,14 @@ function renderCart() {
     info.setAttribute('aria-label', `Edit ${line.drink.name}`);
     const name = document.createElement('span');
     name.className = 'cart-item-name';
+    name.dataset.translate = '';
     name.textContent = line.drink.name;
     const details = document.createElement('small');
     details.textContent = describe(line);
     const edit = document.createElement('small');
     edit.className = 'cart-item-edit-hint';
     edit.textContent = 'Tap to edit';
+    edit.dataset.translate = '';
     info.append(name, details, edit);
     info.onclick = () => openCustomize(line.drink, line);
 
@@ -593,6 +606,7 @@ function renderSummary(listId, cart) {
     const info = document.createElement('div');
     const name = document.createElement('span');
     name.className = 'summary-name';
+    name.dataset.translate = '';
     name.textContent = line.quantity > 1 ? `${line.quantity} × ${line.drink.name}` : line.drink.name;
     const details = document.createElement('small');
     details.textContent = describe(line);
