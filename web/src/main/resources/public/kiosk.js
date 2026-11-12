@@ -466,8 +466,7 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
   for (const item of items) {
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.textContent = label(item);
-    chip.dataset.translate = '';
+    setTranslatableText(chip, label(item));
     const selected = isSelected(item);
     chip.classList.toggle('selected', selected);
     if (multi) {
@@ -509,7 +508,7 @@ function openCustomize(drink, line = null) {
         ice: iceLevels[iceLevels.length - 1],
         toppings: new Set(),
       };
-  $('customize-title').textContent = drink.name;
+  setTranslatableText($('customize-title'), drink.name);
   renderCustomize();
   $('customize').showModal();
 }
@@ -582,15 +581,12 @@ function renderCart() {
     info.setAttribute('aria-label', `Edit ${line.drink.name}`);
     const name = document.createElement('span');
     name.className = 'cart-item-name';
-    name.dataset.translate = '';
-    name.textContent = line.drink.name;
+    setTranslatableText(name, line.drink.name);
     const details = document.createElement('small');
-    details.dataset.translate = '';
-    details.textContent = describe(line);
+    setTranslatableText(details, describe(line));
     const edit = document.createElement('small');
     edit.className = 'cart-item-edit-hint';
-    edit.textContent = 'Tap to edit';
-    edit.dataset.translate = '';
+    setTranslatableText(edit, 'Tap to edit');
     info.append(name, details, edit);
     info.onclick = () => openCustomize(line.drink, line);
 
@@ -653,11 +649,12 @@ function renderSummary(listId, cart) {
     const info = document.createElement('div');
     const name = document.createElement('span');
     name.className = 'summary-name';
-    name.dataset.translate = '';
-    name.textContent = line.quantity > 1 ? `${line.quantity} × ${line.drink.name}` : line.drink.name;
+    if (line.quantity > 1) name.append(document.createTextNode(`${line.quantity} × `));
+    const drinkName = document.createElement('span');
+    setTranslatableText(drinkName, line.drink.name);
+    name.appendChild(drinkName);
     const details = document.createElement('small');
-    details.dataset.translate = '';
-    details.textContent = describe(line);
+    setTranslatableText(details, describe(line));
     info.append(name, details);
     const price = document.createElement('span');
     price.textContent = money(unitPrice(line) * line.quantity);
