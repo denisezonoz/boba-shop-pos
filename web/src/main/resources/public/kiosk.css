@@ -95,11 +95,12 @@ body.kiosk { font-size: 18px; }
   inset: 10px 10px auto;
   height: 172px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 120%, #ecc6cb 0 55%, var(--surface-2) 56%);
+  background: var(--scoop, none), radial-gradient(circle at 50% 120%, #ecc6cb 0 55%, var(--surface-2) 56%);
 }
 /* Cup: rose lid band, drink body, straw on top. Each recipe topping (t-* class
-   from kiosk.js) adds a layer in its own zone: foam and ice cream at the top,
-   popping boba and jelly in the middle, pearls, crystal boba and pudding at the bottom. */
+   from kiosk.js) adds a layer in its own zone: foam and crumbs at the top,
+   popping boba and jelly in the middle, pearls, crystal boba, lychee jelly and
+   pudding at the bottom. Ice cream sits on the lid, drawn on the plate above. */
 .kiosk .menu-grid button::after {
   content: "";
   position: absolute;
@@ -110,29 +111,44 @@ body.kiosk { font-size: 18px; }
   transform: translateX(-50%);
   clip-path: polygon(44% 0, 52% 0, 52% 14%, 100% 14%, 88% 100%, 12% 100%, 0 14%, 44% 14%);
   background:
-    var(--t-ice-cream, none), var(--t-crema, none), var(--t-oreo, none),
+    var(--t-crema, none), var(--t-oreo, none),
     var(--t-mango-popping, none), var(--t-strawberry-popping, none),
     var(--t-lychee-jelly, none), var(--t-coffee-jelly, none), var(--t-honey-jelly, none),
     var(--t-pearls, none), var(--t-crystal-boba, none), var(--t-pudding, none),
     linear-gradient(var(--ink) 0 14%, var(--accent) 14% 22%, var(--drink-top, #f3ddd3) 22% 40%, var(--drink-base, #e2bba9) 40%);
 }
+/* Ice cream scoop resting on the lid. The lid starts 50px down the plate
+   (cup top 34px + 14% of its 112px height). */
 .kiosk .menu-grid button.t-ice-cream {
-  --t-ice-cream:
-    radial-gradient(14px 10px at 36% 27%, #fffaf2 0 92%, transparent),
-    radial-gradient(16px 11px at 60% 28%, #fffaf2 0 92%, transparent),
-    radial-gradient(4px 7px at 44% 36%, #fffaf2 0 90%, transparent),
-    radial-gradient(4px 6px at 66% 35%, #fffaf2 0 90%, transparent);
+  --scoop:
+    radial-gradient(circle at calc(50% - 9px) 24px, #ffffff 0 4px, transparent 5px),
+    radial-gradient(circle at calc(50% - 24px) 45px, #fff7ea 0 7px, transparent 8px),
+    radial-gradient(circle at calc(50% - 8px) 47px, #fff7ea 0 8px, transparent 9px),
+    radial-gradient(circle at calc(50% + 8px) 47px, #fff7ea 0 8px, transparent 9px),
+    radial-gradient(circle at calc(50% + 24px) 45px, #fff7ea 0 7px, transparent 8px),
+    radial-gradient(29px 22px at 50% 34px, #fff7ea 0 90%, #e6cfb5 92% 100%, transparent);
 }
 .kiosk .menu-grid button.t-crema {
   --t-crema: linear-gradient(transparent 22%, #f6e8cf 22% 31%, #ead2ad 31% 33%, transparent 33%);
 }
+/* Crushed Oreo: crumbs scattered across the foam at the top of the drink */
 .kiosk .menu-grid button.t-oreo {
   --t-oreo:
-    radial-gradient(circle at 28% 30%, #3b302c 0 2px, transparent 3px),
-    radial-gradient(circle at 48% 26%, #3b302c 0 2px, transparent 3px),
-    radial-gradient(circle at 66% 32%, #3b302c 0 2px, transparent 3px),
-    radial-gradient(circle at 38% 38%, #3b302c 0 2px, transparent 3px),
-    radial-gradient(circle at 58% 42%, #3b302c 0 2px, transparent 3px);
+    radial-gradient(2.6px 1.8px at 22% 25%, #1f1715 0 90%, transparent),
+    radial-gradient(1.2px 1.2px at 32% 23.5%, #5a4d47 0 90%, transparent),
+    radial-gradient(1.8px 1.4px at 44% 26%, #3b302c 0 90%, transparent),
+    radial-gradient(3px 2px at 58% 24.5%, #1f1715 0 90%, transparent),
+    radial-gradient(1.3px 1.3px at 70% 27%, #5a4d47 0 90%, transparent),
+    radial-gradient(2.2px 1.6px at 80% 25%, #3b302c 0 90%, transparent),
+    radial-gradient(1.4px 1.4px at 27% 31%, #3b302c 0 90%, transparent),
+    radial-gradient(2.8px 2px at 38% 33%, #1f1715 0 90%, transparent),
+    radial-gradient(1.2px 1.2px at 51% 30%, #5a4d47 0 90%, transparent),
+    radial-gradient(2px 1.5px at 64% 32%, #1f1715 0 90%, transparent),
+    radial-gradient(1.5px 1.5px at 76% 34%, #3b302c 0 90%, transparent),
+    radial-gradient(2px 1.4px at 24% 37.5%, #1f1715 0 90%, transparent),
+    radial-gradient(1.3px 1.3px at 46% 38%, #3b302c 0 90%, transparent),
+    radial-gradient(2.6px 1.8px at 57% 37%, #1f1715 0 90%, transparent),
+    radial-gradient(1.2px 1.2px at 70% 38.5%, #5a4d47 0 90%, transparent);
 }
 .kiosk .menu-grid button.t-mango-popping {
   --t-mango-popping:
@@ -148,9 +164,14 @@ body.kiosk { font-size: 18px; }
 }
 .kiosk .menu-grid button.t-lychee-jelly {
   --t-lychee-jelly:
-    radial-gradient(7px 5px at 32% 64%, #fffdf8 0 70%, #d8c4bb 72% 100%, transparent),
-    radial-gradient(7px 5px at 58% 61%, #fffdf8 0 70%, #d8c4bb 72% 100%, transparent),
-    radial-gradient(7px 5px at 46% 70%, #fffdf8 0 70%, #d8c4bb 72% 100%, transparent);
+    linear-gradient(#fffdf8, #fffdf8) 27% 95% / 10px 6px no-repeat,
+    linear-gradient(#d8c4bb, #d8c4bb) 26% 96% / 12px 8px no-repeat,
+    linear-gradient(#fffdf8, #fffdf8) 56% 97% / 10px 6px no-repeat,
+    linear-gradient(#d8c4bb, #d8c4bb) 56% 98% / 12px 8px no-repeat,
+    linear-gradient(#fffdf8, #fffdf8) 76% 93% / 10px 6px no-repeat,
+    linear-gradient(#d8c4bb, #d8c4bb) 76% 94% / 12px 8px no-repeat,
+    linear-gradient(#fffdf8, #fffdf8) 42% 85% / 10px 6px no-repeat,
+    linear-gradient(#d8c4bb, #d8c4bb) 42% 86% / 12px 8px no-repeat;
 }
 .kiosk .menu-grid button.t-coffee-jelly {
   --t-coffee-jelly:
@@ -175,9 +196,9 @@ body.kiosk { font-size: 18px; }
 }
 .kiosk .menu-grid button.t-crystal-boba {
   --t-crystal-boba:
-    radial-gradient(circle at 36% 86%, #fffdf7 0 3px, #e9e0d6 3px 5px, transparent 6px),
-    radial-gradient(circle at 56% 90%, #fffdf7 0 3px, #e9e0d6 3px 5px, transparent 6px),
-    radial-gradient(circle at 68% 82%, #fffdf7 0 3px, #e9e0d6 3px 5px, transparent 6px);
+    radial-gradient(circle at 34% 74%, #fffdf7 0 3px, #e9e0d6 3px 5px, transparent 6px),
+    radial-gradient(circle at 56% 78%, #fffdf7 0 3px, #e9e0d6 3px 5px, transparent 6px),
+    radial-gradient(circle at 70% 72%, #fffdf7 0 3px, #e9e0d6 3px 5px, transparent 6px);
 }
 .kiosk .menu-grid button.t-pudding {
   --t-pudding: linear-gradient(transparent 82%, #f2c25b 82% 85%, #f7d27a 85%);
