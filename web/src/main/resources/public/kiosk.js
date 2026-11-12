@@ -10,7 +10,7 @@ const languageMenu = document.getElementById('language-menu');
 const MAX_TRANSLATION_BATCH_SIZE = 40;
 const MAX_TRANSLATION_TEXT_LENGTH = 1000;
 const MAX_TRANSLATION_CACHE_ENTRIES = 500;
-const TRANSLATION_CACHE_STORAGE_KEY = 'kiosk-translation-cache-v1';
+const TRANSLATION_CACHE_STORAGE_KEY = 'kiosk-translation-cache-v2';
 const translationCache = new Map();
 const trackedTextNodes = new Map();
 let translationRequest = 0;
@@ -55,6 +55,21 @@ function cacheTranslation(text, language, translatedText) {
   translationCache.set(key, translatedText);
   while (translationCache.size > MAX_TRANSLATION_CACHE_ENTRIES) {
     translationCache.delete(translationCache.keys().next().value);
+  }
+}
+
+function setTranslatableText(element, source) {
+  element.dataset.translate = '';
+  element.textContent = source;
+  const textNode = element.firstChild;
+  if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return;
+
+  const translated = currentLanguage === 'en'
+    ? undefined
+    : translationCache.get(translationCacheKey(source, currentLanguage));
+  if (translated !== undefined) {
+    textNode.nodeValue = translated;
+    trackedTextNodes.set(textNode, { source, rendered: translated });
   }
 }
 
@@ -335,8 +350,7 @@ function renderCategoryTabs() {
   for (const category of categories) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = category;
-    button.dataset.translate = '';
+    setTranslatableText(button, category);
     button.className = 'category-filter';
     button.dataset.category = category;
     button.onclick = () => {
@@ -402,7 +416,10 @@ function renderMenu() {
 
   $('menu').innerHTML = '';
   if (visibleDrinks.length === 0) {
-    $('menu').innerHTML = '<p class="empty" data-translate>No menu items in this category.</p>';
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'empty';
+    setTranslatableText(emptyMessage, 'No menu items in this category.');
+    $('menu').appendChild(emptyMessage);
     return;
   }
 
@@ -412,8 +429,7 @@ function renderMenu() {
     const item = document.createElement('button');
     item.type = 'button';
     const name = document.createElement('span');
-    name.dataset.translate = '';
-    name.textContent = drink.name;
+    setTranslatableText(name, drink.name);
     const price = document.createElement('small');
     price.textContent = money(drink.price);
     item.append(name, price);
@@ -429,8 +445,7 @@ function renderMenu() {
       item.disabled = true;
       const soldOutBadge = document.createElement('small');
       soldOutBadge.className = 'sold-out-badge';
-      soldOutBadge.dataset.translate = '';
-      soldOutBadge.textContent = 'Sold out';
+      setTranslatableText(soldOutBadge, 'Sold out');
       item.appendChild(soldOutBadge);
       item.setAttribute('aria-label', `${drink.name} is sold out`);
     } else {
@@ -567,15 +582,15 @@ function renderCart() {
     info.setAttribute('aria-label', `Edit ${line.drink.name}`);
     const name = document.createElement('span');
     name.className = 'cart-item-name';
-      name.dataset.translate = '';
-      name.textContent = line.drink.name;
-      const details = document.createElement('small');
-      details.dataset.translate = '';
-      details.textContent = describe(line);
-      const edit = document.createElement('small');
-      edit.className = 'cart-item-edit-hint';
-      edit.textContent = 'Tap to edit';
-      edit.dataset.translate = '';
+    name.dataset.translate = '';
+    name.textContent = line.drink.name;
+    const details = document.createElement('small');
+    details.dataset.translate = '';
+    details.textContent = describe(line);
+    const edit = document.createElement('small');
+    edit.className = 'cart-item-edit-hint';
+    edit.textContent = 'Tap to edit';
+    edit.dataset.translate = '';
     info.append(name, details, edit);
     info.onclick = () => openCustomize(line.drink, line);
 

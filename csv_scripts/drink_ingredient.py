@@ -17,7 +17,7 @@ RECIPES = {
         "Black Tea", "Non-Dairy Creamer", "Honey", "Pearls",
         "Cup", "Sealing Film", "Boba Straw", "Napkin",
     ],
-    "Coffee Creama": [
+    "Coffee Crema": [
         "Black Tea", "Coffee", "Non-Dairy Creamer", "Crema",
         "Cup", "Sealing Film", "Boba Straw", "Napkin",
     ],

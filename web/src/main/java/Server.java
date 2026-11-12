@@ -128,6 +128,11 @@ public final class Server {
 
         requireEnv("DB_URL");
         credentials = new db_setup(requireEnv("DB_USER"), requireEnv("DB_PASSWORD"));
+        try (database db = new database(credentials)) {
+            db.correctCoffeeCremaName();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Could not correct the Coffee Crema menu item name.", exception);
+        }
         googleClientId = requireEnv("GOOGLE_CLIENT_ID");
         googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
         googleRedirectUri = requireEnv("GOOGLE_REDIRECT_URI");
@@ -244,7 +249,9 @@ public final class Server {
         try {
             requestBody = JSON.writeValueAsString(Map.of(
                     "text", request.texts(),
-                    "target_lang", targetLanguage));
+                    "target_lang", targetLanguage,
+                    "context", "Customer-facing bubble tea kiosk text. Translate product names and flavor words "
+                            + "into the target language where appropriate."));
         } catch (IOException exception) {
             ctx.status(500).json(Map.of("error", "Could not prepare the translation request."));
             return;

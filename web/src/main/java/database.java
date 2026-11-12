@@ -76,6 +76,20 @@ public final class database implements AutoCloseable {
     }
 
     /**
+     * Corrects the existing menu spelling without changing the drink's ID or recipe links.
+     *
+     * @throws SQLException if the database update fails
+     */
+    public void correctCoffeeCremaName() throws SQLException {
+        String query = "UPDATE drink SET name = ? WHERE name = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, "Coffee Crema");
+            statement.setString(2, "Coffee Creama");
+            statement.executeUpdate();
+        }
+    }
+
+    /**
      * Retrieves sweetness options ordered by percentage.
      *
      * @return sweetness options
