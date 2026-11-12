@@ -1,8 +1,9 @@
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * Immutable record of a menu drink's id, name, category, price, sold-out status,
- * and whether its recipe includes pearls.
+ * and the names of its recipe's ingredients.
  *
  * @author Elisa Bibb
  * @author Will Wittman
@@ -32,9 +33,9 @@ public final class menu_items {
      */
     private final boolean soldOut;
     /**
-     * Whether the drink's recipe includes tapioca pearls.
+     * Inventory names of the drink's recipe ingredients, in item id order.
      */
-    private final boolean hasPearls;
+    private final List<String> ingredients;
 
     /**
      * Creates a menu item record.
@@ -46,26 +47,27 @@ public final class menu_items {
      * @param soldOut whether the drink is marked sold out
      */
     public menu_items(int id, String name, String category, BigDecimal price, boolean soldOut) {
-        this(id, name, category, price, soldOut, false);
+        this(id, name, category, price, soldOut, List.of());
     }
 
     /**
-     * Creates a menu item record with its pearl flag.
+     * Creates a menu item record with its recipe ingredients.
      *
      * @param id drink id
      * @param name drink name
      * @param category drink category
      * @param price drink price
      * @param soldOut whether the drink is marked sold out
-     * @param hasPearls whether the drink's recipe includes pearls
+     * @param ingredients inventory names of the drink's recipe ingredients
      */
-    public menu_items(int id, String name, String category, BigDecimal price, boolean soldOut, boolean hasPearls) {
+    public menu_items(int id, String name, String category, BigDecimal price, boolean soldOut,
+                      List<String> ingredients) {
         this.id = id;
         this.name = name;
         this.category = category;
         this.price = price;
         this.soldOut = soldOut;
-        this.hasPearls = hasPearls;
+        this.ingredients = List.copyOf(ingredients);
     }
 
     /**
@@ -114,12 +116,12 @@ public final class menu_items {
     }
 
     /**
-     * Returns whether the drink's recipe includes pearls. Sent to the kiosk as
-     * {@code hasPearls} so its drink drawing shows pearls only when they are in it.
+     * Returns the inventory names of the drink's recipe ingredients. The kiosk
+     * uses them to draw each drink's visible toppings (pearls, jellies, ice cream, ...).
      *
-     * @return true if the recipe includes pearls
+     * @return ingredient names, in item id order
      */
-    public boolean getHasPearls() {
-        return hasPearls;
+    public List<String> getIngredients() {
+        return ingredients;
     }
 }

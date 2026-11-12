@@ -56,8 +56,8 @@ public final class database implements AutoCloseable {
         List<menu_items> menuItems = new ArrayList<>();
 
         String query = "SELECT d.drink_id, d.name, d.category, d.price, d.sold_out, "
-                + "EXISTS (SELECT 1 FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
-                + "WHERE di.drink_id = d.drink_id AND i.name ILIKE 'pearl%') AS has_pearls "
+                + "ARRAY(SELECT i.name FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
+                + "WHERE di.drink_id = d.drink_id ORDER BY i.item_id) AS ingredients "
                 + "FROM drink d ORDER BY d.drink_id";
         try (PreparedStatement statement = connection.prepareStatement(query);
              ResultSet results = statement.executeQuery()) {
@@ -68,7 +68,7 @@ public final class database implements AutoCloseable {
                         results.getString("category"),
                         results.getBigDecimal("price"),
                         results.getBoolean("sold_out"),
-                        results.getBoolean("has_pearls")));
+                        List.of((String[]) results.getArray("ingredients").getArray())));
             }
         }
 

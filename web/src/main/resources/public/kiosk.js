@@ -409,6 +409,31 @@ function drinkColors(name) {
   return { top: first.top, base: second.base };
 }
 
+// Recipe ingredients the cup drawing shows, matched by the start of the
+// inventory name. Each one gets a t-<key> class that kiosk.css draws.
+const DRINK_TOPPINGS = [
+  ['pearl', 'pearls'],
+  ['crystal boba', 'crystal-boba'],
+  ['mango popping boba', 'mango-popping'],
+  ['strawberry popping boba', 'strawberry-popping'],
+  ['lychee jelly', 'lychee-jelly'],
+  ['coffee jelly', 'coffee-jelly'],
+  ['honey jelly', 'honey-jelly'],
+  ['pudding', 'pudding'],
+  ['ice cream', 'ice-cream'],
+  ['crema', 'crema'],
+  ['oreo', 'oreo'],
+];
+
+function drinkToppings(drink) {
+  // Older servers don't send ingredients; keep the classic pearl drawing.
+  if (!Array.isArray(drink.ingredients)) return ['pearls'];
+  const names = drink.ingredients.map((name) => name.toLowerCase());
+  return DRINK_TOPPINGS
+    .filter(([prefix]) => names.some((name) => name.startsWith(prefix)))
+    .map(([, key]) => key);
+}
+
 function renderMenu() {
   const visibleDrinks = state.selectedCategory === 'All'
     ? state.menu
@@ -433,8 +458,7 @@ function renderMenu() {
     const price = document.createElement('small');
     price.textContent = money(drink.price);
     item.append(name, price);
-    // Older servers don't send hasPearls; only an explicit false hides them.
-    if (drink.hasPearls === false) item.classList.add('no-pearls');
+    for (const topping of drinkToppings(drink)) item.classList.add(`t-${topping}`);
     const colors = drinkColors(drink.name);
     if (colors) {
       item.style.setProperty('--drink-top', colors.top);
