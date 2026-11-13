@@ -330,31 +330,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-19 — API: Translation on Customer Kiosk**
-
-- **SCRUM-111 — Test Translation**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-27, SCRUM-28, SCRUM-109, SCRUM-110
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Translation flow tested end-to-end on the Customer Kiosk (language selector → translated menu/UI text) in production
-    - Translation API error-handling fallback (SCRUM-107) verified by simulating a failed/slow API call
-    - Any bugs found are filed as GitHub issues
-
-**SCRUM-119 — Written Materials**
-
-- **SCRUM-127 — Sprint Test Plan**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Testing approach and acceptance criteria for each Sprint 2 backlog item are written up
-    - Pasted into `sprint2_materials_template.md`'s Sprint Test Plan section
-  - Note: held for Meeting 4 along with the rest of the written materials, rather than assigned for Meeting 2.
+N/A
 
 ### Done by Meeting 1
 
@@ -457,7 +433,31 @@ _None yet._
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-19 — API: Translation on Customer Kiosk**
+
+- **SCRUM-111 — Test Translation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27, SCRUM-28, SCRUM-109, SCRUM-110
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1h
+  - Acceptance criteria:
+    - Translation flow tested end-to-end on the Customer Kiosk (language selector → translated menu/UI text) in production
+    - Translation API error-handling fallback (SCRUM-107) verified by simulating a failed/slow API call
+    - Any bugs found are filed as GitHub issues
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-127 — Sprint Test Plan**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Testing approach and acceptance criteria for each Sprint 2 backlog item are written up
+    - Pasted into `sprint2_materials_template.md`'s Sprint Test Plan section
+  - Note: held for Meeting 4 along with the rest of the written materials, rather than assigned for Meeting 2.
 
 ---
 
