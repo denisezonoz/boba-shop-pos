@@ -33,6 +33,17 @@
       </div>
     </div>
     <div class="header-right">
+      <section class="weather-card header-weather" aria-labelledby="weather-heading">
+        <div class="weather-details">
+          <h2 id="weather-heading" data-translate>Weather at the shop</h2>
+          <p id="weather-status" role="status" data-translate>Loading weather…</p>
+          <div id="weather-current" class="weather-current" hidden>
+            <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
+            <span id="weather-temperature" class="weather-temperature"></span>
+            <span id="weather-condition" data-translate></span>
+          </div>
+        </div>
+      </section>
       <a href="/" data-translate>← Portal</a>
       <div id="user-badge" class="user-badge"></div>
     </div>
@@ -47,18 +58,6 @@
         <p class="hero-sub" data-translate>Pick a drink, make it yours, and we'll call your number when it's ready.</p>
         <a class="hero-cta" href="#order" data-translate>Start your order</a>
       </div>
-      <section class="card weather-card hero-weather" aria-labelledby="weather-heading">
-        <div class="weather-details">
-          <h2 id="weather-heading" data-translate>Weather at the shop</h2>
-          <p id="weather-status" role="status" data-translate>Loading weather…</p>
-          <div id="weather-current" class="weather-current" hidden>
-            <span id="weather-icon" class="weather-icon" aria-hidden="true"></span>
-            <span id="weather-temperature" class="weather-temperature"></span>
-            <span id="weather-condition" data-translate></span>
-          </div>
-        </div>
-        <a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" data-translate>Weather data by Open-Meteo.com</a>
-      </section>
     </section>
 
     <section class="section" id="order">
@@ -67,6 +66,13 @@
         <h2 data-translate>Choose your drink</h2>
       </div>
       <div class="kiosk-layout">
+        <section id="weather-suggestion" class="weather-suggestion" aria-labelledby="recommended-heading" hidden>
+          <div class="weather-suggestion-heading">
+            <h2 id="recommended-heading" data-translate>Recommended</h2>
+            <button id="weather-suggestion-dismiss" type="button" data-translate>Dismiss</button>
+          </div>
+          <div id="recommended-drinks" class="menu-grid"></div>
+        </section>
         <nav class="kiosk-tabs" aria-label="Drink categories">
           <div id="category-filters"></div>
         </nav>
