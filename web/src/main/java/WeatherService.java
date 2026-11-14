@@ -7,12 +7,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.function.LongSupplier;
 
 /** Fetches current restaurant weather from Open-Meteo (SCRUM-100). */
 final class WeatherService {
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5)).build();
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final WeatherCache CACHE = new WeatherCache(System::nanoTime, WeatherService::fetchFromProvider);
 
     /** Icon is a semantic identifier for a future UI, rather than an image URL. */
     record Weather(double temperature, String unit, String condition, int weatherCode, String icon) {
@@ -23,6 +25,57 @@ final class WeatherService {
 
     static Weather fetchCurrent() throws IOException, InterruptedException {
         URI endpoint = endpointForLocation(AppConfig.get("WEATHER_LATITUDE"), AppConfig.get("WEATHER_LONGITUDE"));
+        return CACHE.get(endpoint);
+    }
+
+    @FunctionalInterface
+    interface WeatherLoader {
+        Weather load(URI endpoint) throws IOException, InterruptedException;
+    }
+
+    /** One cache per server process; locking also prevents concurrent refreshes. */
+    static final class WeatherCache {
+        private static final long TTL = Duration.ofMinutes(10).toNanos();
+        private static final long FAILURE_COOLDOWN = Duration.ofSeconds(30).toNanos();
+        private final LongSupplier clock;
+        private final WeatherLoader loader;
+        private URI endpoint;
+        private Weather weather;
+        private IOException failure;
+        private long completedAt;
+
+        WeatherCache(LongSupplier clock, WeatherLoader loader) {
+            this.clock = clock;
+            this.loader = loader;
+        }
+
+        synchronized Weather get(URI requestedEndpoint) throws IOException, InterruptedException {
+            if (!requestedEndpoint.equals(endpoint)) {
+                endpoint = requestedEndpoint;
+                weather = null;
+                failure = null;
+            }
+            long age = clock.getAsLong() - completedAt;
+            if (weather != null && age < TTL) return weather;
+            if (failure != null && age < FAILURE_COOLDOWN) {
+                throw new IOException("Weather provider retry is cooling down", failure);
+            }
+            // Expired data is not returned as current weather when a refresh fails.
+            weather = null;
+            failure = null;
+            try {
+                weather = loader.load(requestedEndpoint);
+                completedAt = clock.getAsLong();
+                return weather;
+            } catch (IOException exception) {
+                failure = exception;
+                completedAt = clock.getAsLong();
+                throw exception;
+            }
+        }
+    }
+
+    private static Weather fetchFromProvider(URI endpoint) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(endpoint)
                 .timeout(Duration.ofSeconds(10)).GET().build();
         HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
