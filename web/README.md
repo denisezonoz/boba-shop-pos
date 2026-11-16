@@ -414,6 +414,25 @@ Manual verification (read-only; no database writes):
 
 ## Configuration
 
+### Weather caching (SCRUM-128)
+
+`GET /weather` reuses successful Open-Meteo results for 10 minutes in server
+memory. Concurrent requests share one refresh. After a provider or response
+validation failure, requests receive the existing weather-unavailable response
+for a 30-second cooldown before another provider call is allowed. Expired data
+is not shown as current weather. Interrupted requests retain the existing 503
+behavior and are not cached.
+
+The cache is separate for each server process and clears on restart. A change
+to the configured restaurant coordinates invalidates the previous cached result
+on the next request; invalid coordinates still fail validation. Environment
+configuration changes normally require restarting the app.
+
+Repeated requests to `/weather` within 10 minutes should reuse the result;
+after expiry, the next request refreshes it. This endpoint does not access or
+modify the database. The kiosk weather box and recommendations share the same
+cached server response without frontend changes.
+
 The app reads `DB_URL`, `DB_USER`, `DB_PASSWORD`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`,
 `DEEPL_AUTH_KEY`, and

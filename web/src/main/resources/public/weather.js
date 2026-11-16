@@ -31,14 +31,17 @@
       current.hidden = false;
       status.textContent = '';
       status.hidden = true;
+      return weather;
     } catch {
       current.hidden = true;
       status.hidden = false;
       status.textContent = 'Weather temporarily unavailable.';
+      return null;
     } finally {
       clearTimeout(timeout);
     }
   }
 
-  loadWeather();
+  // Share this request with the optional menu suggestion (SCRUM-105).
+  window.kioskWeather = loadWeather();
 })();

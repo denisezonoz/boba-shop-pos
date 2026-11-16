@@ -37,17 +37,44 @@ body.kiosk { font-size: 18px; }
 .kiosk .hero-title { font-size: clamp(2.4rem, 6vw, 4.6rem); }
 .kiosk .section-head h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
 
-/* Weather sits in the hero as a small frosted card */
-.kiosk .hero-weather {
-  flex: 0 1 340px;
+/* SCRUM-104: compact weather alongside the header navigation. */
+.kiosk .header-right { flex-wrap: wrap; min-width: 0; }
+.kiosk .header-weather {
+  flex: 0 1 auto;
+  max-width: 100%;
   margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   background: rgba(255, 253, 251, 0.82);
-  backdrop-filter: blur(4px);
+  color: var(--text);
+  gap: 0;
 }
-.kiosk .hero-weather h2 { font-size: 1.1rem; }
+.kiosk .header-weather h2 { margin: 0 0 2px; font-size: 0.8rem; }
+.kiosk .header-weather p,
+.kiosk .header-weather .weather-current { font-size: 0.85rem; overflow-wrap: anywhere; }
+.kiosk .header-weather .weather-current { gap: 6px; }
+.kiosk .header-weather .weather-icon { font-size: 1.25rem; }
+.kiosk .header-weather .weather-temperature { font-size: 1rem; }
 
 /* ---- Menu section ---- */
 .kiosk .kiosk-layout { max-width: 1500px; margin: 0 auto; }
+
+/* Recommended drinks reuse the menu's illustrated, clickable cards. */
+.kiosk .weather-suggestion {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.kiosk .weather-suggestion-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kiosk .weather-suggestion-heading h2 { margin: 0; }
+.kiosk .weather-suggestion-heading button { font-size: 0.95rem; }
 
 /* ---- Category tabs: a quiet text row with a rose underline ---- */
 .kiosk .kiosk-tabs { margin-bottom: 12px; border-bottom: 1px solid var(--border); }

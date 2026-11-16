@@ -70,7 +70,74 @@
 
 ## Sprint Test Plan
 
-> Include the testing approach for the sprint. The sprint test plan also defines the acceptance criteria for each backlog item and is used to evaluate the readiness of a product backlog item for testing.
+### Testing Approach
+
+- **Manual, end-to-end, on the deployed Render app** (plus local for failure simulation). Each feature is tested through the real UI against the real database; the only mocked piece is a deliberately failed/slow external API.
+- **Scope:** the main user-facing flows only: Customer Kiosk ordering, Kitchen Display, Translation, Weather, and Manager Dashboard carryover. Visual polish is spot-checked, not exhaustively tested.
+- **Order:** each backlog item is tested on its own once it is built, then a single cross-feature pass runs (kiosk order → Kitchen Display → manager reports/inventory). SCRUM-33, SCRUM-97, SCRUM-111, and SCRUM-113 are those passes.
+- **Devices:** touch input at kiosk/tablet width first (kiosk and kitchen are touch-first), then keyboard and mouse as the accessibility fallback.
+- **Bugs:** any failure is filed as a GitHub issue. An item is ready for testing once its PR is merged and its acceptance criteria below are observable in the UI.
+- **Pass rule:** an item passes when every row in its criteria is demonstrated. Items that fail are reopened and retested after the fix.
+
+### Acceptance Criteria by SCRUM Item
+
+**Customer Kiosk** (SCRUM-130, 34, 35, 36, 37, 38, 39, 92, 93; end-to-end in SCRUM-33)
+
+| ID | Acceptance criteria (pass = observable behavior) |
+| --- | --- |
+| 130 | `kiosk.html` loads without login and renders the menu from `GET /api/menu` |
+| 34 | Full menu is browsable by category tabs, via touch and keyboard/mouse |
+| 35 | Items can be added, removed, and have quantity changed; cart total updates immediately |
+| 38 | Size/sugar/ice/toppings can be chosen before adding; choices appear in the cart, the order, and the kitchen ticket |
+| 37 | Checkout submits to `POST /api/orders` and the confirmation screen shows items, total, and an order reference |
+| 93 | Payment method (card/cash/gift card) is required at checkout and saved with the order |
+| 36 | A kiosk order is accepted with no `employeeId`; Cashier checkout still works unchanged |
+| 92 | An item marked sold out in the Manager Dashboard is disabled on the kiosk and cannot be added to the cart |
+| 39 | Kiosk looks clearly different from the Cashier Display; targets are large enough to tap; layout holds at kiosk/tablet width |
+| 33 | **Full flow:** menu → customize → cart → checkout → payment → confirmation, with no errors; the order reaches the Kitchen Display and appears in sales reports and inventory |
+
+**Kitchen Display** (SCRUM-133, 24, 25, 26, 94, 95, 96; end-to-end in SCRUM-97)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 133 | Page loads behind the existing login |
+| 24 | Open orders from both Cashier and Kiosk are listed with ticket number, source, time, and customizations |
+| 25 | A new order appears without a manual refresh and is visually distinct from in-progress orders |
+| 94 | Each ticket shows the recipe for its items, matching the customizations |
+| 95 | Each ticket shows a live elapsed timer; orders past the threshold are flagged |
+| 26 | Tapping complete moves/removes the order from the open list (touch only, no keyboard needed) |
+| 96 | Tickets display as a card grid, readable at a distance, with touch-sized controls |
+| 97 | **Full flow:** a Cashier order and a Kiosk order both appear automatically, age, and complete correctly |
+
+**Translation API** (SCRUM-27, 28, 106, 107, 108, 109, 110; end-to-end in SCRUM-111)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 27, 109, 110 | `POST /translate` returns translated text from the real API; the key is in `.env`/Render and not in the repo; the production deployment translates successfully |
+| 28, 108 | Picking a language re-renders menu/UI text without a page reload; the selected language is clearly indicated and the buttons are touch-sized |
+| 106 | Switching back to a language already used is instant and makes no new API call |
+| 107 | With a failed, slow, or rate-limited API (simulated), the kiosk shows English plus a non-blocking error message and ordering still works |
+| 111 | **Full flow:** language selector → translated menu in production, plus the simulated-failure check above |
+
+**Weather API** (SCRUM-100, 101, 102, 103, 104, 105, 128)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 100, 103 | `GET /weather` returns temperature, condition, and icon for the configured location; bad or missing location config returns an error, never the wrong place |
+| 101, 104 | Widget shows temperature, condition, and icon; it fits the site theme at desktop and mobile widths |
+| 102 | If the weather API fails, the page still loads and shows a fallback instead of broken data |
+| 105 | A hot/cold drink-category suggestion appears and can be dismissed without blocking ordering |
+| 128 | Repeated `GET /weather` requests inside the TTL are served from cache (one upstream call) |
+
+**Manager Dashboard carryover** (SCRUM-99, 112, 131; verified in SCRUM-113)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 112 | A manager can add an ingredient; it is usable on menu items and decrements on orders |
+| 131 | A manager can edit an item's ingredients; the change persists and affects the next order's inventory deduction |
+| 99 | Reports generate automatically and still appear in the reports view and the visualization |
+| 113 | The full dashboard works together: view/add/update menu items, add ingredient, reports, and at least one visualization |
+| 132 | Cashier selector sits at the top of the Cashier Display and checkout layout is intact |
 
 ---
 

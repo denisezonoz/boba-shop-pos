@@ -325,6 +325,8 @@ const state = {
   menu: [],
   options: { sweetness: [], iceLevels: [], toppings: [] },
   selectedCategory: 'All',
+  weather: null,
+  weatherSuggestionDismissed: false,
   cart: [], // { drink, sweetness, ice, toppings: [], quantity }
   editing: null, // { drink, line } while the customization sheet is open
   picked: { sweetness: null, ice: null, toppings: new Set() },
@@ -372,6 +374,24 @@ function updateCategoryTabSelection() {
     tab.setAttribute('aria-pressed', String(isSelected));
     tab.classList.toggle('selected', isSelected);
   }
+}
+
+// SCRUM-105: recommend existing categories without implying a drink is served hot.
+function suggestedWeatherCategory(weather, menu) {
+  if (!weather || !Number.isFinite(weather.temperature)) return null;
+  const candidates = weather.temperature >= 80 ? ['Fruit Tea', 'Blended']
+    : weather.temperature <= 60 ? ['Milk Tea'] : ['Matcha Tea'];
+  return candidates.find((category) => menu.some((drink) =>
+    drink.category === category && !drink.soldOut)) || null;
+}
+
+function renderWeatherSuggestion() {
+  const category = suggestedWeatherCategory(state.weather, state.menu);
+  const drink = state.menu.find((item) => item.category === category && !item.soldOut);
+  $('weather-suggestion').hidden = state.weatherSuggestionDismissed || !drink;
+  $('recommended-drinks').replaceChildren();
+  if (!drink || state.weatherSuggestionDismissed) return;
+  $('recommended-drinks').appendChild(createDrinkCard(drink));
 }
 
 // Cup colors for the drink drawing: [flavor word, top layer, bottom layer].
@@ -453,34 +473,39 @@ function renderMenu() {
   const grid = document.createElement('div');
   grid.className = 'menu-grid';
   for (const drink of visibleDrinks) {
-    const item = document.createElement('button');
-    item.type = 'button';
-    const name = document.createElement('span');
-    setTranslatableText(name, drink.name);
-    const price = document.createElement('small');
-    price.textContent = money(drink.price);
-    item.append(name, price);
-    for (const topping of drinkToppings(drink)) item.classList.add(`t-${topping}`);
-    const colors = drinkColors(drink.name);
-    if (colors) {
-      item.style.setProperty('--drink-top', colors.top);
-      item.style.setProperty('--drink-base', colors.base);
-    }
-    if (drink.soldOut) {
-      item.classList.add('sold-out');
-      item.disabled = true;
-      const soldOutBadge = document.createElement('small');
-      soldOutBadge.className = 'sold-out-badge';
-      setTranslatableText(soldOutBadge, 'Sold out');
-      item.appendChild(soldOutBadge);
-      item.setAttribute('aria-label', `${drink.name} is sold out`);
-    } else {
-      item.setAttribute('aria-label', `Customize and add ${drink.name}`);
-      item.onclick = () => openCustomize(drink);
-    }
-    grid.appendChild(item);
+    grid.appendChild(createDrinkCard(drink));
   }
   $('menu').appendChild(grid);
+}
+
+// Keep regular and recommended drinks identical in appearance and behavior.
+function createDrinkCard(drink) {
+  const item = document.createElement('button');
+  item.type = 'button';
+  const name = document.createElement('span');
+  setTranslatableText(name, drink.name);
+  const price = document.createElement('small');
+  price.textContent = money(drink.price);
+  item.append(name, price);
+  for (const topping of drinkToppings(drink)) item.classList.add(`t-${topping}`);
+  const colors = drinkColors(drink.name);
+  if (colors) {
+    item.style.setProperty('--drink-top', colors.top);
+    item.style.setProperty('--drink-base', colors.base);
+  }
+  if (drink.soldOut) {
+    item.classList.add('sold-out');
+    item.disabled = true;
+    const soldOutBadge = document.createElement('small');
+    soldOutBadge.className = 'sold-out-badge';
+    setTranslatableText(soldOutBadge, 'Sold out');
+    item.appendChild(soldOutBadge);
+    item.setAttribute('aria-label', `${drink.name} is sold out`);
+  } else {
+    item.setAttribute('aria-label', `Customize and add ${drink.name}`);
+    item.onclick = () => openCustomize(drink);
+  }
+  return item;
 }
 
 // ---- Customization (SCRUM-38) ----
@@ -838,6 +863,8 @@ function startNewOrder() {
   clearInterval(state.resetTimer);
   state.resetTimer = null;
   state.selectedCategory = 'All';
+  state.weatherSuggestionDismissed = false;
+  renderWeatherSuggestion();
   updateCategoryTabSelection();
   renderMenu();
   showScreen('menu-screen');
@@ -846,6 +873,19 @@ function startNewOrder() {
 // ---- Startup ----
 
 async function init() {
+  $('weather-suggestion-dismiss').onclick = () => {
+    state.weatherSuggestionDismissed = true;
+    renderWeatherSuggestion();
+    $('category-filters').querySelector('.selected')?.focus();
+  };
+  // Weather and menu may finish in either order; neither blocks the other.
+  Promise.resolve(window.kioskWeather).then((weather) => {
+    state.weather = weather;
+    renderWeatherSuggestion();
+  }).catch(() => {
+    state.weather = null;
+    renderWeatherSuggestion();
+  });
   $('add-to-order').onclick = saveCustomization;
   $('cancel-customize').onclick = closeCustomize;
   $('customize').addEventListener('close', () => { state.editing = null; });
@@ -871,6 +911,7 @@ async function init() {
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     renderCategoryTabs();
+    renderWeatherSuggestion();
     renderMenu();
     renderCart();
   } catch (error) {

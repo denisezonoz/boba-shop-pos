@@ -503,7 +503,7 @@ _None yet._
   - Priority: Medium
   - Dependencies: SCRUM-27, SCRUM-28, SCRUM-109, SCRUM-110
   - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
+  - Est. time / Actual time: 1.5h / 1h
   - Acceptance criteria:
     - Translation flow tested end-to-end on the Customer Kiosk (language selector → translated menu/UI text) in production
     - Translation API error-handling fallback (SCRUM-107) verified by simulating a failed/slow API call
@@ -516,10 +516,11 @@ _None yet._
   - Priority: Medium
   - Dependencies: None
   - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
+  - Est. time / Actual time: 0.5h / 0.5h
   - Acceptance criteria:
     - Testing approach and acceptance criteria for each Sprint 2 backlog item are written up
     - Pasted into `sprint2_materials_template.md`'s Sprint Test Plan section
+  - Note: held for Meeting 4 along with the rest of the written materials, rather than assigned for Meeting 2.
 
 ---
 
