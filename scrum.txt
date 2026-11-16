@@ -1,143 +1,196 @@
 TEAM 31 - CSCE 331 PROJECT 3 - ALL SCRUM ITEMS
-As of 2026-11-05 (generated from Jira.csv by generate_scrum_txt.py)
-Format: SCRUM-ID | Title | Assignee | Status | Points | Completed
-  - Epic/group header rows carry "Priority: X" instead of Points/Completed.
+As of 2026-11-16 (generated from Jira.csv by generate_scrum_txt.py)
+Format: SCRUM-ID | Title | Assignee | Status | Points | Completed | Created
+  - Epic/group header rows carry "Priority: X" instead of Points/Completed/Created.
   - Completed is the date (YYYY-MM-DD) Jira recorded the item as Resolved, or "-" if not done yet.
+  - Created is the date (YYYY-MM-DD) Jira recorded the item as added to the backlog.
 
 ==================================================
 SPRINT 1 (ended November 2, 2026)
 ==================================================
 
-SCRUM-40 | User story planning | Denise | Done | 2 pts | 2026-10-30
-SCRUM-41 | GitHub Repo Setup | Elisa | Done | 2 pts | 2026-10-27
-SCRUM-42 | Task Assigning | Denise | Done | 2 pts | 2026-10-30
-SCRUM-43 | Sprint 1 Repo Todo | Elisa | Done | 2 pts | 2026-10-30
-SCRUM-45 | Meeting 1 Documentation | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-46 | Meeting 2 Documentation | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-47 | Meeting 3 Documentation | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-48 | Meeting Scheduling | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-49 | Sprint 2 Planning | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-50 | Everyone updates their Jira statuses and logs time spent | Will | Done | 3 pts | 2026-11-02
-SCRUM-51 | Meeting Documentation in Template | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-52 | Make Base Program Outline | Denise | Done | 3 pts | 2026-10-28
-SCRUM-53 | Deploy Base Website on Render | Denise | Done | 5 pts | 2026-10-28
-SCRUM-54 | Archive Old Code Files | Elisa | Done | 1 pts | 2026-10-28
-SCRUM-55 | Base Portal Hub Deployed | Denise | Done | 3 pts | 2026-10-28
-SCRUM-56 | UI Polishing | Denise | Done | 2 pts | 2026-10-28
-SCRUM-57 | Test Portal Hub | Elisa | Done | 3 pts | 2026-10-30
-SCRUM-58 | Acquire Google OAuth API variables | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-59 | Implement Google OAuth Backend | Elisa | Done | 5 pts | 2026-11-02
-SCRUM-60 | Test Google OAuth | Denise | Done | 3 pts | 2026-11-02
-SCRUM-61 | Implement Google OAuth Frontend | Elisa | Done | 3 pts | 2026-11-02
-SCRUM-62 | Add Editing Items in Current Order | Will | Done | 3 pts | 2026-10-30
-SCRUM-63 | Cashier Frontend Styling | Will | Done | 3 pts | 2026-11-02
-SCRUM-64 | Review existing manager features | Alan | Done | 2 pts | 2026-10-30
-SCRUM-65 | Display Order Summary after Checkout | Will | Done | 2 pts | 2026-11-02
-SCRUM-66 | Build Order Entry UI | Will | Done | 5 pts | 2026-11-02
-SCRUM-67 | Submit Order Action | Andy | Done | 3 pts | 2026-11-02
-SCRUM-68 | Wire Order Submission to Sales Reporting & Inventory | Andy | Done | 5 pts | 2026-11-02
-SCRUM-69 | Review existing cashier features | Will | Done | 2 pts | 2026-10-30
-SCRUM-70 | Menu Item View | Andy | Done | 3 pts | 2026-11-02
-SCRUM-71 | Menu Item Add | Andy | Done | 3 pts | 2026-11-02
-SCRUM-72 | Menu Item Update | Andy | Done | 3 pts | 2026-11-02
-SCRUM-73 | Reports: View Existing Reports | Alan | Done | 3 pts | 2026-11-02
-SCRUM-74 | Reports: Create New Report | Alan | Done | 5 pts | 2026-11-02
-SCRUM-75 | Reports: Visualization | Alan | Done | 5 pts | 2026-11-02
-SCRUM-76 | Jira Board Planning | Elisa | Done | 3 pts | 2026-10-30
-SCRUM-77 | Subtask Assigning | Elisa | Done | 2 pts | 2026-10-30
-SCRUM-79 | Cashier Display PR 1 | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-80 | Google OAuth PR Review | Denise | Done | 1 pts | 2026-11-02
-SCRUM-81 | Session ID fix | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-82 | Allow list fix | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-83 | Profile Feature | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-84 | Update Render env variables | Denise | Done | 1 pts | 2026-11-02
-SCRUM-85 | Add sign-out Capability | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-86 | Retrospective Summary | Andy | Done | 1 pts | 2026-11-02
-SCRUM-87 | Product Backlog | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-88 | Sprint Backlog | Elisa | Done | 1 pts | 2026-11-02
-SCRUM-89 | Burndown Charts | Andy | Done | 1 pts | 2026-11-02
-SCRUM-90 | Sprint Test Plan | Will | Done | 1 pts | 2026-11-02
+SCRUM-40 | User story planning | Denise | Done | 2 pts | 2026-10-30 | 2026-10-27
+SCRUM-41 | GitHub Repo Setup | Elisa | Done | 2 pts | 2026-10-27 | 2026-10-27
+SCRUM-42 | Task Assigning | Denise | Done | 2 pts | 2026-10-30 | 2026-10-27
+SCRUM-43 | Sprint 1 Repo Todo | Elisa | Done | 2 pts | 2026-10-30 | 2026-10-27
+SCRUM-45 | Meeting 1 Documentation | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-27
+SCRUM-46 | Meeting 2 Documentation | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-27
+SCRUM-47 | Meeting 3 Documentation | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-27
+SCRUM-48 | Meeting Scheduling | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-27
+SCRUM-49 | Sprint 2 Planning | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-27
+SCRUM-50 | Everyone updates their Jira statuses and logs time spent | Will | Done | 3 pts | 2026-11-02 | 2026-10-27
+SCRUM-51 | Meeting Documentation in Template | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-27
+SCRUM-52 | Make Base Program Outline | Denise | Done | 3 pts | 2026-10-28 | 2026-10-28
+SCRUM-53 | Deploy Base Website on Render | Denise | Done | 5 pts | 2026-10-28 | 2026-10-28
+SCRUM-54 | Archive Old Code Files | Elisa | Done | 1 pts | 2026-10-28 | 2026-10-28
+SCRUM-55 | Base Portal Hub Deployed | Denise | Done | 3 pts | 2026-10-28 | 2026-10-28
+SCRUM-56 | UI Polishing | Denise | Done | 2 pts | 2026-10-28 | 2026-10-28
+SCRUM-57 | Test Portal Hub | Elisa | Done | 3 pts | 2026-10-30 | 2026-10-28
+SCRUM-58 | Acquire Google OAuth API variables | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-28
+SCRUM-59 | Implement Google OAuth Backend | Elisa | Done | 5 pts | 2026-11-02 | 2026-10-28
+SCRUM-60 | Test Google OAuth | Denise | Done | 3 pts | 2026-11-02 | 2026-10-28
+SCRUM-61 | Implement Google OAuth Frontend | Elisa | Done | 3 pts | 2026-11-02 | 2026-10-28
+SCRUM-62 | Add Editing Items in Current Order | Will | Done | 3 pts | 2026-10-30 | 2026-10-30
+SCRUM-63 | Cashier Frontend Styling | Will | Done | 3 pts | 2026-11-02 | 2026-10-30
+SCRUM-64 | Review existing manager features | Alan | Done | 2 pts | 2026-10-30 | 2026-10-30
+SCRUM-65 | Display Order Summary after Checkout | Will | Done | 2 pts | 2026-11-02 | 2026-10-30
+SCRUM-66 | Build Order Entry UI | Will | Done | 5 pts | 2026-11-02 | 2026-10-30
+SCRUM-67 | Submit Order Action | Andy | Done | 3 pts | 2026-11-02 | 2026-10-30
+SCRUM-68 | Wire Order Submission to Sales Reporting & Inventory | Andy | Done | 5 pts | 2026-11-02 | 2026-10-30
+SCRUM-69 | Review existing cashier features | Will | Done | 2 pts | 2026-10-30 | 2026-10-30
+SCRUM-70 | Menu Item View | Andy | Done | 3 pts | 2026-11-02 | 2026-10-30
+SCRUM-71 | Menu Item Add | Andy | Done | 3 pts | 2026-11-02 | 2026-10-30
+SCRUM-72 | Menu Item Update | Andy | Done | 3 pts | 2026-11-02 | 2026-10-30
+SCRUM-73 | Reports: View Existing Reports | Alan | Done | 3 pts | 2026-11-02 | 2026-10-30
+SCRUM-74 | Reports: Create New Report | Alan | Done | 5 pts | 2026-11-02 | 2026-10-30
+SCRUM-75 | Reports: Visualization | Alan | Done | 5 pts | 2026-11-02 | 2026-10-30
+SCRUM-76 | Jira Board Planning | Elisa | Done | 3 pts | 2026-10-30 | 2026-10-30
+SCRUM-77 | Subtask Assigning | Elisa | Done | 2 pts | 2026-10-30 | 2026-10-30
+SCRUM-79 | Cashier Display PR 1 | Elisa | Done | 1 pts | 2026-11-02 | 2026-10-30
+SCRUM-80 | Google OAuth PR Review | Denise | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-81 | Session ID fix | Elisa | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-82 | Allow list fix | Elisa | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-83 | Profile Feature | Elisa | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-84 | Update Render env variables | Denise | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-85 | Add sign-out Capability | Elisa | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-86 | Retrospective Summary | Andy | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-87 | Product Backlog | Elisa | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-88 | Sprint Backlog | Elisa | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-89 | Burndown Charts | Andy | Done | 1 pts | 2026-11-02 | 2026-11-02
+SCRUM-90 | Sprint Test Plan | Will | Done | 1 pts | 2026-11-02 | 2026-11-02
 
 ==================================================
 SPRINT 2 (due November 16, 2026)
 ==================================================
 
-SCRUM-17 | Kitchen Display | Will | To Do | Priority: Highest
-  SCRUM-24 | List Open Orders from the DB | Will | In Progress | 5 pts | -
-  SCRUM-25 | New Orders Appear Automatically | Will | In Progress | 3 pts | -
-  SCRUM-26 | Mark Order Complete | Will | In Progress | 3 pts | -
-  SCRUM-94 | Recipe per Order | Will | To Do | 3 pts | -
-  SCRUM-95 | Order Timer | Will | To Do | 2 pts | -
-  SCRUM-96 | UI Polishing | Will | To Do | 2 pts | -
-  SCRUM-97 | Test Kitchen Display | Elisa | To Do | 2 pts | -
-  SCRUM-133 | Make Kitchen Display Base Outline | Will | Done | 2 pts | 2026-11-04
+SCRUM-17 | Kitchen Display | Will | Done | Priority: Highest
+  SCRUM-24 | List Open Orders from the DB | Will | Done | 5 pts | 2026-11-06 | 2026-10-27
+  SCRUM-25 | New Orders Appear Automatically | Will | Done | 3 pts | 2026-11-11 | 2026-10-27
+  SCRUM-26 | Mark Order Complete | Will | Done | 3 pts | 2026-11-09 | 2026-10-27
+  SCRUM-94 | Recipe per Order | Will | Done | 3 pts | 2026-11-11 | 2026-11-04
+  SCRUM-95 | Order Timer | Will | Done | 2 pts | 2026-11-09 | 2026-11-04
+  SCRUM-96 | UI Polishing | Will | Done | 2 pts | 2026-11-11 | 2026-11-04
+  SCRUM-97 | Test Kitchen Display | Elisa | Done | 2 pts | 2026-11-12 | 2026-11-04
+  SCRUM-133 | Make Kitchen Display Base Outline | Will | Done | 2 pts | 2026-11-04 | 2026-11-04
 
-SCRUM-19 | API: Translation on Customer Kiosk | Alan | To Do | Priority: Medium
-  SCRUM-27 | Express route calling the translation API | Alan | In Progress | 3 pts | -
-  SCRUM-28 | language selector | Alan | In Progress | 3 pts | -
-  SCRUM-106 | Translation Caching | Alan | To Do | 2 pts | -
-  SCRUM-107 | Translation API Error Handling | Alan | To Do | 2 pts | -
-  SCRUM-108 | Language Selector Visual Design | Alan | Done | 2 pts | 2026-11-05
-  SCRUM-109 | Acquire API credentials | Alan | In Progress | 1 pts | -
-  SCRUM-110 | Add API credentials to Render | Denise | To Do | 1 pts | -
-  SCRUM-111 | Test Translation | Will | To Do | 3 pts | -
+SCRUM-19 | API: Translation on Customer Kiosk | Alan | Done | Priority: Medium
+  SCRUM-27 | Express route calling the translation API | Alan | Done | 3 pts | 2026-11-06 | 2026-10-27
+  SCRUM-28 | language selector | Alan | Done | 3 pts | 2026-11-06 | 2026-10-27
+  SCRUM-106 | Translation Caching | Alan | Done | 2 pts | 2026-11-11 | 2026-11-04
+  SCRUM-107 | Translation API Error Handling | Alan | Done | 2 pts | 2026-11-06 | 2026-11-04
+  SCRUM-108 | Language Selector Visual Design | Alan | Done | 2 pts | 2026-11-06 | 2026-11-04
+  SCRUM-109 | Acquire API credentials | Alan | Done | 1 pts | 2026-11-06 | 2026-11-04
+  SCRUM-110 | Add API credentials to Render | Denise | Done | 1 pts | 2026-11-11 | 2026-11-04
+  SCRUM-111 | Test Translation | Will | Done | 3 pts | 2026-11-13 | 2026-11-04
+  SCRUM-138 | Debugging Translation | Alan | Done | 2 pts | 2026-11-11 | 2026-11-11
+  SCRUM-139 | Full Translation Done on Customer Kiosk | Alan | Done | 2 pts | 2026-11-11 | 2026-11-11
 
-SCRUM-20 | API: Weather display | Alan | To Do | Priority: Medium
-  SCRUM-100 | Weather Endpoint: Get /weather | Andy | In Progress | 2 pts | -
-  SCRUM-101 | Weather Display UI | Andy | In Progress | 2 pts | -
-  SCRUM-102 | Weather API Error Handling | Andy | To Do | 1 pts | -
-  SCRUM-103 | Weather Location Setting | Andy | In Progress | 2 pts | -
-  SCRUM-104 | Weather Display Visual Design | Andy | To Do | 2 pts | -
-  SCRUM-105 | Weather-Based Menu Suggestion (Optional) | Andy | To Do | 3 pts | -
-  SCRUM-128 | Weather Caching / Rate-Limit Handling | Andy | To Do | 3 pts | -
+SCRUM-20 | API: Weather display | Alan | Done | Priority: Medium
+  SCRUM-100 | Weather Endpoint: Get /weather | Andy | Done | 2 pts | 2026-11-09 | 2026-11-04
+  SCRUM-101 | Weather Display UI | Andy | Done | 2 pts | 2026-11-09 | 2026-11-04
+  SCRUM-102 | Weather API Error Handling | Andy | Done | 1 pts | 2026-11-09 | 2026-11-04
+  SCRUM-103 | Weather Location Setting | Andy | Done | 2 pts | 2026-11-09 | 2026-11-04
+  SCRUM-104 | Weather Display Visual Design | Andy | Done | 2 pts | 2026-11-15 | 2026-11-04
+  SCRUM-105 | Weather-Based Menu Suggestion (Optional) | Andy | Done | 3 pts | 2026-11-15 | 2026-11-04
+  SCRUM-128 | Weather Caching / Rate-Limit Handling | Andy | Done | 3 pts | 2026-11-15 | 2026-11-04
 
-SCRUM-31 | Customer Kiosk | Denise | To Do | Priority: Highest
-  SCRUM-33 | Kiosk Testing | Andy | To Do | 2 pts | -
-  SCRUM-34 | Menu screen: category tabs + drink cards with name, price, image | Elisa | In Progress | 3 pts | -
-  SCRUM-35 | Cart: add, remove, and edit items; running total | Elisa | To Do | 5 pts | -
-  SCRUM-36 | Order Attribution for Kiosk | Elisa | In Progress | 3 pts | -
-  SCRUM-37 | Checkout + confirmation screen with order number | Denise | To Do | 5 pts | -
-  SCRUM-38 | Customization screen | Denise | To Do | 3 pts | -
-  SCRUM-39 | Kiosk visual design | Denise | To Do | 3 pts | -
-  SCRUM-92 | Sold-Out Feature | Elisa | To Do | 3 pts | -
-  SCRUM-93 | Payment Selection Feature | Denise | To Do | 3 pts | -
-  SCRUM-129 | Review Past Features | Denise | Done | 1 pts | 2026-11-04
-  SCRUM-130 | Make Base Customer Kiosk Screen | Elisa | Done | 3 pts | 2026-11-05
+SCRUM-31 | Customer Kiosk | Denise | Done | Priority: Highest
+  SCRUM-33 | Kiosk Testing | Andy | Done | 2 pts | 2026-11-12 | 2026-10-27
+  SCRUM-34 | Menu screen: category tabs + drink cards with name, price, image | Elisa | Done | 3 pts | 2026-11-05 | 2026-10-27
+  SCRUM-35 | Cart: add, remove, and edit items; running total | Elisa | Done | 5 pts | 2026-11-06 | 2026-10-27
+  SCRUM-36 | Order Attribution for Kiosk | Elisa | Done | 3 pts | 2026-11-09 | 2026-10-27
+  SCRUM-37 | Checkout + confirmation screen with order number | Denise | Done | 5 pts | 2026-11-10 | 2026-10-27
+  SCRUM-38 | Customization screen | Denise | Done | 3 pts | 2026-11-10 | 2026-10-27
+  SCRUM-39 | Kiosk visual design | Denise | Done | 3 pts | 2026-11-10 | 2026-10-27
+  SCRUM-92 | Sold-Out Feature | Elisa | Done | 3 pts | 2026-11-09 | 2026-11-04
+  SCRUM-93 | Payment Selection Feature | Denise | Done | 3 pts | 2026-11-10 | 2026-11-04
+  SCRUM-129 | Review Past Features | Denise | Done | 1 pts | 2026-11-04 | 2026-11-04
+  SCRUM-130 | Make Base Customer Kiosk Screen | Elisa | Done | 3 pts | 2026-11-05 | 2026-11-04
+  SCRUM-135 | Tip Feature | Denise | Done | 1 pts | 2026-11-11 | 2026-11-11
+  SCRUM-136 | Re-styling with Images | Denise | Done | 3 pts | 2026-11-11 | 2026-11-11
+  SCRUM-137 | Tax Feature | Elisa | Done | 1 pts | 2026-11-11 | 2026-11-11
+  SCRUM-181 | Add Drink Description to Ordering Card | Elisa | Done | 1 pts | 2026-11-11 | 2026-11-11
+  SCRUM-182 | Change Order Number Generation | Elisa | Done | 1 pts | 2026-11-11 | 2026-11-11
 
-SCRUM-98 | Carryover Sprint 1 | Elisa | To Do | Priority: Highest
-  SCRUM-99 | Manager Reports auto-generate | Alan | Done | 3 pts | 2026-11-05
-  SCRUM-112 | Add Ingredient in Manager Dashboard | Andy | Done | 3 pts | 2026-11-04
-  SCRUM-113 | Verify Manager Dashboard is Complete | Denise | In Progress | 2 pts | -
-  SCRUM-131 | Edit Ingredient in Existing Item in Manager Dashboard | Andy | Done | 2 pts | 2026-11-04
-  SCRUM-132 | Move Cashier Selector Drop-Down list to Top of Screen | Will | Done | 1 pts | 2026-11-04
+SCRUM-98 | Carryover Sprint 1 | Elisa | Done | Priority: Highest
+  SCRUM-99 | Manager Reports auto-generate | Alan | Done | 3 pts | 2026-11-05 | 2026-11-04
+  SCRUM-112 | Add Ingredient in Manager Dashboard | Andy | Done | 3 pts | 2026-11-04 | 2026-11-04
+  SCRUM-113 | Verify Manager Dashboard is Complete | Denise | Done | 2 pts | 2026-11-06 | 2026-11-04
+  SCRUM-131 | Edit Ingredient in Existing Item in Manager Dashboard | Andy | Done | 2 pts | 2026-11-04 | 2026-11-04
+  SCRUM-132 | Move Cashier Selector Drop-Down list to Top of Screen | Will | Done | 1 pts | 2026-11-04 | 2026-11-04
 
-SCRUM-114 | PR Reviews | Elisa | To Do | Priority: Medium
-  SCRUM-115 | Manager Dashboard PR Review | Elisa | Done | 1 pts | 2026-11-05
-  SCRUM-116 | Customer Kiosk PR Review | Andy | To Do | 1 pts | -
-  SCRUM-117 | Weather API PR Review | Elisa | To Do | 1 pts | -
-  SCRUM-118 | Translation API PR Review | Denise | To Do | 1 pts | -
+SCRUM-114 | PR Reviews | Elisa | Done | Priority: Medium
+  SCRUM-115 | Manager Dashboard PR Review | Elisa | Done | 1 pts | 2026-11-05 | 2026-11-04
+  SCRUM-116 | Customer Kiosk PR Review | Andy | Done | 1 pts | 2026-11-12 | 2026-11-04
+  SCRUM-117 | Weather API PR Review | Elisa | Done | 1 pts | 2026-11-12 | 2026-11-04
+  SCRUM-118 | Translation API PR Review | Denise | Done | 1 pts | 2026-11-12 | 2026-11-04
 
-SCRUM-119 | Written Materials | Elisa | To Do | Priority: Medium
-  SCRUM-120 | Meeting 1 Materials | Elisa | Done | 1 pts | 2026-11-05
-  SCRUM-121 | Meeting 2 Materials | Elisa | In Progress | 1 pts | -
-  SCRUM-122 | Meeting 3 Materials | Elisa | To Do | 1 pts | -
-  SCRUM-123 | Retrospective Summary | Andy | To Do | 1 pts | -
-  SCRUM-124 | Product Backlog | Denise | To Do | 1 pts | -
-  SCRUM-125 | Sprint Backlog | Denise | To Do | 1 pts | -
-  SCRUM-126 | Burndown Charts | Andy | In Progress | 1 pts | -
-  SCRUM-127 | Sprint Test Plan | Will | To Do | 1 pts | -
-  SCRUM-134 | Sprint2 TODO in Repo | Elisa | Done | 2 pts | 2026-11-05
+SCRUM-119 | Written Materials | Elisa | Done | Priority: Medium
+  SCRUM-120 | Meeting 1 Materials | Elisa | Done | 1 pts | 2026-11-05 | 2026-11-04
+  SCRUM-121 | Meeting 2 Materials | Elisa | Done | 1 pts | 2026-11-09 | 2026-11-04
+  SCRUM-122 | Meeting 3 Materials | Elisa | Done | 1 pts | 2026-11-11 | 2026-11-04
+  SCRUM-123 | Retrospective Summary | Andy | Done | 1 pts | 2026-11-16 | 2026-11-04
+  SCRUM-124 | Product Backlog | Denise | Done | 1 pts | 2026-11-16 | 2026-11-04
+  SCRUM-125 | Sprint Backlog | Denise | Done | 1 pts | 2026-11-16 | 2026-11-04
+  SCRUM-126 | Burndown Charts | Elisa | Done | 1 pts | 2026-11-16 | 2026-11-04
+  SCRUM-127 | Sprint Test Plan | Will | Done | 1 pts | 2026-11-13 | 2026-11-04
+  SCRUM-134 | Sprint2 TODO in Repo | Elisa | Done | 2 pts | 2026-11-05 | 2026-11-04
+  SCRUM-184 | Meeting 4 Materials | Elisa | Done | 1 pts | 2026-11-12 | 2026-11-12
 
 ==================================================
 SPRINT 3 (due November 30, 2026)
 ==================================================
 
 SCRUM-21 | API: AI chatbot for menu help and ordering | Elisa | To Do | Priority: Medium
-  (no subtasks yet)
+  SCRUM-143 | Acquire AI API Credentials | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-144 | Add API Credentials to Render | Denise | To Do | 1 pts | - | 2026-11-11
+  SCRUM-145 | Chatbot Endpoint / AI API Integration | Elisa | To Do | 3 pts | - | 2026-11-11
+  SCRUM-146 | Chatbot Rate Limiting | Elisa | To Do | 2 pts | - | 2026-11-11
+  SCRUM-147 | Menu / Shop Info Integration | Elisa | To Do | 3 pts | - | 2026-11-11
+  SCRUM-148 | Drink Recommendation Testing | Elisa | To Do | 2 pts | - | 2026-11-11
+  SCRUM-149 | Customer Help via Chatbot | Elisa | To Do | 2 pts | - | 2026-11-11
 
-SCRUM-22 | Accessibility | Will | To Do | Priority: Medium
-  (no subtasks yet)
+SCRUM-22 | Accessibility | Andy | To Do | Priority: Medium
+  SCRUM-150 | Shift-Tab Navigation | Andy | To Do | 2 pts | - | 2026-11-11
+  SCRUM-151 | High Contrast Mode | Alan | To Do | 2 pts | - | 2026-11-11
+  SCRUM-152 | Zoom / Text & Ordering Enlargement | Andy | To Do | 2 pts | - | 2026-11-11
+  SCRUM-153 | Audio Description of Text | Alan | To Do | 3 pts | - | 2026-11-11
+  SCRUM-154 | Test Shift-Tab Navigation | Alan | To Do | 1 pts | - | 2026-11-11
+  SCRUM-155 | Test High-Contrast Mode | Andy | To Do | 1 pts | - | 2026-11-11
+  SCRUM-156 | Test Zoom / Text & Ordering Enlargement | Alan | To Do | 1 pts | - | 2026-11-11
+  SCRUM-157 | Test Audio Description of Text | Andy | To Do | 1 pts | - | 2026-11-11
+  SCRUM-158 | Run Accessibility Checker | Andy | To Do | 1 pts | - | 2026-11-11
 
-SCRUM-91 | Above-and-Beyond Loyalty Program | Elisa | To Do | Priority: Medium
+SCRUM-91 | Loyalty Program (Above-and-Beyond) | Denise | To Do | Priority: Medium
+  SCRUM-159 | Connect with Google OAuth | Denise | To Do | 2 pts | - | 2026-11-11
+  SCRUM-160 | Loyalty Points System Design | Denise | To Do | 2 pts | - | 2026-11-11
+  SCRUM-161 | Loyalty Points Redemption | Denise | To Do | 3 pts | - | 2026-11-11
+  SCRUM-162 | Loyalty Gamification | Denise | To Do | 3 pts | - | 2026-11-11
+  SCRUM-163 | Loyalty Program Styling | Denise | To Do | 2 pts | - | 2026-11-11
+
+SCRUM-140 | Pending Orders Display (Above-and-Beyond) | Will | To Do | Priority: Medium
+  SCRUM-164 | Pending Orders Queue Display | Will | To Do | 3 pts | - | 2026-11-11
+  SCRUM-165 | Order Number + Completion Notice | Will | To Do | 2 pts | - | 2026-11-11
+  SCRUM-166 | Pending Orders Display Styling | Will | To Do | 2 pts | - | 2026-11-11
+
+SCRUM-141 | PR Reviews | Elisa | To Do | Priority: Medium
+  SCRUM-167 | Loyalty Program PR Reviews | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-168 | AI Chatbot PR Review | Denise | To Do | 1 pts | - | 2026-11-11
+  SCRUM-169 | Accessibility PR Review | Will | To Do | 1 pts | - | 2026-11-11
+  SCRUM-170 | Pending Orders Display Pr Review | Andy | To Do | 1 pts | - | 2026-11-11
+
+SCRUM-142 | Written Materials | Elisa | To Do | Priority: Medium
+  SCRUM-171 | Meeting 1 Materials | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-172 | Meeting 2 Materials | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-173 | Meeting 3 Materials | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-174 | Retrospective Summary | Andy | To Do | 1 pts | - | 2026-11-11
+  SCRUM-175 | Product Backlog | Denise | To Do | 1 pts | - | 2026-11-11
+  SCRUM-176 | Sprint Backlog | Denise | To Do | 1 pts | - | 2026-11-11
+  SCRUM-177 | Burndown Charts | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-178 | Sprint Test Plan | Will | To Do | 1 pts | - | 2026-11-11
+  SCRUM-179 | Meeting 4 Materials | Elisa | To Do | 1 pts | - | 2026-11-11
+  SCRUM-180 | Sprint 3 TODO in repo | Elisa | To Do | 1 pts | - | 2026-11-11
+
+SCRUM-183 | Meeting 4 Materials | Elisa | Idea | Priority: Medium
   (no subtasks yet)
 
