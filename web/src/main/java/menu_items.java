@@ -36,6 +36,11 @@ public final class menu_items {
      * Inventory names of the drink's recipe ingredients, in item id order.
      */
     private final List<String> ingredients;
+    /**
+     * The drink's recipe ingredients (tea/coffee/matcha base, milk, etc.), comma-separated
+     * and excluding packaging supplies; empty when the drink has no recipe on file.
+     */
+    private final String description;
 
     /**
      * Creates a menu item record.
@@ -47,11 +52,11 @@ public final class menu_items {
      * @param soldOut whether the drink is marked sold out
      */
     public menu_items(int id, String name, String category, BigDecimal price, boolean soldOut) {
-        this(id, name, category, price, soldOut, List.of());
+        this(id, name, category, price, soldOut, List.of(), "");
     }
 
     /**
-     * Creates a menu item record with its recipe ingredients.
+     * Creates a menu item record with its recipe ingredients and description (SCRUM-181).
      *
      * @param id drink id
      * @param name drink name
@@ -59,15 +64,17 @@ public final class menu_items {
      * @param price drink price
      * @param soldOut whether the drink is marked sold out
      * @param ingredients inventory names of the drink's recipe ingredients
+     * @param description the drink's recipe ingredients, comma-separated
      */
     public menu_items(int id, String name, String category, BigDecimal price, boolean soldOut,
-                      List<String> ingredients) {
+                       List<String> ingredients, String description) {
         this.id = id;
         this.name = name;
         this.category = category;
         this.price = price;
         this.soldOut = soldOut;
         this.ingredients = List.copyOf(ingredients);
+        this.description = description == null ? "" : description;
     }
 
     /**
@@ -123,5 +130,15 @@ public final class menu_items {
      */
     public List<String> getIngredients() {
         return ingredients;
+    }
+
+    /**
+     * Returns the drink's recipe ingredients (tea/coffee/matcha base, milk, etc.), so
+     * the Customer Kiosk can show what's actually in a drink before it's ordered (SCRUM-181).
+     *
+     * @return comma-separated ingredient names, excluding packaging supplies; empty if none on file
+     */
+    public String getDescription() {
+        return description;
     }
 }

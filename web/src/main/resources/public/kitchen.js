@@ -2,10 +2,11 @@
 // Tickets come from GET /api/kitchen/orders (SCRUM-24). Orders from the Cashier Display
 // and the Customer Kiosk both appear; each ticket shows its source. Active tickets
 // have a Complete Order button that moves them to Completed (SCRUM-26) and a live
-// wait timer that turns yellow, then red, as the order ages (SCRUM-95). New orders
-// appear on their own, highlighted as NEW, through a live server connection (SCRUM-25).
-// Each drink on a ticket is a card that opens its recipe with the order's customizations
-// (SCRUM-94; recipes are in kitchen-recipes.js).
+// wait timer that turns yellow, then red, as the order ages (SCRUM-95). The ticket
+// number shown is the short, per-day number (SCRUM-182), not the internal order id.
+// New orders appear on their own, highlighted as NEW, through a live server connection
+// (SCRUM-25). Each drink on a ticket is a card that opens its recipe with the order's
+// customizations (SCRUM-94; recipes are in kitchen-recipes.js).
 
 const TICKETS_PER_PAGE = 8;
 
@@ -371,9 +372,11 @@ function renderTicket(order) {
   card.dataset.orderId = order.orderId;
 
   // A div, not <header>: style.css gives every <header> the page's gradient bar.
+  // dailyNumber is the short, easy-to-remember ticket number (SCRUM-182); orderId is
+  // only an internal fallback for historical orders placed before it existed.
   const header = element('div', 'ticket-header');
   header.append(
-    element('h2', 'ticket-number', `#${order.orderId}`),
+    element('h2', 'ticket-number', `#${order.dailyNumber ?? order.orderId}`),
     element('span', `ticket-source ${order.source}`, SOURCE_LABELS[order.source] || order.source),
     timeElement('ticket-time', placedAt(order)),
   );
@@ -415,7 +418,7 @@ function renderCompleteButton(order) {
   const actions = element('div', 'ticket-actions');
   const button = element('button', 'ticket-complete', 'Complete Order');
   button.type = 'button';
-  button.setAttribute('aria-label', `Complete order ${order.orderId}`);
+  button.setAttribute('aria-label', `Complete order ${order.dailyNumber ?? order.orderId}`);
   const errorLine = element('p', 'status error ticket-error');
   errorLine.setAttribute('role', 'alert');
   button.onclick = () => completeOrder(order, button, errorLine);

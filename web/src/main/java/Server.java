@@ -91,6 +91,14 @@ public final class Server {
     /** Largest tip that fits sales_history.tip_amount NUMERIC(5,2). */
     private static final BigDecimal MAX_TIP = new BigDecimal("999.99");
 
+    /**
+     * Sales tax rate applied to kiosk orders (SCRUM-137): Texas state (6.25%) plus the
+     * College Station local rate (1.75%). Computed server-side from the drink/topping
+     * prices looked up above, never trusted from the browser. Cashier orders are
+     * unaffected — out of this ticket's scope, same as tipping.
+     */
+    private static final BigDecimal TAX_RATE = new BigDecimal("0.0825");
+
     /** Payment methods a customer can choose at checkout (SCRUM-93). */
     private static final Set<String> PAYMENT_METHODS = Set.of("card", "cash", "gift_card");
 
@@ -669,10 +677,23 @@ public final class Server {
                         toppingIds, drinkPrice, prices));
             }
 
-            int orderId = db.insertOrder(request.employeeId(), source, paymentMethod, tipAmount, sales);
-            ctx.status(201).json(Map.of("orderId", orderId));
+            // Tax applies to kiosk self-checkout only (cashier is out of this ticket's scope,
+            // same as tipping); subtotal is the server-computed drink + topping total.
+            BigDecimal taxAmount = BigDecimal.ZERO;
+            if (source.equals("kiosk")) {
+                BigDecimal subtotal = BigDecimal.ZERO;
+                for (database.SaleItem sale : sales) {
+                    subtotal = subtotal.add(sale.getDrinkPrice()).add(sale.getToppingTotal());
+                }
+                taxAmount = subtotal.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
+            }
+
+            database.CreatedOrder created = db.insertOrder(
+                    request.employeeId(), source, paymentMethod, tipAmount, taxAmount, sales);
+            ctx.status(201).json(Map.of(
+                    "orderId", created.orderId(), "orderNumber", created.dailyNumber(), "taxAmount", taxAmount));
             // The order is committed; open Kitchen Displays reload and show it (SCRUM-25).
-            KitchenEvents.orderCreated(orderId, source);
+            KitchenEvents.orderCreated(created.orderId(), source);
         });
     }
 

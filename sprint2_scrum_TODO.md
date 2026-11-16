@@ -8,12 +8,12 @@ Due: Nov 16, 2026
 
 | Person | Story Points |
 | --- | --- |
-| Elisa | 27 |
-| Denise | 21 |
+| Elisa | 31 |
+| Denise | 25 |
 | Will | 25 |
 | Andy | 24 |
-| Alan | 16 |
-| **Total** | **113** |
+| Alan | 20 |
+| **Total** | **125** |
 
 ---
 
@@ -21,44 +21,7 @@ Due: Nov 16, 2026
 
 ### Backlog
 
-**SCRUM-17 — Kitchen Display**
-
-- **SCRUM-97 — Test Kitchen Display**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-24, SCRUM-25, SCRUM-26, SCRUM-94, SCRUM-95, SCRUM-96
-  - Story points: 2
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Verified a submitted order from both the Cashier Display and Customer Kiosk shows up on the Kitchen Display without a manual refresh
-    - Verified marking an order complete removes/separates it correctly, and that recipe details and the aging/timer indicator render correctly
-    - Checked on touch input (familiar end user, touch-first screen) and at pseudo-private/behind-the-counter screen width
-    - Any bugs found are filed as GitHub issues
-
-**SCRUM-114 — PR Reviews**
-
-- **SCRUM-117 — Weather API PR Review**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-100, SCRUM-101, SCRUM-102, SCRUM-103, SCRUM-104, SCRUM-105
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - PR reviewed against the Weather Forecast subtasks' acceptance criteria
-    - Comments/change requests left, or PR approved and merged
-
-**SCRUM-119 — Written Materials**
-
-- **SCRUM-126 — Burndown Charts**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
-    - Product burndown chart (ideal + actual) generated and pasted in
-  - Note: held for Meeting 4 (the sprint's written-materials meeting) rather than assigned for Meeting 2 — needs the fullest possible data series, so it's pasted in at the very end alongside the rest of the written materials. Reassigned from Andy to Elisa on 2026-11-10.
+_None yet._
 
 ### Done by Meeting 1
 
@@ -174,6 +137,28 @@ Due: Nov 16, 2026
     - Sold-out items can't be added to the cart
   - Note: added an explicit `drink.sold_out` column (manual manager toggle, independent of inventory stock — stock is only ever consulted at checkout, not for menu visibility). Manager Dashboard's menu table gained a Status column and a "Mark sold out"/"Mark available" toggle button (`PATCH /api/menu/{id}/sold-out`). Kiosk's `renderMenu()` disables and badges sold-out items, and `addToCart()` guards against them as defense in depth. Cashier is intentionally unaffected — out of this ticket's scope.
 
+- **SCRUM-181 — Add Drink Description to Ordering Card**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-38 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Each ordering card on the Customer Kiosk lists what's actually in the drink — tea/coffee/matcha base, milk type, and toppings — not just the drink name
+    - Description stays legible at a glance
+  - Note: this is a Customer Kiosk feature, not Kitchen Display — first implemented against the wrong screen and reverted, then redone here. `menu_items`/`GET /api/menu` gained a `description` field (a scalar subquery over `drink_ingredient`/`inventory`, excluding packaging supplies — no join fan-out, unlike the existing `hasPearls` flag's own EXISTS subquery this sits beside). The customization sheet (SCRUM-38), the kiosk's actual "ordering card," shows it under the drink name; toppings were already shown there via the existing sweetness/ice/topping chips.
+
+- **SCRUM-137 — Tax Calculation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-37 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Checkout screen calculates and displays tax on the order subtotal
+    - Submitted order total (sent to `POST /api/orders`) reflects tax, not just the item subtotal
+  - Note: tax is computed server-side (`Server.TAX_RATE`, 8.25% — Texas state + College Station local) from the server-trusted drink/topping prices, never from client input, for kiosk orders only (cashier out of scope, same as tipping). Stored in a new `sales_history.tax_amount` column (migration: `sql_scripts/add_order_tax.sql`), on the order's first row only, same pattern as `tip_amount`. `POST /api/orders` returns the authoritative `taxAmount` so the confirmation screen matches what was recorded; the checkout screen shows a client-side estimate (same rate) before submission.
+
 **SCRUM-119 — Written Materials**
 
 - **SCRUM-122 — Meeting 3 Materials**
@@ -187,7 +172,65 @@ Due: Nov 16, 2026
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-17 — Kitchen Display**
+
+- **SCRUM-182 — Change Order Number Generation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Order numbers shown to customers and on Kitchen Display tickets start at 1 for the first order of the business day and increment by 1 from there, instead of the current long, hard-to-remember number
+    - Numbers reset at the start of each business day
+    - No gaps or collisions across concurrent Cashier and Kiosk order submissions
+  - Note: `orders.order_id` stays the real, never-reused primary/join key — it's still what `/api/kitchen/orders/{id}/complete` and `sales_history.order_id` use internally. A new `orders.daily_number` column (migration: `sql_scripts/add_daily_order_number.sql`) is the short number actually shown; it's computed atomically per order inside the existing checkout transaction via an upsert on a new `daily_order_counter(business_date, next_number)` table (`INSERT ... ON CONFLICT (business_date) DO UPDATE SET next_number = next_number + 1 RETURNING next_number`), so concurrent Cashier and Kiosk checkouts can't collide and a new date starts back at 1 on its own — no separate reset job needed. `database.insertOrder` now returns a `CreatedOrder(orderId, dailyNumber)`; `POST /api/orders` returns both as `orderId` and `orderNumber`. Kitchen Display, Kiosk confirmation, and Cashier checkout summary all show `dailyNumber` (falling back to `orderId` for historical orders placed before this existed) so the number told to a customer matches the ticket.
+
+- **SCRUM-97 — Test Kitchen Display**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-24, SCRUM-25, SCRUM-26, SCRUM-94, SCRUM-95, SCRUM-96
+  - Story points: 2
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Verified a submitted order from both the Cashier Display and Customer Kiosk shows up on the Kitchen Display without a manual refresh
+    - Verified marking an order complete removes/separates it correctly, and that recipe details and the aging/timer indicator render correctly
+    - Checked on touch input (familiar end user, touch-first screen) and at pseudo-private/behind-the-counter screen width
+    - Any bugs found are filed as GitHub issues
+
+**SCRUM-114 — PR Reviews**
+
+- **SCRUM-117 — Weather API PR Review**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-100, SCRUM-101, SCRUM-102, SCRUM-103, SCRUM-104, SCRUM-105
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - PR reviewed against the Weather Forecast subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-184 — Meeting 4 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-122 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Meeting 4's agenda, minutes, and task assignment table are written up in `sprint2_materials_template.md`
+
+- **SCRUM-126 — Burndown Charts**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Sprint burndown chart (ideal + actual, remaining story points, at least 5 data points) generated and pasted in
+    - Product burndown chart (ideal + actual) generated and pasted in
+  - Note: reassigned from Andy to Elisa on 2026-11-10.
 
 ---
 
@@ -195,42 +238,7 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-114 — PR Reviews**
-
-- **SCRUM-118 — Translation API PR Review**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-27, SCRUM-28, SCRUM-106, SCRUM-107, SCRUM-108, SCRUM-109, SCRUM-110, SCRUM-111
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - PR reviewed against the Machine Translation subtasks' acceptance criteria
-    - Comments/change requests left, or PR approved and merged
-
-**SCRUM-119 — Written Materials**
-
-- **SCRUM-124 — Product Backlog**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Product backlog table (id, description, priority, dependencies, story points, status) is current as of the end of the sprint
-    - Pasted into `sprint2_materials_template.md`'s Product Backlog section as a real table, not a screenshot
-  - Note: held for Meeting 4 along with the rest of the written materials — needs the sprint's final state, so it's not assigned until then.
-
-- **SCRUM-125 — Sprint Backlog**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-124
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Sprint backlog table (story points, assignee, actual time spent, status) is current as of the end of the sprint
-    - Includes the per-member completed-story-points summary table
-    - Pasted into `sprint2_materials_template.md`'s Sprint Backlog section as a real table, not a screenshot
-  - Note: held for Meeting 4 along with the rest of the written materials — needs the sprint's final state, so it's not assigned until then.
+_None yet._
 
 ### Done by Meeting 1
 
@@ -308,6 +316,16 @@ _None yet._
     - Customer can choose a payment method (e.g. card, cash, gift card) as part of checkout
     - Selected payment method is recorded with the submitted order
 
+- **SCRUM-135 — Tip Calculation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-37 ✅ done
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Customer can optionally add a tip as part of checkout
+    - Submitted order total (sent to `POST /api/orders`) reflects the tip, not just the item subtotal
+
 **SCRUM-19 — API: Translation on Customer Kiosk**
 
 - **SCRUM-110 — Add API credentials to Render**
@@ -322,7 +340,52 @@ _None yet._
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-136 — Re-styling with Images**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-39 ✅ done
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Menu/cart items are re-styled with images so customers can visually identify items at a glance
+    - Styling is consistent with the kiosk's overall visual design (SCRUM-39)
+
+**SCRUM-114 — PR Reviews**
+
+- **SCRUM-118 — Translation API PR Review**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27, SCRUM-28, SCRUM-106, SCRUM-107, SCRUM-108, SCRUM-109, SCRUM-110, SCRUM-111
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - PR reviewed against the Machine Translation subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-124 — Product Backlog**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Product backlog table (id, description, priority, dependencies, story points, status) is current as of the end of the sprint
+    - Pasted into `sprint2_materials_template.md`'s Product Backlog section as a real table, not a screenshot
+
+- **SCRUM-125 — Sprint Backlog**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-124
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Sprint backlog table (story points, assignee, actual time spent, status) is current as of the end of the sprint
+    - Includes the per-member completed-story-points summary table
+    - Pasted into `sprint2_materials_template.md`'s Sprint Backlog section as a real table, not a screenshot
 
 ---
 
@@ -330,7 +393,7 @@ _None yet._
 
 ### Backlog
 
-N/A
+_None yet._
 
 ### Done by Meeting 1
 
@@ -465,77 +528,7 @@ N/A
 
 ### Backlog
 
-**SCRUM-31 — Customer Kiosk**
-
-- **SCRUM-33 — Kiosk Testing**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-129, SCRUM-130, SCRUM-34, SCRUM-35, SCRUM-36, SCRUM-37, SCRUM-38, SCRUM-39, SCRUM-92, SCRUM-93
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Full kiosk order flow tested end-to-end: browse menu → customize → cart → checkout → payment selection → confirmation
-    - Sold-out items verified unselectable; submitted order verified to show up correctly on the Kitchen Display and affect sales reporting/inventory
-    - Checked on touch input and at large public kiosk widths; keyboard-and-mouse accessibility path also checked
-    - Any bugs found are filed as GitHub issues
-
-**SCRUM-20 — API: Weather display**
-
-- **SCRUM-104 — Weather Display Visual Design**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-101
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Weather widget uses condition-appropriate icons (sunny, rainy, cloudy, etc.), not just text
-    - Widget's theme/spacing matches the rest of the site and doesn't crowd the page it's placed on
-    - Layout checked at desktop and mobile widths
-
-- **SCRUM-105 — Weather-Based Menu Suggestion**
-  - Status: [ ] To Do
-  - Priority: Low
-  - Dependencies: SCRUM-100, SCRUM-34 (needs menu data to suggest from)
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Based on current conditions (e.g. hot vs. cold), the UI suggests a relevant drink category (e.g. iced drinks when hot, hot drinks when cold)
-    - Suggestion is clearly optional/dismissible and never blocks ordering
-
-- **SCRUM-128 — Weather Caching / Rate-Limit Handling**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-100
-  - Story points: 3
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - `GET /weather` responses are cached server-side for a short TTL (e.g. 10-15 min) instead of calling the external API on every request
-    - Repeated requests within the TTL window are served from cache, keeping usage well under the external API's rate limit
-
-**SCRUM-114 — PR Reviews**
-
-- **SCRUM-116 — Customer Kiosk PR Review**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-129, SCRUM-130, SCRUM-34, SCRUM-35, SCRUM-36, SCRUM-37, SCRUM-38, SCRUM-39, SCRUM-92, SCRUM-93
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - PR reviewed against the Customer Kiosk subtasks' acceptance criteria
-    - Comments/change requests left, or PR approved and merged
-
-**SCRUM-119 — Written Materials**
-
-- **SCRUM-123 — Retrospective Summary**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
-    - Pasted into `sprint2_materials_template.md`'s Retrospective Summary section
-  - Note: held for Meeting 4 — a sprint retrospective needs the sprint's actual end state, so it's written up then along with the rest of the written materials.
+_None yet._
 
 ### Done by Meeting 1
 
@@ -611,9 +604,78 @@ N/A
     - Wrong/missing location config fails gracefully instead of silently showing weather for the wrong place
   - Note: `RESTAURANT_LATITUDE`/`RESTAURANT_LONGITUDE` constants replaced with `WEATHER_LATITUDE`/`WEATHER_LONGITUDE` env vars (documented in `.env.example`); `WeatherService.endpointForLocation()` validates both are finite and in-range before building the request, otherwise throws so `/weather` returns its existing 502 fallback — never substitutes a different location. Done alongside SCRUM-102 in the same PR (#22).
 
+**SCRUM-31 — Customer Kiosk**
+
+- **SCRUM-33 — Kiosk Testing**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-129, SCRUM-130, SCRUM-34, SCRUM-35, SCRUM-36, SCRUM-37, SCRUM-38, SCRUM-39, SCRUM-92, SCRUM-93
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Full kiosk order flow tested end-to-end: browse menu → customize → cart → checkout → payment selection → confirmation
+    - Sold-out items verified unselectable; submitted order verified to show up correctly on the Kitchen Display and affect sales reporting/inventory
+    - Checked on touch input and at large public kiosk widths; keyboard-and-mouse accessibility path also checked
+    - Any bugs found are filed as GitHub issues
+
+**SCRUM-114 — PR Reviews**
+
+- **SCRUM-116 — Customer Kiosk PR Review**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-129, SCRUM-130, SCRUM-34, SCRUM-35, SCRUM-36, SCRUM-37, SCRUM-38, SCRUM-39, SCRUM-92, SCRUM-93
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - PR reviewed against the Customer Kiosk subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
+
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-20 — API: Weather display**
+
+- **SCRUM-104 — Weather Display Visual Design**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-101
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Weather widget uses condition-appropriate icons (sunny, rainy, cloudy, etc.), not just text
+    - Widget's theme/spacing matches the rest of the site and doesn't crowd the page it's placed on
+    - Layout checked at desktop and mobile widths
+
+- **SCRUM-105 — Weather-Based Menu Suggestion**
+  - Status: [x] Done
+  - Priority: Low
+  - Dependencies: SCRUM-100, SCRUM-34 (needs menu data to suggest from)
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Based on current conditions (e.g. hot vs. cold), the UI suggests a relevant drink category (e.g. iced drinks when hot, hot drinks when cold)
+    - Suggestion is clearly optional/dismissible and never blocks ordering
+
+- **SCRUM-128 — Weather Caching / Rate-Limit Handling**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-100
+  - Story points: 3
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - `GET /weather` responses are cached server-side for a short TTL (e.g. 10-15 min) instead of calling the external API on every request
+    - Repeated requests within the TTL window are served from cache, keeping usage well under the external API's rate limit
+
+**SCRUM-119 — Written Materials**
+
+- **SCRUM-123 — Retrospective Summary**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - ~250-word retrospective covering what went right/wrong, process/backlog changes, and whether sprint goals were met
+    - Pasted into `sprint2_materials_template.md`'s Retrospective Summary section
 
 ---
 
@@ -621,7 +683,7 @@ _None yet._
 
 ### Backlog
 
-_Nothing in backlog._
+_None yet._
 
 ### Done by Meeting 1
 
@@ -709,3 +771,25 @@ _Nothing in backlog._
   - Acceptance criteria:
     - Previously translated text/language pairs are cached instead of re-calling the translation API every time
     - Switching back to a previously-selected language is instant (served from cache)
+
+- **SCRUM-138 — Debugging Translation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done, SCRUM-28 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Bugs found in the translation flow (route, language selector, error handling) are identified and fixed
+    - Translation works correctly across the kiosk's supported languages
+  - Note: assigned at the end of Meeting 2, originally due by Meeting 3 — slipped to Meeting 4.
+
+- **SCRUM-139 — Full Translation Done on Customer Kiosk**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-27 ✅ done, SCRUM-28 ✅ done, SCRUM-138 ✅ done
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - All kiosk menu/UI text (not just a partial subset) is translated when a language is selected
+    - Verified complete across every kiosk screen, not just the menu
+  - Note: assigned at the end of Meeting 2, originally due by Meeting 3 — slipped to Meeting 4.

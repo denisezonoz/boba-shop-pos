@@ -28,10 +28,10 @@ def display_name(assignee):
     return ASSIGNEE_NAMES.get(assignee, "Unassigned" if not assignee else assignee)
 
 
-def format_resolved(resolved):
-    if not resolved:
+def format_jira_datetime(value):
+    if not value:
         return "-"
-    dt = datetime.strptime(resolved, "%d/%b/%y %I:%M %p")
+    dt = datetime.strptime(value, "%d/%b/%y %I:%M %p")
     return dt.date().isoformat()
 
 
@@ -58,7 +58,8 @@ def load_issues(csv_path):
             "status": r["Status"].strip(),
             "priority": r["Priority"].strip() or "Medium",
             "points": int(float(points_raw)) if points_raw else None,
-            "completed": format_resolved(r["Resolved"].strip()),
+            "completed": format_jira_datetime(r["Resolved"].strip()),
+            "created": format_jira_datetime(r["Created"].strip()),
             "parent": r["Parent key"].strip(),
             "sprint": sprint,
         }
@@ -68,7 +69,7 @@ def load_issues(csv_path):
 def leaf_line(issue, indent=""):
     return (
         f"{indent}{issue['key']} | {issue['title']} | {issue['assignee']} | "
-        f"{issue['status']} | {issue['points']} pts | {issue['completed']}"
+        f"{issue['status']} | {issue['points']} pts | {issue['completed']} | {issue['created']}"
     )
 
 
@@ -119,9 +120,10 @@ def main():
     out = []
     out.append("TEAM 31 - CSCE 331 PROJECT 3 - ALL SCRUM ITEMS")
     out.append(f"As of {today} (generated from Jira.csv by generate_scrum_txt.py)")
-    out.append("Format: SCRUM-ID | Title | Assignee | Status | Points | Completed")
-    out.append("  - Epic/group header rows carry \"Priority: X\" instead of Points/Completed.")
+    out.append("Format: SCRUM-ID | Title | Assignee | Status | Points | Completed | Created")
+    out.append("  - Epic/group header rows carry \"Priority: X\" instead of Points/Completed/Created.")
     out.append("  - Completed is the date (YYYY-MM-DD) Jira recorded the item as Resolved, or \"-\" if not done yet.")
+    out.append("  - Created is the date (YYYY-MM-DD) Jira recorded the item as added to the backlog.")
     out.append("")
     out.append("=" * 50)
     out.append(SPRINT_LABELS["SCRUM Sprint 1"][0])

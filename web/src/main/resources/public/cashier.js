@@ -196,11 +196,11 @@ function renderCart() {
   $('checkout').disabled = state.cart.length === 0;
 }
 
-function renderCheckoutSummary(orderId, cart) {
+function renderCheckoutSummary(orderNumber, cart) {
   const summary = $('checkout-summary');
   const list = $('checkout-summary-list');
   list.innerHTML = '';
-  $('checkout-summary-title').textContent = `Order #${orderId} Summary`;
+  $('checkout-summary-title').textContent = `Order #${orderNumber} Summary`;
 
   for (const line of cart) {
     const drink = document.createElement('li');
@@ -253,10 +253,12 @@ async function checkout() {
         })),
       }),
     });
-    renderCheckoutSummary(result.orderId, state.cart);
+    // orderNumber is the short, per-day ticket number (SCRUM-182) shown on the Kitchen
+    // Display, so the number told to the customer here matches the ticket back there.
+    renderCheckoutSummary(result.orderNumber, state.cart);
     state.cart = [];
     renderCart();
-    setStatus(`Order #${result.orderId} saved.`, 'ok');
+    setStatus(`Order #${result.orderNumber} saved.`, 'ok');
   } catch (error) {
     setStatus(error.message, 'error');
     $('checkout').disabled = false;

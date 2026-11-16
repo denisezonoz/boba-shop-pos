@@ -52,23 +52,42 @@ public final class database implements AutoCloseable {
      * @return menu items
      * @throws SQLException if the database operation fails
      */
+    /**
+     * Recipe items that aren't flavor-relevant and shouldn't show up in a drink's
+     * description on the Customer Kiosk (SCRUM-181): packaging and consumable supplies.
+     */
+    private static final String[] RECIPE_SUPPLY_ITEMS =
+            {"Ice", "Cup", "Sealing Film", "Boba Straw", "Napkin"};
+
     public List<menu_items> getMenuItems() throws SQLException {
         List<menu_items> menuItems = new ArrayList<>();
 
+        // description is a scalar subquery (one row per drink, no join fan-out) listing the
+        // drink's recipe ingredients (tea/coffee/matcha base, milk, etc.), excluding packaging.
+        String placeholders = String.join(", ", java.util.Collections.nCopies(RECIPE_SUPPLY_ITEMS.length, "?"));
         String query = "SELECT d.drink_id, d.name, d.category, d.price, d.sold_out, "
                 + "ARRAY(SELECT i.name FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
-                + "WHERE di.drink_id = d.drink_id ORDER BY i.item_id) AS ingredients "
+                + "WHERE di.drink_id = d.drink_id ORDER BY i.item_id) AS ingredients, "
+                + "(SELECT string_agg(i.name, ', ' ORDER BY i.name) "
+                + "FROM drink_ingredient di JOIN inventory i ON i.item_id = di.item_id "
+                + "WHERE di.drink_id = d.drink_id AND i.name NOT IN (" + placeholders + ")) AS description "
                 + "FROM drink d ORDER BY d.drink_id";
-        try (PreparedStatement statement = connection.prepareStatement(query);
-             ResultSet results = statement.executeQuery()) {
-            while (results.next()) {
-                menuItems.add(new menu_items(
-                        results.getInt("drink_id"),
-                        results.getString("name"),
-                        results.getString("category"),
-                        results.getBigDecimal("price"),
-                        results.getBoolean("sold_out"),
-                        List.of((String[]) results.getArray("ingredients").getArray())));
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            int index = 1;
+            for (String item : RECIPE_SUPPLY_ITEMS) {
+                statement.setString(index++, item);
+            }
+            try (ResultSet results = statement.executeQuery()) {
+                while (results.next()) {
+                    menuItems.add(new menu_items(
+                            results.getInt("drink_id"),
+                            results.getString("name"),
+                            results.getString("category"),
+                            results.getBigDecimal("price"),
+                            results.getBoolean("sold_out"),
+                            List.of((String[]) results.getArray("ingredients").getArray()),
+                            results.getString("description")));
+                }
             }
         }
 
@@ -954,6 +973,17 @@ public final class database implements AutoCloseable {
     }
 
     /**
+     * Result of creating an order (SCRUM-182).
+     *
+     * @param orderId the real, never-reused order id — used for lookups and the
+     *        Kitchen Display's complete-order action
+     * @param dailyNumber the short ticket number shown to customers and staff,
+     *        which resets to 1 at the start of each business day
+     */
+    public record CreatedOrder(int orderId, int dailyNumber) {
+    }
+
+    /**
      * Saves one checkout as a single order in one transaction.
      * Each drink becomes its own sales_history row sharing the same order id,
      * and each topping is saved as a sale_topping row. Required inventory is
@@ -967,13 +997,15 @@ public final class database implements AutoCloseable {
      * @param paymentMethod "card", "cash", or "gift_card"; null when not recorded (SCRUM-93)
      * @param tipAmount order tip, stored on the order's first sales_history row so
      *                  summing tip_amount counts it once
+     * @param taxAmount sales tax on the order subtotal (SCRUM-137), stored the same way as tipAmount
      * @param sales drinks in the order
-     * @return generated order id
+     * @return the generated order id and its short daily ticket number (SCRUM-182)
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
-    public int insertOrder(Integer employeeId, String source, String paymentMethod, java.math.BigDecimal tipAmount,
-                           List<SaleItem> sales) throws SQLException {
+    public CreatedOrder insertOrder(Integer employeeId, String source, String paymentMethod,
+                           java.math.BigDecimal tipAmount, java.math.BigDecimal taxAmount, List<SaleItem> sales)
+            throws SQLException {
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
@@ -982,6 +1014,9 @@ public final class database implements AutoCloseable {
         }
         if (tipAmount == null || tipAmount.signum() < 0) {
             throw new IllegalArgumentException("Tip can't be negative.");
+        }
+        if (taxAmount == null || taxAmount.signum() < 0) {
+            throw new IllegalArgumentException("Tax can't be negative.");
         }
         for (SaleItem sale : sales) {
             if (sale == null) {
@@ -999,13 +1034,31 @@ public final class database implements AutoCloseable {
 
             deductInventory(calculateInventoryRequirements(sales));
 
+            // A short, easy-to-remember ticket number that resets to 1 each business day,
+            // for customers and staff — orders.order_id (below) stays the real, never-reused
+            // primary/join key (SCRUM-182). The upsert is atomic, so concurrent Cashier and
+            // Kiosk checkouts can't be handed the same number.
+            int dailyNumber;
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO daily_order_counter (business_date, next_number) VALUES (CURRENT_DATE, 1) "
+                    + "ON CONFLICT (business_date) "
+                    + "DO UPDATE SET next_number = daily_order_counter.next_number + 1 "
+                    + "RETURNING next_number")) {
+                try (ResultSet results = statement.executeQuery()) {
+                    results.next();
+                    dailyNumber = results.getInt("next_number");
+                }
+            }
+
             // The orders row draws its id from sales_order_id_seq and starts active
             // (completed_at NULL), so it appears on the Kitchen Display once committed.
             int orderId;
             try (PreparedStatement statement = connection.prepareStatement(
-                    "INSERT INTO orders (source, payment_method) VALUES (?, ?) RETURNING order_id")) {
+                    "INSERT INTO orders (source, payment_method, daily_number) VALUES (?, ?, ?) "
+                    + "RETURNING order_id")) {
                 statement.setString(1, source);
                 statement.setString(2, paymentMethod);
+                statement.setInt(3, dailyNumber);
                 try (ResultSet results = statement.executeQuery()) {
                     results.next();
                     orderId = results.getInt("order_id");
@@ -1014,8 +1067,8 @@ public final class database implements AutoCloseable {
 
             String saleQuery = "INSERT INTO sales_history "
                     + "(order_id, employee_id, customer_id, sale_date, drink_id, ice_level_id, sweetness_id, "
-                    + "topping_id, drink_price, topping_price, tip_amount) "
-                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, ?) "
+                    + "topping_id, drink_price, topping_price, tip_amount, tax_amount) "
+                    + "VALUES (?, ?, NULL, date_trunc('second', CURRENT_TIMESTAMP), ?, ?, ?, ?, ?, ?, ?, ?) "
                     + "RETURNING sale_id";
             String toppingQuery = "INSERT INTO sale_topping (sale_id, topping_id, topping_price) "
                     + "VALUES (?, ?, ?)";
@@ -1040,8 +1093,9 @@ public final class database implements AutoCloseable {
                     }
                     saleStatement.setBigDecimal(7, sale.getDrinkPrice());
                     saleStatement.setBigDecimal(8, sale.getToppingTotal());
-                    // The tip belongs to the whole order, so only the first drink row carries it.
+                    // The tip and tax belong to the whole order, so only the first drink row carries them.
                     saleStatement.setBigDecimal(9, firstSale ? tipAmount : java.math.BigDecimal.ZERO);
+                    saleStatement.setBigDecimal(10, firstSale ? taxAmount : java.math.BigDecimal.ZERO);
                     firstSale = false;
 
                     int saleId;
@@ -1059,7 +1113,7 @@ public final class database implements AutoCloseable {
                 }
             }
             connection.commit();
-            return orderId;
+            return new CreatedOrder(orderId, dailyNumber);
         } catch (SQLException | RuntimeException exception) {
             try {
                 connection.rollback();
@@ -1224,7 +1278,7 @@ public final class database implements AutoCloseable {
         String order = completed
                 ? "ORDER BY o.completed_at DESC, o.order_id DESC, s.sale_id"
                 : "ORDER BY o.created_at, o.order_id, s.sale_id";
-        String query = "SELECT o.order_id, o.source, o.created_at, o.completed_at, "
+        String query = "SELECT o.order_id, o.daily_number, o.source, o.created_at, o.completed_at, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
                 + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at))::int AS completed_age_seconds, "
                 + "s.sale_id, s.drink_id, d.name AS drink, d.category, sw.percent AS sweetness, i.name AS ice, "
@@ -1254,8 +1308,10 @@ public final class database implements AutoCloseable {
                 if (ticket == null) {
                     java.sql.Timestamp completedAt = results.getTimestamp("completed_at");
                     int completedAgeSeconds = results.getInt("completed_age_seconds");
+                    int dailyNumber = results.getInt("daily_number");
                     ticket = new KitchenOrder(
                             orderId,
+                            results.wasNull() ? null : dailyNumber,
                             results.getString("source"),
                             results.getTimestamp("created_at").toLocalDateTime().toString(),
                             completedAt == null ? null : completedAt.toLocalDateTime().toString(),
@@ -1358,7 +1414,9 @@ public final class database implements AutoCloseable {
      * strings; ageSeconds is measured by the database so the ticket timer
      * doesn't depend on the kitchen screen's clock.
      *
-     * @param orderId order id, shown as the ticket number
+     * @param orderId order id; internal only, used for the complete-order action
+     * @param dailyNumber short ticket number shown to customers and staff (SCRUM-182),
+     *        resetting each business day; null for historical orders placed before it existed
      * @param source "cashier" or "kiosk"
      * @param createdAt when the order was placed
      * @param completedAt when the kitchen completed it, or null while open
@@ -1367,7 +1425,7 @@ public final class database implements AutoCloseable {
      *        query, or null while open
      * @param items drinks in the order, in the order they were rung up
      */
-    public record KitchenOrder(int orderId, String source, String createdAt, String completedAt,
+    public record KitchenOrder(int orderId, Integer dailyNumber, String source, String createdAt, String completedAt,
                                int ageSeconds, Integer completedAgeSeconds, List<KitchenItem> items) {
     }
 

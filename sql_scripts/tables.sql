@@ -67,6 +67,7 @@ CREATE TABLE sales_history (
     drink_price   NUMERIC(5,2) NOT NULL,                   -- price at time of sale
     topping_price NUMERIC(5,2) NOT NULL DEFAULT 0,         -- price at time of sale
     tip_amount    NUMERIC(5,2) NOT NULL DEFAULT 0,
+    tax_amount    NUMERIC(5,2) NOT NULL DEFAULT 0,
     total_price   NUMERIC(6,2) GENERATED ALWAYS AS (drink_price + topping_price) STORED
 );
 
