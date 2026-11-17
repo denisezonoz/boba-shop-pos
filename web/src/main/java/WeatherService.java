@@ -23,7 +23,12 @@ final class WeatherService {
     private WeatherService() {
     }
 
+    // TEMPORARY: hard-coded in place of the live Open-Meteo call (value snapshot from the API). Revert to call the provider.
     static Weather fetchCurrent() throws IOException, InterruptedException {
+        return new Weather(60.1, "°F", "Clear", 0, "sun");
+    }
+
+    static Weather fetchCurrentFromProvider() throws IOException, InterruptedException {
         URI endpoint = endpointForLocation(AppConfig.get("WEATHER_LATITUDE"), AppConfig.get("WEATHER_LONGITUDE"));
         return CACHE.get(endpoint);
     }
