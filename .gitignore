@@ -5,3 +5,4 @@ gui_cashier_manager/out/
 /web/.env
 __pycache__/
 .DS_Store
+.hyphae/
