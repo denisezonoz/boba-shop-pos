@@ -980,7 +980,71 @@ public final class database implements AutoCloseable {
      * @param dailyNumber the short ticket number shown to customers and staff,
      *        which resets to 1 at the start of each business day
      */
-    public record CreatedOrder(int orderId, int dailyNumber) {
+    public record CreatedOrder(int orderId, int dailyNumber, LoyaltyResult loyalty) {
+    }
+
+    /**
+     * Points activity on an order placed by a signed-in loyalty customer (SCRUM-160, SCRUM-161).
+     *
+     * @param pointsEarned points added by this order
+     * @param pointsRedeemed points spent on a reward in this order
+     * @param pointsBalance spendable balance after the order
+     * @param lifetimePoints lifetime points after the order
+     */
+    public record LoyaltyResult(int pointsEarned, int pointsRedeemed, int pointsBalance, int lifetimePoints) {
+    }
+
+    /** A customer's loyalty account (SCRUM-159). */
+    public record LoyaltyAccount(String email, String name, int points, int lifetimePoints, int visits) {
+    }
+
+    /**
+     * Creates the loyalty account for a Google-signed-in customer, or updates the
+     * stored name on an existing one. Points are never reset by signing in.
+     *
+     * @param email the customer's Google email (stored lowercased)
+     * @param name display name from Google, may be null
+     * @return the customer's account
+     * @throws SQLException if the database operation fails
+     */
+    public LoyaltyAccount upsertLoyaltyAccount(String email, String name) throws SQLException {
+        String query = "INSERT INTO loyalty_account (email, name) VALUES (?, ?) "
+                + "ON CONFLICT (email) DO UPDATE SET name = COALESCE(EXCLUDED.name, loyalty_account.name) "
+                + "RETURNING email, name, points, lifetime_points, visits";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, email.toLowerCase(Locale.ROOT));
+            statement.setString(2, name);
+            try (ResultSet results = statement.executeQuery()) {
+                results.next();
+                return readLoyaltyAccount(results);
+            }
+        }
+    }
+
+    /**
+     * Retrieves a customer's loyalty account.
+     *
+     * @param email the customer's Google email
+     * @return the account, or null if none exists
+     * @throws SQLException if the database operation fails
+     */
+    public LoyaltyAccount getLoyaltyAccount(String email) throws SQLException {
+        String query = "SELECT email, name, points, lifetime_points, visits FROM loyalty_account WHERE email = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, email.toLowerCase(Locale.ROOT));
+            try (ResultSet results = statement.executeQuery()) {
+                return results.next() ? readLoyaltyAccount(results) : null;
+            }
+        }
+    }
+
+    private static LoyaltyAccount readLoyaltyAccount(ResultSet results) throws SQLException {
+        return new LoyaltyAccount(
+                results.getString("email"),
+                results.getString("name"),
+                results.getInt("points"),
+                results.getInt("lifetime_points"),
+                results.getInt("visits"));
     }
 
     /**
@@ -999,13 +1063,21 @@ public final class database implements AutoCloseable {
      *                  summing tip_amount counts it once
      * @param taxAmount sales tax on the order subtotal (SCRUM-137), stored the same way as tipAmount
      * @param sales drinks in the order
-     * @return the generated order id and its short daily ticket number (SCRUM-182)
+     * @param loyaltyEmail signed-in loyalty customer's email, or null for no loyalty activity
+     * @param redeemReward true to spend {@link Loyalty#REWARD_COST} points; the caller has
+     *                     already made the rewarded drink's price zero in sales
+     * @return the generated order id, its short daily ticket number (SCRUM-182), and
+     *         any loyalty points activity
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
     public CreatedOrder insertOrder(Integer employeeId, String source, String paymentMethod,
-                           java.math.BigDecimal tipAmount, java.math.BigDecimal taxAmount, List<SaleItem> sales)
+                           java.math.BigDecimal tipAmount, java.math.BigDecimal taxAmount, List<SaleItem> sales,
+                           String loyaltyEmail, boolean redeemReward)
             throws SQLException {
+        if (redeemReward && loyaltyEmail == null) {
+            throw new IllegalArgumentException("Sign in to your rewards account to redeem a free drink.");
+        }
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
@@ -1112,8 +1184,10 @@ public final class database implements AutoCloseable {
                     }
                 }
             }
+            LoyaltyResult loyalty = loyaltyEmail == null
+                    ? null : applyLoyalty(orderId, loyaltyEmail, redeemReward, sales);
             connection.commit();
-            return new CreatedOrder(orderId, dailyNumber);
+            return new CreatedOrder(orderId, dailyNumber, loyalty);
         } catch (SQLException | RuntimeException exception) {
             try {
                 connection.rollback();
@@ -1124,6 +1198,68 @@ public final class database implements AutoCloseable {
         } finally {
             connection.setAutoCommit(originalAutoCommit);
         }
+    }
+
+    /**
+     * Spends and earns loyalty points for an order inside insertOrder's transaction.
+     * The account row is locked first, so two checkouts can't spend the same points:
+     * the second waits, then sees the lower balance and is rejected.
+     */
+    private LoyaltyResult applyLoyalty(int orderId, String email, boolean redeemReward, List<SaleItem> sales)
+            throws SQLException {
+        String lowerEmail = email.toLowerCase(Locale.ROOT);
+        int points;
+        int lifetimePoints;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT points, lifetime_points FROM loyalty_account WHERE email = ? FOR UPDATE")) {
+            statement.setString(1, lowerEmail);
+            try (ResultSet results = statement.executeQuery()) {
+                if (!results.next()) {
+                    throw new IllegalArgumentException("Your rewards account wasn't found. Please sign in again.");
+                }
+                points = results.getInt("points");
+                lifetimePoints = results.getInt("lifetime_points");
+            }
+        }
+
+        int redeemed = redeemReward ? Loyalty.REWARD_COST : 0;
+        if (points < redeemed) {
+            throw new IllegalArgumentException("You don't have enough points for a free drink yet.");
+        }
+
+        java.math.BigDecimal subtotal = java.math.BigDecimal.ZERO;
+        for (SaleItem sale : sales) {
+            subtotal = subtotal.add(sale.getDrinkPrice()).add(sale.getToppingTotal());
+        }
+        long subtotalCents = subtotal.movePointRight(2).setScale(0, java.math.RoundingMode.DOWN).longValue();
+        int earned = Loyalty.pointsEarned(subtotalCents, lifetimePoints);
+
+        int balance;
+        int lifetime;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE loyalty_account SET points = points - ? + ?, lifetime_points = lifetime_points + ?, "
+                + "visits = visits + 1, last_order_at = date_trunc('second', CURRENT_TIMESTAMP) "
+                + "WHERE email = ? RETURNING points, lifetime_points")) {
+            statement.setInt(1, redeemed);
+            statement.setInt(2, earned);
+            statement.setInt(3, earned);
+            statement.setString(4, lowerEmail);
+            try (ResultSet results = statement.executeQuery()) {
+                results.next();
+                balance = results.getInt("points");
+                lifetime = results.getInt("lifetime_points");
+            }
+        }
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE orders SET loyalty_email = ?, points_earned = ?, points_redeemed = ? WHERE order_id = ?")) {
+            statement.setString(1, lowerEmail);
+            statement.setInt(2, earned);
+            statement.setInt(3, redeemed);
+            statement.setInt(4, orderId);
+            statement.executeUpdate();
+        }
+        return new LoyaltyResult(earned, redeemed, balance, lifetime);
     }
 
     /**
