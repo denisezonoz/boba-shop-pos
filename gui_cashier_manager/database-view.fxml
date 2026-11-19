@@ -12,7 +12,7 @@
       <HBox alignment="CENTER_LEFT" spacing="12" styleClass="topbar">
          <Label styleClass="brand-mark" text="B" />
          <VBox spacing="2">
-            <Label styleClass="brand-title" text="Boba Shop" />
+            <Label styleClass="brand-title" text="Boba Wizards Tea House" />
             <Label styleClass="eyebrow" text="POINT OF SALE" />
          </VBox>
       </HBox>
