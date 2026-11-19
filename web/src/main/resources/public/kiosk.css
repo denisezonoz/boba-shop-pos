@@ -402,10 +402,10 @@ body.kiosk { font-size: 18px; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.kiosk .tier-badge::before { content: "● "; color: var(--tier-color, #7fa38e); }
-.kiosk .tier-badge[data-tier="leaf"] { --tier-color: #4f8a5f; }
-.kiosk .tier-badge[data-tier="blossom"] { --tier-color: var(--accent); }
-.kiosk .tier-badge[data-tier="lotus"] { --tier-color: var(--gold); }
+.kiosk .tier-badge::before { content: "✦ "; color: var(--tier-color, var(--muted)); }
+.kiosk .tier-badge[data-tier="enchanter"] { --tier-color: #6a5acd; }
+.kiosk .tier-badge[data-tier="sorcerer"] { --tier-color: var(--accent); }
+.kiosk .tier-badge[data-tier="archmage"] { --tier-color: var(--gold); }
 .kiosk .loyalty-greeting { color: var(--muted); font-size: 1rem; }
 .kiosk .loyalty-balance { font-size: 1.05rem; color: var(--muted); }
 .kiosk .loyalty-balance strong { font-family: var(--font-display); font-size: 2.4rem; color: var(--ink); line-height: 1; }

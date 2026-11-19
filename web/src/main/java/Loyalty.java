@@ -24,12 +24,12 @@ final class Loyalty {
     record Tier(String name, int minPoints, int multiplierPercent) {
     }
 
-    /** Lowest to highest. */
+    /** Wizard ranks, lowest to highest (we're boba wizards). */
     static final List<Tier> TIERS = List.of(
-            new Tier("Sprout", 0, 100),
-            new Tier("Leaf", 1000, 110),
-            new Tier("Blossom", 2500, 125),
-            new Tier("Lotus", 5000, 150));
+            new Tier("Apprentice", 0, 100),
+            new Tier("Enchanter", 1000, 110),
+            new Tier("Sorcerer", 2500, 125),
+            new Tier("Archmage", 5000, 150));
 
     private Loyalty() {
     }

@@ -568,10 +568,10 @@ Rules (SCRUM-160, SCRUM-161, SCRUM-162), all in `Loyalty.java`:
 
 | Tier | Lifetime points | Earns |
 |---|---|---|
-| Sprout | 0 | 1× |
-| Leaf | 1,000 | 1.1× |
-| Blossom | 2,500 | 1.25× |
-| Lotus | 5,000 | 1.5× |
+| Apprentice | 0 | 1× |
+| Enchanter | 1,000 | 1.1× |
+| Sorcerer | 2,500 | 1.25× |
+| Archmage | 5,000 | 1.5× |
 
 The Rewards card shows the balance, tier, progress toward the next free drink
 and the next tier, and a **How rewards work** section. At checkout, a customer
@@ -598,7 +598,7 @@ These checks write orders, stock, and points; use an approved database.
 
 1. On the kiosk, add a drink, then **Sign in with Google** with any Google
    account. You return to the kiosk signed in, with the cart intact, 0 points
-   and the Sprout tier.
+   and the Apprentice tier.
 2. Place an order. The confirmation shows points earned (10 per $1 of the
    subtotal). Start a new order: the kiosk signs you out. Sign in again and the
    balance is still there.
