@@ -364,6 +364,70 @@ body.kiosk { font-size: 18px; }
 .kiosk .pay-note { margin: 0 0 24px; font-size: 1.15rem; font-weight: 600; }
 .kiosk #reset-countdown { margin: 14px 0 0; }
 
+/* ---- Order spell: wand swish and a small star burst over the confirmation ---- */
+.spell-cast {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  pointer-events: none; /* the confirmation underneath stays tappable */
+  background: radial-gradient(circle, rgba(250, 245, 240, 0.92) 0 30%, rgba(250, 245, 240, 0) 65%);
+  opacity: 0;
+}
+.spell-cast.casting { animation: spell-fade 1.9s ease forwards; }
+.spell-stage { position: relative; width: 120px; height: 120px; }
+.spell-wand {
+  position: absolute;
+  inset: 0;
+  background: var(--wand) center / contain no-repeat;
+  transform-origin: 85% 85%;
+}
+.spell-cast.casting .spell-wand { animation: spell-swish 0.7s ease-out forwards; }
+/* Stars start at the wand's tip (top left of the drawing) and fly outward. */
+.spell-star {
+  position: absolute;
+  left: 18px;
+  top: 10px;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0;
+}
+.spell-star:nth-child(odd) { color: var(--accent); font-size: 1.2rem; }
+.spell-cast.casting .spell-star { animation: spell-burst 1.1s ease-out forwards; animation-delay: calc(0.45s + var(--delay)); }
+.spell-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0;
+}
+.spell-cast.casting .spell-text { animation: spell-rise 1.2s ease-out 0.5s forwards; }
+
+@keyframes spell-fade {
+  0% { opacity: 0; }
+  12%, 78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes spell-swish {
+  0% { transform: rotate(-40deg) scale(0.8); }
+  60% { transform: rotate(18deg) scale(1.05); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+@keyframes spell-burst {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateY(0) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(calc(-1 * var(--distance))) scale(1); }
+}
+@keyframes spell-rise {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
 /* ---- Tablet / narrow kiosk ---- */
 @media (max-width: 1000px) {
   .kiosk .kiosk-layout,

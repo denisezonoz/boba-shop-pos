@@ -2,7 +2,8 @@
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
 // checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, tax
 // calculation (SCRUM-137), drink descriptions on the ordering card (SCRUM-181), and
-// the short per-day order number shown at confirmation (SCRUM-182).
+// the short per-day order number shown at confirmation (SCRUM-182), and the
+// little spell cast after an order is placed.
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const languageStatus = document.getElementById('language-status');
@@ -334,6 +335,7 @@ const state = {
   tip: '0', // '0', '15', '18', '20' (percent of subtotal) or 'custom'
   customTip: '', // dollars typed in when tip is 'custom'
   resetTimer: null,
+  spellTimer: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -824,6 +826,7 @@ async function placeOrder() {
     // orderNumber is the short, per-day ticket number (SCRUM-182) — easier to
     // remember and call out than the ever-increasing internal order id.
     showConfirmation(result.orderNumber, state.cart, state.paymentMethod, tip, tax);
+    castSpell();
     state.cart = [];
     renderCart();
   } catch (error) {
@@ -857,6 +860,25 @@ function showConfirmation(orderNumber, cart, method, tip, tax) {
   clearInterval(state.resetTimer);
   tick();
   state.resetTimer = setInterval(tick, 1000);
+}
+
+// ---- Order spell ----
+
+const SPELL_MS = 1900; // must match the spell animations in kiosk.css
+
+// Plays over the confirmation screen without blocking it, then hides itself.
+function castSpell() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const spell = $('spell-cast');
+  clearTimeout(state.spellTimer);
+  spell.classList.remove('casting');
+  spell.hidden = false;
+  void spell.offsetWidth; // restart the animation if two orders land close together
+  spell.classList.add('casting');
+  state.spellTimer = setTimeout(() => {
+    spell.classList.remove('casting');
+    spell.hidden = true;
+  }, SPELL_MS);
 }
 
 function startNewOrder() {
