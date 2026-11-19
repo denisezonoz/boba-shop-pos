@@ -33,6 +33,9 @@ API routes (in `src/main/java/Server.java`):
 | `GET /oauth/callback` | handles Google's redirect, signs the user in |
 | `GET /oauth/logout` | clears the session |
 | `GET /api/me` | signed-in user's `{email, name}`, or 401 |
+| `GET /oauth/login?for=kiosk` | customer Google sign-in for the loyalty program (any Google account) |
+| `GET /api/loyalty` | signed-in kiosk customer's points, tier, and reward status, or `{"signedIn": false}` |
+| `POST /api/loyalty/logout` | signs the kiosk customer out of rewards (staff session untouched) |
 
 `src/main/java/database.java` reuses the JavaFX query code, with the connection
 URL read from `DB_URL` and inventory deduction added to web checkout.
@@ -542,3 +545,66 @@ Manual verification on an approved disposable test database:
    Send a name/price-only PATCH and confirm the recipe stays unchanged.
 6. Check keyboard input, narrow/desktop widths, loading/error states, and quick
    switching between Edit buttons; stale responses must not replace the editor.
+
+## Loyalty program (SCRUM-91)
+
+Customers sign in on the Customer Kiosk with **Sign in with Google** in the
+Rewards card at the top of the cart. There is no separate loyalty login: the
+account is keyed by the customer's lowercased Google email, so signing in
+again always loads the same points (SCRUM-159). Customer sign-in skips the
+staff `ALLOWED_EMAILS` check. It sets only `customerEmail` in the session,
+never `userEmail`, so it grants no access to staff pages. The cart is kept in
+`sessionStorage` while the customer is away at Google and restored on return.
+
+Rules (SCRUM-160, SCRUM-161, SCRUM-162), all in `Loyalty.java`:
+
+- **Earning:** 10 points per $1 of the subtotal after rewards, before tax and
+  tip, times the tier multiplier, rounded down. Kiosk orders only.
+- **Redeeming:** 500 points for a free drink. The most expensive drink's base
+  price becomes $0 (toppings are still charged). That sale is saved with
+  `drink_price = 0`, so sales reports stay accurate. Tax and tip percentages
+  apply to the discounted subtotal. One reward per order.
+- **Tiers:** set by lifetime points, which never go down when points are spent.
+
+| Tier | Lifetime points | Earns |
+|---|---|---|
+| Sprout | 0 | 1× |
+| Leaf | 1,000 | 1.1× |
+| Blossom | 2,500 | 1.25× |
+| Lotus | 5,000 | 1.5× |
+
+The Rewards card shows the balance, tier, progress toward the next free drink
+and the next tier, and a **How rewards work** section. At checkout, a customer
+with enough points sees a **Use 500 points for a free drink** toggle and a
+preview of the points the order will earn; signed-out customers see a sign-in
+link. The confirmation screen shows points earned and the new balance. The
+customer is signed out of rewards when the kiosk starts a new order.
+
+Points are spent and earned inside the checkout transaction. The account row
+is locked (`SELECT ... FOR UPDATE`) first, so the same points can't be redeemed
+twice by concurrent checkouts; a failed checkout changes no points. Each order
+records `loyalty_email`, `points_earned`, and `points_redeemed`.
+
+### Database migration
+
+Run `sql_scripts/add_loyalty.sql` once before deploying. It creates
+`loyalty_account` and adds the three loyalty columns to `orders`. Orders from
+customers who aren't signed in don't touch the new columns. Like `orders`, this
+table is not in `tables.sql`.
+
+### Manual verification
+
+These checks write orders, stock, and points; use an approved database.
+
+1. On the kiosk, add a drink, then **Sign in with Google** with any Google
+   account. You return to the kiosk signed in, with the cart intact, 0 points
+   and the Sprout tier.
+2. Place an order. The confirmation shows points earned (10 per $1 of the
+   subtotal). Start a new order: the kiosk signs you out. Sign in again and the
+   balance is still there.
+3. With at least 500 points (for testing, `UPDATE loyalty_account SET points = 500`),
+   turn on the free drink toggle. The review shows the reward, tax drops
+   accordingly, and after ordering the balance falls by 500 (plus points earned).
+4. Open two kiosk tabs with exactly 500 points and redeem in both. Only one
+   order succeeds; the other shows "You don't have enough points".
+5. Signed in as a customer only, `/cashier.html` still redirects to sign-in.
