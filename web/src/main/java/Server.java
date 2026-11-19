@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Web server for the Boba Shop POS. Serves the HTML views from
+ * Web server for the Boba Wizards Tea House POS. Serves the HTML views from
  * src/main/resources/public and exposes JSON routes under /api that reuse
  * the queries in {@link database}.
  *
