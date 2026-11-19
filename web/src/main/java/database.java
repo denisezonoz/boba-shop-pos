@@ -1337,6 +1337,32 @@ public final class database implements AutoCloseable {
     }
 
     /**
+     * Retrieves the customer-facing Pending Orders queue (SCRUM-164): every open
+     * order, oldest first, which is the order the kitchen works through them.
+     * Only the ticket number and wait are returned, since this feeds a public
+     * screen; no drinks, source, or internal order id.
+     *
+     * @return open orders in queue order
+     * @throws SQLException if the database operation fails
+     */
+    public List<PendingOrder> getPendingOrders() throws SQLException {
+        String query = "SELECT order_id, daily_number, "
+                + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - created_at))::int AS age_seconds "
+                + "FROM orders WHERE completed_at IS NULL ORDER BY created_at, order_id";
+        List<PendingOrder> pending = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                int dailyNumber = results.getInt("daily_number");
+                // Same fallback as the Kitchen Display for historical orders without a daily number.
+                int number = results.wasNull() ? results.getInt("order_id") : dailyNumber;
+                pending.add(new PendingOrder(number, results.getInt("age_seconds")));
+            }
+        }
+        return pending;
+    }
+
+    /**
      * Marks an order complete on the Kitchen Display (SCRUM-26). Completing an
      * order that is already complete is allowed and leaves its original
      * completion time unchanged, so a double tap or a second kitchen screen
@@ -1427,6 +1453,15 @@ public final class database implements AutoCloseable {
      */
     public record KitchenOrder(int orderId, Integer dailyNumber, String source, String createdAt, String completedAt,
                                int ageSeconds, Integer completedAgeSeconds, List<KitchenItem> items) {
+    }
+
+    /**
+     * One order in the public Pending Orders queue (SCRUM-164).
+     *
+     * @param number the ticket number customers see (daily number, or order id for historical orders)
+     * @param ageSeconds seconds since the order was placed, as measured by the database
+     */
+    public record PendingOrder(int number, int ageSeconds) {
     }
 
     /**

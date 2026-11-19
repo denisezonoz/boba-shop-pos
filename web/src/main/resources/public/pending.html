@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pending Orders</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Pending Orders</h1>
+    <div class="header-right">
+      <a href="/">← Portal</a>
+      <div id="user-badge" class="user-badge"></div>
+    </div>
+  </header>
+  <main class="pending-layout">
+    <div class="pending-toolbar">
+      <p class="pending-count" id="pending-count" aria-live="polite">Loading…</p>
+      <span class="kitchen-live" id="live-status" role="status">Connecting…</span>
+    </div>
+    <ol class="pending-queue" id="queue" aria-label="Pending orders in queue order"></ol>
+  </main>
+  <script src="/pending.js"></script>
+  <script src="/user-badge.js"></script>
+</body>
+</html>

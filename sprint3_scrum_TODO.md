@@ -302,16 +302,6 @@ _None yet._
 
 **SCRUM-140 — Pending Orders Display**
 
-- **SCRUM-164 — Pending Orders Queue Display**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer-facing screen shows all pending orders and where each is in the queue
-    - Updates without a manual page refresh as orders move through the queue
-
 - **SCRUM-165 — Order Number + Completion Notice**
   - Status: [ ] To Do
   - Priority: Medium
@@ -359,7 +349,17 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-140 — Pending Orders Display**
+
+- **SCRUM-164 — Pending Orders Queue Display**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Customer-facing screen shows all pending orders and where each is in the queue
+    - Updates without a manual page refresh as orders move through the queue
 
 ### Done by Meeting 2
 
