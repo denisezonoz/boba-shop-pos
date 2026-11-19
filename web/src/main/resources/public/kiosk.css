@@ -243,7 +243,7 @@ body.kiosk { font-size: 18px; }
 
 /* ---- Cart ---- */
 .kiosk .kiosk-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
-.kiosk .kiosk-cart { top: 96px; }
+.kiosk .kiosk-cart { top: 96px; max-height: calc(100vh - 112px); overflow-y: auto; }
 .kiosk .kiosk-cart h2 { text-transform: uppercase; letter-spacing: 0.08em; font-size: 1.3rem; }
 .kiosk .cart-list li { align-items: center; padding: 14px 0; border-bottom: 2px dashed var(--border); flex-wrap: wrap; }
 .kiosk .cart-list .cart-item-edit {
@@ -363,6 +363,129 @@ body.kiosk { font-size: 18px; }
 .kiosk .confirmation-payment { font-size: 1.2rem; margin: 0 0 6px; }
 .kiosk .pay-note { margin: 0 0 24px; font-size: 1.15rem; font-weight: 600; }
 .kiosk #reset-countdown { margin: 14px 0 0; }
+
+/* ---- Loyalty program (SCRUM-163): rewards card at the top of the cart ---- */
+.kiosk .loyalty-card {
+  margin: 0 0 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--accent-soft), var(--surface-2));
+}
+.kiosk .loyalty-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kiosk .loyalty-card h2 { margin: 0; font-family: var(--font-display); font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.kiosk .loyalty-card p { margin: 8px 0 0; }
+.kiosk .loyalty-pitch { color: var(--muted); font-size: 1rem; }
+.kiosk .loyalty-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  margin-top: 14px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.kiosk .loyalty-signin:hover { border-color: var(--accent); }
+.kiosk .google-g { font-family: var(--font-display); font-weight: 900; color: var(--accent); font-size: 1.2rem; }
+.kiosk .tier-badge {
+  padding: 4px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.kiosk .tier-badge::before { content: "● "; color: var(--tier-color, #7fa38e); }
+.kiosk .tier-badge[data-tier="leaf"] { --tier-color: #4f8a5f; }
+.kiosk .tier-badge[data-tier="blossom"] { --tier-color: var(--accent); }
+.kiosk .tier-badge[data-tier="lotus"] { --tier-color: var(--gold); }
+.kiosk .loyalty-greeting { color: var(--muted); font-size: 1rem; }
+.kiosk .loyalty-balance { font-size: 1.05rem; color: var(--muted); }
+.kiosk .loyalty-balance strong { font-family: var(--font-display); font-size: 2.4rem; color: var(--ink); line-height: 1; }
+.kiosk .loyalty-meter {
+  height: 10px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.kiosk .loyalty-meter span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 400ms ease; }
+.kiosk .loyalty-meter.tier-meter span { background: var(--gold); }
+.kiosk .loyalty-note { font-size: 0.95rem; color: var(--muted); }
+.kiosk .loyalty-note strong { color: var(--text); }
+.kiosk .loyalty-ready { color: var(--accent); font-weight: 700; }
+.kiosk .loyalty-how { margin-top: 12px; font-size: 0.95rem; }
+.kiosk .loyalty-how summary { font-weight: 600; color: var(--accent); min-height: 32px; }
+.kiosk .loyalty-how ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+.kiosk .loyalty-how li + li { margin-top: 4px; }
+.kiosk .loyalty-tiers { list-style: none; padding: 0 !important; }
+.kiosk .loyalty-tiers li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-radius: 8px; }
+.kiosk .loyalty-tiers li.current { background: var(--surface); color: var(--text); }
+.kiosk .loyalty-signout { min-height: 44px; margin-top: 12px; padding: 6px 16px; font-size: 0.95rem; background: transparent; }
+
+/* Checkout: redeem toggle and points preview */
+.kiosk .reward-redeem { margin-bottom: 14px; }
+.kiosk .reward-toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  border-radius: 20px;
+  border-width: 3px;
+  text-align: left;
+}
+.kiosk .reward-toggle.selected { background: var(--accent-soft); border-color: var(--accent); }
+.kiosk .reward-toggle-icon { font-size: 2rem; line-height: 1; }
+.kiosk .reward-toggle-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.kiosk .reward-toggle-text small { color: var(--muted); font-size: 0.95rem; }
+.kiosk .reward-switch {
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background-color 120ms ease;
+}
+.kiosk .reward-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 120ms ease;
+}
+.kiosk .reward-toggle.selected .reward-switch { background: var(--accent); }
+.kiosk .reward-toggle.selected .reward-switch::after { transform: translateX(24px); }
+.kiosk .reward-earn { margin: 0 0 18px; color: var(--muted); font-size: 1.05rem; }
+.kiosk .reward-earn strong { color: var(--accent); }
+.kiosk .reward-earn a { color: var(--accent); font-weight: 600; }
+.kiosk .reward-row { color: var(--accent); font-weight: 600; }
+
+/* Confirmation: points earned */
+.kiosk .loyalty-earned {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  background: var(--accent-soft);
+}
+.kiosk .loyalty-earned p { margin: 4px 0; font-size: 1.1rem; }
+.kiosk .loyalty-earned-points { font-family: var(--font-display); font-size: 1.4rem !important; }
+.kiosk .loyalty-earned strong { color: var(--accent); }
 
 /* ---- Tablet / narrow kiosk ---- */
 @media (max-width: 1000px) {
