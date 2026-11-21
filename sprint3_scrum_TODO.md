@@ -302,26 +302,6 @@ _None yet._
 
 **SCRUM-140 — Pending Orders Display**
 
-- **SCRUM-164 — Pending Orders Queue Display**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer-facing screen shows all pending orders and where each is in the queue
-    - Updates without a manual page refresh as orders move through the queue
-
-- **SCRUM-165 — Order Number + Completion Notice**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-164
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Each order shows its order number and item description while pending
-    - When an order is marked complete (Kitchen Display), it's clearly flagged as ready on this display
-
 - **SCRUM-166 — Pending Orders Display Styling**
   - Status: [ ] To Do
   - Priority: Medium
@@ -359,11 +339,31 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-140 — Pending Orders Display**
+
+- **SCRUM-164 — Pending Orders Queue Display**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - Customer-facing screen shows all pending orders and where each is in the queue
+    - Updates without a manual page refresh as orders move through the queue
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-140 — Pending Orders Display**
+
+- **SCRUM-165 — Order Number + Completion Notice**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-164
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Each order shows its order number and item description while pending
+    - When an order is marked complete (Kitchen Display), it's clearly flagged as ready on this display
 
 ### Done by Meeting 3
 
