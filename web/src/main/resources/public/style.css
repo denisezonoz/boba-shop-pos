@@ -968,3 +968,11 @@ html { scroll-behavior: smooth; }
   .pending-number { font-size: 2.2rem; }
   .pending-place { font-size: 1.2rem; }
 }
+
+/* Order details and ready flag (SCRUM-165) */
+.pending-details { display: grid; gap: 6px; min-width: 0; }
+.pending-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 1.25rem; color: var(--muted); }
+.pending-order.ready { border: 3px solid var(--success); background: #e6f2ec; }
+.pending-order.ready .pending-position { background: var(--success); color: #fff; }
+.pending-order.ready .pending-place { color: var(--success); }
+@media (max-width: 520px) { .pending-items { font-size: 1rem; } }

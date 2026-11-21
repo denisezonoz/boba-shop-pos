@@ -26,6 +26,12 @@ async function loadOrders() {
     const orders = await response.json();
     if (load !== state.loadCount) return;
     state.orders = orders;
+    // The server says how long each completed order has left on screen (SCRUM-165); turn that
+    // into a time on this screen's clock so the order drops off on its own, without a reload.
+    const now = Date.now();
+    for (const order of orders) {
+      order.hideAt = order.readySecondsLeft == null ? null : now + order.readySecondsLeft * 1000;
+    }
     state.loaded = true;
     state.error = '';
     state.refreshFailed = false;
@@ -94,16 +100,47 @@ function placeText(position) {
   return position === 1 ? 'Up next' : `${position - 1} ahead`;
 }
 
-function renderOrder(order, index) {
+// "Taro Milk Tea · 50% sweet · Less ice · + Boba" for one drink.
+function describeItem(item) {
+  const parts = [item.drink, `${item.sweetness}% sweet`, `${item.ice} ice`];
+  if (item.toppings.length > 0) parts.push(`+ ${item.toppings.join(', ')}`);
+  return parts.join(' · ');
+}
+
+function renderItems(order) {
+  const items = element('ul', 'pending-items');
+  items.append(...order.items.map((item) => element('li', '', describeItem(item))));
+  return items;
+}
+
+// A pending order: place in line, ticket number, and what's in it.
+function renderPending(order, index) {
   const position = index + 1;
-  const item = element('li', `pending-order${position === 1 ? ' next' : ''}`);
-  item.append(
+  const row = element('li', `pending-order${position === 1 ? ' next' : ''}`);
+  const details = element('div', 'pending-details');
+  details.append(element('span', 'pending-number', `#${order.number}`), renderItems(order));
+  row.append(
     element('span', 'pending-position', `${position}`),
-    element('span', 'pending-number', `#${order.number}`),
+    details,
     element('span', 'pending-place', placeText(position)),
   );
-  return item;
+  return row;
 }
+
+// A completed order, flagged as ready until the server's time for it runs out (SCRUM-165).
+function renderReady(order) {
+  const row = element('li', 'pending-order ready');
+  const details = element('div', 'pending-details');
+  details.append(element('span', 'pending-number', `#${order.number}`), renderItems(order));
+  row.append(
+    element('span', 'pending-position', '✓'),
+    details,
+    element('span', 'pending-place', 'Ready for pickup!'),
+  );
+  return row;
+}
+
+let lastShown = ''; // which orders the list currently shows, so the timer only redraws on a change
 
 function render() {
   const queue = $('queue');
@@ -115,13 +152,27 @@ function render() {
     return;
   }
 
-  const total = state.orders.length;
-  count.textContent = total === 1 ? '1 order in the queue' : `${total} orders in the queue`;
-  if (total === 0) {
+  const now = Date.now();
+  const ready = state.orders.filter((order) => order.hideAt != null && order.hideAt > now);
+  const pending = state.orders.filter((order) => order.hideAt == null);
+  lastShown = ready.map((order) => order.number).join(',');
+
+  count.textContent = pending.length === 1 ? '1 order in the queue' : `${pending.length} orders in the queue`;
+  if (pending.length === 0 && ready.length === 0) {
     queue.replaceChildren(element('li', 'empty pending-empty', 'No pending orders.'));
     return;
   }
-  queue.replaceChildren(...state.orders.map(renderOrder));
+  queue.replaceChildren(...ready.map(renderReady), ...pending.map(renderPending));
+}
+
+// Drops ready orders the moment their time is up, without waiting for the next reload.
+function expireReady() {
+  if (state.error || !state.loaded) return;
+  const now = Date.now();
+  const stillReady = state.orders
+    .filter((order) => order.hideAt != null && order.hideAt > now)
+    .map((order) => order.number).join(',');
+  if (stillReady !== lastShown) render();
 }
 
 // ---- Startup ----
@@ -130,6 +181,7 @@ renderLiveStatus();
 loadOrders();
 connectLive();
 setInterval(loadOrders, FALLBACK_REFRESH_MS);
+setInterval(expireReady, 500);
 // A screen that was asleep or in a background tab may have missed events.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') loadOrders();
