@@ -6,6 +6,38 @@
  * a customer with no training. */
 
 body.kiosk { font-size: 18px; }
+.ordering-text-scaled .kiosk-sheet {
+  width: min(760px, calc(94vw / var(--ordering-content-scale)));
+  max-height: calc(92vh / var(--ordering-content-scale));
+}
+.ordering-large-text .kiosk .menu-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+}
+.ordering-large-text .kiosk .kiosk-big,
+.ordering-large-text .kiosk .tip-option { min-height: 4.75rem; }
+.ordering-large-text .kiosk .payment-option { min-height: 9.375rem; }
+.ordering-large-text .kiosk-sheet .chips button { min-height: 3.75rem; }
+.ordering-large-text .kiosk .cart-list .qty-button { min-height: 3rem; width: 3rem; }
+.ordering-large-text .kiosk .tip-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+}
+.ordering-large-text .kiosk .payment-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+.ordering-large-text .kiosk .tip-custom { flex-wrap: wrap; }
+.ordering-large-text .kiosk .tip-custom input { min-width: 0; }
+.ordering-large-text .kiosk .cart-item-actions { justify-content: flex-end; }
+
+@media (max-width: 1100px) {
+  .ordering-large-text .kiosk .kiosk-layout,
+  .ordering-large-text .kiosk .screen-grid { grid-template-columns: minmax(0, 1fr); }
+  .ordering-large-text .kiosk .kiosk-cart { position: static; }
+}
+
+@media (max-width: 600px) {
+  .ordering-large-text .kiosk-sheet .sheet-actions,
+  .ordering-large-text .kiosk .screen-actions { grid-template-columns: minmax(0, 1fr); }
+}
 
 .kiosk [hidden] { display: none !important; }
 
