@@ -516,7 +516,7 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
   const container = $(containerId);
   container.innerHTML = '';
   container.setAttribute('role', multi ? 'group' : 'radiogroup');
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     const chip = document.createElement('button');
     chip.type = 'button';
     setTranslatableText(chip, label(item));
@@ -528,7 +528,11 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
       chip.setAttribute('role', 'radio');
       chip.setAttribute('aria-checked', String(selected));
     }
-    chip.onclick = () => { onPick(item); renderCustomize(); };
+    chip.onclick = () => {
+      onPick(item);
+      renderCustomize();
+      container.children[index].focus();
+    };
     container.appendChild(chip);
   }
 }
@@ -595,6 +599,7 @@ function saveCustomization() {
   }
   closeCustomize();
   renderCart();
+  if (line) focusCartControl(state.cart.indexOf(line));
 }
 
 // ---- Cart ----
@@ -608,6 +613,17 @@ const describe = (line) => [
   ...line.toppings.map((t) => t.name),
 ].join(' · ');
 
+function focusSelectedCategory() {
+  $('category-filters').querySelector('.selected')?.focus();
+}
+
+function focusCartControl(index, buttonIndex = 0) {
+  const rows = $('cart').children;
+  const row = rows[Math.min(index, rows.length - 1)];
+  if (row) row.querySelectorAll('button')[buttonIndex].focus();
+  else focusSelectedCategory();
+}
+
 function changeQuantity(line, delta) {
   line.quantity += delta;
   if (line.quantity <= 0) {
@@ -615,12 +631,14 @@ function changeQuantity(line, delta) {
     return;
   }
   renderCart();
+  focusCartControl(state.cart.indexOf(line), delta < 0 ? 1 : 2);
 }
 
 function removeFromCart(line) {
   const index = state.cart.indexOf(line);
   if (index !== -1) state.cart.splice(index, 1);
   renderCart();
+  if (index !== -1) focusCartControl(index);
 }
 
 function renderCart() {
@@ -797,6 +815,7 @@ function openCheckout() {
   selectTip('0');
   selectPayment(null);
   showScreen('checkout-screen');
+  $('review-heading').focus();
 }
 
 async function placeOrder() {
@@ -832,6 +851,7 @@ async function placeOrder() {
   } catch (error) {
     setCheckoutStatus(`Sorry, we couldn't place your order. ${error.message}`, 'error');
     $('place-order').disabled = false;
+    if (document.activeElement === document.body) $('place-order').focus();
   } finally {
     $('back-to-menu').disabled = false;
   }
@@ -890,6 +910,7 @@ function startNewOrder() {
   updateCategoryTabSelection();
   renderMenu();
   showScreen('menu-screen');
+  focusSelectedCategory();
 }
 
 // ---- Startup ----
@@ -898,7 +919,7 @@ async function init() {
   $('weather-suggestion-dismiss').onclick = () => {
     state.weatherSuggestionDismissed = true;
     renderWeatherSuggestion();
-    $('category-filters').querySelector('.selected')?.focus();
+    focusSelectedCategory();
   };
   // Weather and menu may finish in either order; neither blocks the other.
   Promise.resolve(window.kioskWeather).then((weather) => {
@@ -916,7 +937,10 @@ async function init() {
     if (event.target === $('customize')) closeCustomize();
   });
   $('checkout').onclick = openCheckout;
-  $('back-to-menu').onclick = () => showScreen('menu-screen');
+  $('back-to-menu').onclick = () => {
+    showScreen('menu-screen');
+    $('checkout').focus();
+  };
   $('place-order').onclick = placeOrder;
   $('new-order').onclick = startNewOrder;
   for (const option of document.querySelectorAll('.payment-option')) {
