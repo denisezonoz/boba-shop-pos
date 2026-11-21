@@ -72,7 +72,7 @@ function renderMenu() {
     for (const drink of drinks) {
       const button = document.createElement('button');
       button.innerHTML = `${drink.name}<small>${money(drink.price)}</small>`;
-      button.onclick = () => startCustomizing(drink);
+      button.onclick = () => startCustomizing(drink, button);
       section.querySelector('.menu-grid').appendChild(button);
     }
     $('menu').appendChild(section);
@@ -84,11 +84,15 @@ function renderMenu() {
 function renderChips(containerId, items, label, isSelected, onPick) {
   const container = $(containerId);
   container.innerHTML = '';
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     const chip = document.createElement('button');
     chip.textContent = label(item);
     chip.classList.toggle('selected', isSelected(item));
-    chip.onclick = () => { onPick(item); renderCustomize(); };
+    chip.onclick = () => {
+      onPick(item);
+      renderCustomize();
+      container.children[index].focus();
+    };
     container.appendChild(chip);
   }
 }
@@ -105,7 +109,10 @@ function renderCustomize() {
     (t) => { picked.toppings.has(t) ? picked.toppings.delete(t) : picked.toppings.add(t); });
 }
 
-function startCustomizing(drink, cartItem = null) {
+let customizeTrigger = null;
+
+function startCustomizing(drink, trigger, cartItem = null) {
+  customizeTrigger = trigger;
   const { sweetness, iceLevels } = state.options;
   state.editing = drink;
   state.editingCartItem = cartItem;
@@ -125,34 +132,44 @@ function startCustomizing(drink, cartItem = null) {
   $('add-to-order').textContent = cartItem ? 'Update item' : 'Add to order';
   $('customize').hidden = false;
   renderCustomize();
+  $('customize-title').focus();
 }
 
 function addToOrder() {
   const { sweetness, ice, toppings } = state.picked;
   const updatedItem = { drink: state.editing, sweetness, ice, toppings: [...toppings] };
+  const editedIndex = state.cart.indexOf(state.editingCartItem);
   if (state.editingCartItem) {
-    const index = state.cart.indexOf(state.editingCartItem);
-    if (index === -1) {
+    if (editedIndex === -1) {
       setStatus('This item is no longer in the order.', 'error');
       cancelCustomize();
       return;
     }
-    state.cart[index] = updatedItem;
+    state.cart[editedIndex] = updatedItem;
   } else {
     state.cart.push(updatedItem);
   }
   cancelCustomize();
   setStatus('');
   renderCart();
+  if (editedIndex >= 0) {
+    $('cart').children[editedIndex].querySelector('.cart-item-edit').focus();
+  }
 }
 
 function cancelCustomize() {
   state.editing = null;
   state.editingCartItem = null;
   $('customize').hidden = true;
+  customizeTrigger?.focus();
+  customizeTrigger = null;
 }
 
 // ---- Cart and checkout ----
+
+function focusSelectedCategory() {
+  $('category-filters').querySelector('.selected')?.focus();
+}
 
 const lineTotal = (line) =>
   Number(line.drink.price) + line.toppings.reduce((sum, t) => sum + Number(t.price), 0);
@@ -172,7 +189,7 @@ function renderCart() {
     const details = document.createElement('small');
     details.textContent = `${line.sweetness.percent}% sweet · ${line.ice.name} · ${toppingNames}`;
     editButton.append(drinkName, details);
-    editButton.onclick = () => startCustomizing(line.drink, line);
+    editButton.onclick = () => startCustomizing(line.drink, editButton, line);
 
     const actions = document.createElement('div');
     actions.className = 'cart-item-actions';
@@ -186,6 +203,9 @@ function renderCart() {
       state.cart.splice(index, 1);
       if (state.editingCartItem === line) cancelCustomize();
       renderCart();
+      const nextItem = list.children[Math.min(index, list.children.length - 1)];
+      if (nextItem) nextItem.querySelector('.cart-item-edit').focus();
+      else focusSelectedCategory();
     };
     actions.append(price, removeButton);
     item.append(editButton, actions);
@@ -259,9 +279,11 @@ async function checkout() {
     state.cart = [];
     renderCart();
     setStatus(`Order #${result.orderNumber} saved.`, 'ok');
+    if (document.activeElement === document.body) $('close-checkout-summary').focus();
   } catch (error) {
     setStatus(error.message, 'error');
     $('checkout').disabled = false;
+    if (document.activeElement === document.body) $('checkout').focus();
   }
 }
 
@@ -271,7 +293,10 @@ async function init() {
   $('add-to-order').onclick = addToOrder;
   $('cancel-customize').onclick = cancelCustomize;
   $('checkout').onclick = checkout;
-  $('close-checkout-summary').onclick = () => { $('checkout-summary').hidden = true; };
+  $('close-checkout-summary').onclick = () => {
+    $('checkout-summary').hidden = true;
+    focusSelectedCategory();
+  };
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     $('employee').innerHTML = state.options.employees
