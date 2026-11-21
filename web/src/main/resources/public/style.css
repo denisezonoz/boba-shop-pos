@@ -104,6 +104,41 @@ button.primary { background: var(--ink); border-color: var(--ink); color: var(--
 button.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+.ordering-text-size:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+.ordering-text-size input { width: 5rem; min-height: 2.75rem; accent-color: var(--gold); }
+
+html.ordering-text-scaled { scrollbar-gutter: stable; }
+.ordering-text-scaled body { width: auto; overflow-wrap: anywhere; }
+.ordering-text-scaled body > main,
+.ordering-text-scaled body > .kiosk-sheet { zoom: var(--ordering-content-scale); }
+.ordering-text-scaled header,
+.ordering-text-scaled .header-right,
+.ordering-text-scaled .cashier-selector,
+.ordering-large-text .cart-item-actions { flex-wrap: wrap; }
+.ordering-text-scaled header { gap: 12px; }
+.ordering-text-scaled .cashier-selector select { min-width: 0; max-width: 100%; }
+.ordering-large-text main button,
+.ordering-large-text main select { min-height: 2.75rem; }
+.ordering-large-text .cashier-layout > *,
+.ordering-large-text .cashier-layout .cart-item-edit { min-width: 0; }
+.ordering-large-text .cashier-layout .menu-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+}
+
+@media (max-width: 1200px) {
+  .ordering-large-text .cashier-layout { grid-template-columns: minmax(0, 1fr); }
+  .ordering-large-text .cashier-layout > .stack { grid-column: auto; }
+}
+
+@media (max-width: 650px) {
+  .ordering-large-text .cashier-layout > .stack { grid-template-columns: minmax(0, 1fr); }
+}
+
 select { font: inherit; color: var(--text); background: var(--surface); padding: 8px; border-radius: 8px; border: 1px solid var(--border); width: 100%; }
 
 .card {
