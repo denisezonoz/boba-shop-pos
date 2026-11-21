@@ -976,3 +976,6 @@ html { scroll-behavior: smooth; }
 .pending-order.ready .pending-position { background: var(--success); color: #fff; }
 .pending-order.ready .pending-place { color: var(--success); }
 @media (max-width: 520px) { .pending-items { font-size: 1rem; } }
+
+/* Keep the page title and Portal link on screen while the queue auto-scrolls (SCRUM-185). */
+.pending-page header { position: sticky; top: 0; z-index: 10; }
