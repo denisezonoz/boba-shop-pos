@@ -4,12 +4,36 @@
 
   const status = document.getElementById('audio-description-status');
   let enabled = false;
-  let lastTarget = null;
   let lastSpokenElement = null;
+  let tabNavigation = false;
 
   function setStatus(message) {
     if (status) status.textContent = message;
   }
+
+  function makeTextTabbable() {
+    const selectors = 'h1, h2, h3, h4, h5, h6, p, small, li, td, th, dt, dd, span';
+    for (const element of document.querySelectorAll(selectors)) {
+      if (!element.textContent?.replace(/\s+/g, ' ').trim()) continue;
+      if (element.closest(
+        'button, a, [role="button"], [role="radio"], [role="tab"], '
+        + 'label, select, input, textarea, script, style, '
+        + '#audio-description-toggle, #audio-description-status, [aria-hidden="true"]',
+      )) continue;
+      if (element.matches('span')
+          && element.parentElement?.closest('h1, h2, h3, h4, h5, h6, p, small, li')) {
+        continue;
+      }
+      if (element.tabIndex < 0) element.tabIndex = 0;
+    }
+  }
+
+  makeTextTabbable();
+  new MutationObserver(makeTextTabbable).observe(document.body, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
 
   function supported() {
     return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -61,7 +85,6 @@
 
     if (!force && lastSpokenElement === resolved) return;
 
-    lastTarget = resolved;
     lastSpokenElement = resolved;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -76,6 +99,7 @@
       enabled = false;
       toggle.setAttribute('aria-pressed', 'false');
       toggle.setAttribute('aria-label', 'Enable audio description');
+      toggle.setAttribute('title', 'Enable audio description');
       toggle.classList.remove('selected');
       setStatus('Audio description is not supported in this browser.');
       return;
@@ -87,6 +111,10 @@
       'aria-label',
       enabled ? 'Disable audio description' : 'Enable audio description',
     );
+    toggle.setAttribute(
+      'title',
+      enabled ? 'Disable audio description' : 'Enable audio description',
+    );
     toggle.classList.toggle('selected', enabled);
 
     if (!supported()) {
@@ -96,7 +124,6 @@
 
     if (enabled) {
       setStatus('Audio description on.');
-      if (lastTarget) speakTarget(lastTarget, true);
     } else {
       window.speechSynthesis.cancel();
       lastSpokenElement = null;
@@ -106,12 +133,16 @@
 
   toggle.addEventListener('click', () => setEnabled(!enabled));
 
-  document.addEventListener('mouseover', (event) => {
-    speakTarget(event.target);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') tabNavigation = true;
+  });
+
+  document.addEventListener('pointerdown', () => {
+    tabNavigation = false;
   });
 
   document.addEventListener('focusin', (event) => {
-    speakTarget(event.target);
+    if (tabNavigation) speakTarget(event.target);
   });
 
   setEnabled(false);
