@@ -485,3 +485,68 @@ body.kiosk { font-size: 18px; }
   .kiosk .payment-option { min-height: 88px; flex-direction: row; }
   .kiosk .confirmation-number { font-size: 4rem; }
 }
+
+/* ---- High contrast mode (accessibility): black/white/yellow, WCAG AA+ ---- */
+.kiosk .high-contrast-toggle { min-height: 52px; font-size: 1rem; }
+.kiosk .high-contrast-toggle[aria-pressed="true"] { background: #ffe600; color: #000; border-color: #ffe600; font-weight: 700; }
+
+html.high-contrast {
+  --bg: #000;
+  --surface: #000;
+  --blush: #000;
+  --text: #fff;
+  --muted: #fff;
+  --ink: #000;
+  --ink-hover: #1a1a1a;
+  --on-ink: #fff;
+  --accent: #ffe600;
+  --accent-soft: #1a1a00;
+  --seal: #ffe600;
+  --gold: #ffe600;
+  --border: #fff;
+  --success: #5dff9a;
+  --warn: #ffe600;
+  --error: #ff8a80;
+  --shadow: none;
+}
+.high-contrast body.kiosk { background-image: none; }
+.high-contrast .kiosk header { background: #000; color: #fff; backdrop-filter: none; border-bottom: 3px solid #ffe600; }
+.high-contrast .kiosk a { color: #8ecbff; text-decoration: underline; }
+.high-contrast .kiosk header a { color: #fff; opacity: 1; }
+.high-contrast .kiosk button,
+.high-contrast .kiosk input,
+.high-contrast .kiosk select { background: #000; color: #fff; border: 2px solid #fff; }
+.high-contrast .kiosk button:hover:not(:disabled) { background: #fff; color: #000; border-color: #fff; }
+.high-contrast .kiosk button.primary { background: #ffe600; color: #000; border-color: #ffe600; }
+.high-contrast .kiosk button.primary:hover:not(:disabled) { background: #fff; color: #000; border-color: #fff; }
+.high-contrast .kiosk button:disabled { opacity: 1; color: #bdbdbd; border-style: dashed; }
+.high-contrast .kiosk button:focus-visible,
+.high-contrast .kiosk input:focus-visible,
+.high-contrast .kiosk a:focus-visible { outline: 4px solid #ffe600; outline-offset: 3px; }
+.high-contrast .kiosk .card,
+.high-contrast .kiosk .header-weather,
+.high-contrast .kiosk-sheet { background: #000; color: #fff; border: 2px solid #fff; }
+.high-contrast .kiosk-sheet { border-top: 6px solid #ffe600; }
+.high-contrast .kiosk-sheet::backdrop { background: rgba(0, 0, 0, 0.85); }
+.high-contrast .kiosk .kiosk-tabs .category-filter { background: #000; color: #fff; border: 0; border-bottom: 3px solid transparent; }
+.high-contrast .kiosk .kiosk-tabs .category-filter.selected { color: #ffe600; border-bottom-color: #ffe600; }
+.high-contrast .kiosk .kiosk-tabs .category-filter:hover:not(:disabled) { background: #fff; color: #000; }
+.high-contrast .kiosk .menu-grid button:hover:not(:disabled) { background: #000; color: #fff; border-color: #ffe600; box-shadow: none; }
+.high-contrast .kiosk .menu-grid button::before { background: #1a1a1a; }
+.high-contrast .kiosk .menu-grid button small,
+.high-contrast .kiosk .cart-item-edit .cart-item-edit-hint { color: #ffe600; }
+.high-contrast .kiosk .menu-grid button.sold-out { filter: none; border-style: dashed; color: #bdbdbd; }
+.high-contrast .kiosk .menu-grid button.sold-out .sold-out-badge { color: #ff8a80; }
+.high-contrast .kiosk .tip-option.selected,
+.high-contrast .kiosk .payment-option.selected,
+.high-contrast .kiosk .chips button.selected,
+.high-contrast .kiosk .chips button[aria-pressed="true"] { background: #ffe600; color: #000; border-color: #ffe600; }
+.high-contrast .kiosk .tip-option.selected small,
+.high-contrast .kiosk .payment-option.selected small { color: #000; }
+.high-contrast .kiosk .cart-list li,
+.high-contrast .kiosk .summary-list li { border-bottom-color: #fff; }
+.high-contrast .kiosk .confirmation-number,
+.high-contrast .kiosk .confirmation-thanks,
+.high-contrast .spell-text { color: #ffe600; }
+.high-contrast .spell-cast { background: radial-gradient(circle, rgba(0, 0, 0, 0.92) 0 30%, rgba(0, 0, 0, 0) 65%); }
+.high-contrast .kiosk .language-menu { background: #000; border: 2px solid #fff; }

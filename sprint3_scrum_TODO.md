@@ -10,9 +10,9 @@ Due: Nov 30, 2026
 | --- | --- |
 | Elisa | 20 |
 | Denise | 16 |
-| Will | 12 |
+| Will | 14 |
 | Andy | 8 |
-| Alan | 8 |
+| Alan | 6 |
 | **Total** | **64** |
 
 ---
@@ -383,6 +383,18 @@ _None yet._
     - When the queue is longer than the screen, the display scrolls through every pending order on its own
     - The page title and Portal link stay visible throughout the scroll
 
+**SCRUM-22 — Accessibility Features**
+
+- **SCRUM-151 — High Contrast Mode**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Customer can toggle a high-contrast theme on the ordering screens
+    - Contrast ratio meets WCAG AA at minimum for text and interactive elements
+
 ### Done by Meeting 3
 
 _None yet._
@@ -495,6 +507,15 @@ _None yet._
   - Acceptance criteria:
     - Customer can toggle a high-contrast theme on the ordering screens
     - Contrast ratio meets WCAG AA at minimum for text and interactive elements
+- **SCRUM-153 — Audio Description of Text**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Key on-screen text (menu items, prices, buttons) can be read aloud via audio description/screen-reader support
+    - Doesn't require a separate app/device — works from the ordering screen itself
 
 - **SCRUM-154 — Test Shift-Tab Navigation**
   - Status: [ ] To Do
