@@ -2,8 +2,8 @@
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
 // checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, tax
 // calculation (SCRUM-137), drink descriptions on the ordering card (SCRUM-181), and
-// the short per-day order number shown at confirmation (SCRUM-182), and the
-// little spell cast after an order is placed.
+// the short per-day order number shown at confirmation (SCRUM-182), the little
+// spell cast after an order is placed, and the loyalty program (SCRUM-91).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const languageStatus = document.getElementById('language-status');
@@ -335,6 +335,8 @@ const state = {
   tip: '0', // '0', '15', '18', '20' (percent of subtotal) or 'custom'
   customTip: '', // dollars typed in when tip is 'custom'
   resetTimer: null,
+  loyalty: { signedIn: false }, // GET /api/loyalty
+  redeemReward: false, // spend points on a free drink with this order
   spellTimer: null,
 };
 
@@ -737,14 +739,150 @@ function renderSummary(listId, cart) {
   }
 }
 
+// ---- Loyalty program (SCRUM-91) ----
+// Rules live in Loyalty.java; the server recomputes everything at checkout.
+
+const CART_STORAGE_KEY = 'kiosk-cart-before-sign-in';
+
+const toCents = (dollars) => Math.round(dollars * 100);
+const canRedeem = () => state.loyalty.signedIn && state.loyalty.canRedeem;
+
+// Free drink reward: the priciest drink's base price, matching Server.java.
+function rewardCents() {
+  if (!state.redeemReward || !canRedeem() || state.cart.length === 0) return 0;
+  return Math.max(...state.cart.map((line) => toCents(Number(line.drink.price))));
+}
+
+// Subtotal after the reward, before tax and tip.
+const subtotalCents = () => toCents(cartTotal()) - rewardCents();
+
+// 10 points per $1 times the tier multiplier, rounded down (Loyalty.pointsEarned).
+const estimatedPoints = () => Math.floor(
+  (subtotalCents() * Math.round(state.loyalty.tier.multiplier * 100)) / 1000);
+
+const formatPoints = (n) => Number(n).toLocaleString('en-US');
+
+async function loadLoyalty() {
+  try {
+    state.loyalty = await api('/api/loyalty');
+  } catch {
+    state.loyalty = { signedIn: false };
+  }
+  if (!canRedeem()) state.redeemReward = false;
+  renderLoyalty();
+}
+
+function renderLoyalty() {
+  const loyalty = state.loyalty;
+  $('loyalty-signed-out').hidden = loyalty.signedIn;
+  $('loyalty-signed-in').hidden = !loyalty.signedIn;
+  $('loyalty-tier').hidden = !loyalty.signedIn;
+  if (!loyalty.signedIn) return;
+
+  $('loyalty-name').textContent = (loyalty.name || loyalty.email).split(' ')[0];
+  setTranslatableText($('loyalty-tier'), loyalty.tier.name);
+  $('loyalty-tier').dataset.tier = loyalty.tier.name.toLowerCase();
+  $('loyalty-points').textContent = formatPoints(loyalty.points);
+
+  const towardReward = Math.min(loyalty.points, loyalty.rewardCost);
+  $('loyalty-reward-bar').style.width = `${(towardReward / loyalty.rewardCost) * 100}%`;
+  $('loyalty-reward-left').textContent = formatPoints(loyalty.rewardCost - towardReward);
+  $('loyalty-reward-progress').hidden = loyalty.canRedeem;
+  $('loyalty-reward-ready').hidden = !loyalty.canRedeem;
+
+  const next = loyalty.nextTier;
+  $('loyalty-tier-progress').hidden = !next;
+  $('loyalty-tier-top').hidden = Boolean(next);
+  if (next) {
+    const span = next.minPoints - loyalty.tier.minPoints;
+    const done = loyalty.lifetimePoints - loyalty.tier.minPoints;
+    $('loyalty-tier-bar').style.width = `${(done / span) * 100}%`;
+    $('loyalty-tier-left').textContent = formatPoints(next.minPoints - loyalty.lifetimePoints);
+    setTranslatableText($('loyalty-next-tier'), next.name);
+  } else {
+    $('loyalty-tier-bar').style.width = '100%';
+  }
+
+  const tiers = $('loyalty-tiers');
+  tiers.replaceChildren();
+  for (const tier of loyalty.tiers) {
+    const item = document.createElement('li');
+    item.classList.toggle('current', tier.name === loyalty.tier.name);
+    const name = document.createElement('strong');
+    setTranslatableText(name, tier.name);
+    const detail = document.createElement('span');
+    detail.textContent = `${formatPoints(tier.minPoints)}+ · ${tier.multiplier}× points`;
+    item.append(name, detail);
+    tiers.appendChild(item);
+  }
+}
+
+// Signing in leaves the page, so keep the cart in this tab until the customer is back.
+function saveCartForSignIn() {
+  try {
+    sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.cart.map((line) => ({
+      drinkId: line.drink.id,
+      sweetnessId: line.sweetness.id,
+      iceId: line.ice.id,
+      toppingIds: line.toppings.map((t) => t.id),
+      quantity: line.quantity,
+    }))));
+  } catch { /* storage unavailable: the customer just starts a new cart */ }
+}
+
+function restoreCartAfterSignIn() {
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(CART_STORAGE_KEY) || '[]');
+    sessionStorage.removeItem(CART_STORAGE_KEY);
+  } catch {
+    return;
+  }
+  if (!Array.isArray(saved)) return;
+  const { sweetness, iceLevels, toppings } = state.options;
+  for (const entry of saved) {
+    const drink = state.menu.find((d) => d.id === entry.drinkId && !d.soldOut);
+    const pickedSweetness = sweetness.find((s) => s.id === entry.sweetnessId);
+    const ice = iceLevels.find((i) => i.id === entry.iceId);
+    const pickedToppings = (entry.toppingIds || []).map((id) => toppings.find((t) => t.id === id));
+    const quantity = Number(entry.quantity);
+    if (!drink || !pickedSweetness || !ice || pickedToppings.includes(undefined)
+        || !Number.isInteger(quantity) || quantity < 1) continue;
+    state.cart.push({ drink, sweetness: pickedSweetness, ice, toppings: pickedToppings, quantity });
+  }
+}
+
+async function signOutOfRewards() {
+  try {
+    await api('/api/loyalty/logout', { method: 'POST' });
+  } catch { /* the next page load shows the real state */ }
+  state.loyalty = { signedIn: false };
+  state.redeemReward = false;
+  renderLoyalty();
+}
+
+function renderRewardCheckout() {
+  const signedIn = state.loyalty.signedIn;
+  $('reward-redeem').hidden = !canRedeem();
+  $('reward-toggle').setAttribute('aria-checked', String(state.redeemReward));
+  $('reward-toggle').classList.toggle('selected', state.redeemReward);
+  if (signedIn) $('reward-balance').textContent = `${formatPoints(state.loyalty.points)} pts`;
+  $('reward-earn').hidden = !signedIn;
+  if (signedIn) $('reward-earn-points').textContent = formatPoints(estimatedPoints());
+  $('reward-signin-nudge').hidden = signedIn;
+  const reward = rewardCents();
+  $('review-reward-row').hidden = reward === 0;
+  $('review-reward').textContent = `−${money(reward / 100)}`;
+}
+
 // ---- Tax (SCRUM-137) ----
 
 // Texas state (6.25%) + College Station local (1.75%); must match Server.java's TAX_RATE.
 // This is only an estimate for display before checkout — the server recomputes and
 // returns the authoritative tax amount with the order, which the confirmation screen uses.
+// Tax applies after the free drink reward, as on the server.
 const TAX_RATE = 0.0825;
-const toCents = (dollars) => Math.round(dollars * 100);
-const taxCents = () => Math.round(toCents(cartTotal()) * TAX_RATE);
+const taxCents = () => Math.round(subtotalCents() * TAX_RATE);
 
 // ---- Tip ----
 
@@ -757,7 +895,7 @@ function tipCents() {
     const cents = toCents(value);
     return Number.isFinite(value) && cents >= 0 && cents <= MAX_TIP_CENTS ? cents : NaN;
   }
-  return Math.round((toCents(cartTotal()) * Number(state.tip)) / 100);
+  return Math.round((subtotalCents() * Number(state.tip)) / 100);
 }
 
 function selectTip(tip) {
@@ -774,15 +912,16 @@ function selectTip(tip) {
 
 // Refreshes subtotal, tax, tip, total, and the amount under each percent button.
 function updateCheckoutTotals() {
-  const subtotal = toCents(cartTotal());
+  const subtotal = subtotalCents();
   for (const option of document.querySelectorAll('.tip-option')) {
     const amount = option.querySelector('[data-tip-amount]');
     if (amount) amount.textContent = money(Math.round((subtotal * Number(option.dataset.tip)) / 100) / 100);
   }
+  renderRewardCheckout();
   const tax = taxCents();
   const tip = tipCents();
   const valid = !Number.isNaN(tip);
-  $('review-subtotal').textContent = money(subtotal / 100);
+  $('review-subtotal').textContent = money(cartTotal());
   $('review-tax').textContent = money(tax / 100);
   $('review-tip').textContent = valid ? money(tip / 100) : '—';
   $('review-total').textContent = valid ? money((subtotal + tax + tip) / 100) : '—';
@@ -812,6 +951,7 @@ function openCheckout() {
   renderSummary('review-list', state.cart);
   state.customTip = '';
   $('tip-custom').value = '';
+  state.redeemReward = false;
   selectTip('0');
   selectPayment(null);
   showScreen('checkout-screen');
@@ -836,17 +976,23 @@ async function placeOrder() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        source: 'kiosk', paymentMethod: state.paymentMethod, tipAmount: tip / 100, items,
+        source: 'kiosk',
+        paymentMethod: state.paymentMethod,
+        tipAmount: tip / 100,
+        redeemReward: state.redeemReward && canRedeem(),
+        items,
       }),
     });
     // The server recomputes tax from its own prices; use its figure, not our estimate,
     // so the confirmation screen always matches what was actually recorded.
     const tax = toCents(Number(result.taxAmount));
+    const reward = toCents(Number(result.rewardAmount || 0));
     // orderNumber is the short, per-day ticket number (SCRUM-182) — easier to
     // remember and call out than the ever-increasing internal order id.
-    showConfirmation(result.orderNumber, state.cart, state.paymentMethod, tip, tax);
+    showConfirmation(result.orderNumber, state.cart, state.paymentMethod, tip, tax, reward, result.loyalty);
     castSpell();
     state.cart = [];
+    state.redeemReward = false;
     renderCart();
   } catch (error) {
     setCheckoutStatus(`Sorry, we couldn't place your order. ${error.message}`, 'error');
@@ -857,10 +1003,18 @@ async function placeOrder() {
   }
 }
 
-function showConfirmation(orderNumber, cart, method, tip, tax) {
+function showConfirmation(orderNumber, cart, method, tip, tax, reward, loyalty) {
   $('confirmation-number').textContent = `#${orderNumber}`;
   renderSummary('confirmation-list', cart);
-  const subtotal = toCents(cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0));
+  const subtotal = toCents(cart.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0)) - reward;
+  $('confirmation-reward-row').hidden = reward === 0;
+  $('confirmation-reward').textContent = `−${money(reward / 100)}`;
+  $('confirmation-loyalty').hidden = !loyalty;
+  if (loyalty) {
+    $('confirmation-points-earned').textContent = formatPoints(loyalty.pointsEarned);
+    $('confirmation-points-balance').textContent = formatPoints(loyalty.pointsBalance);
+    setTranslatableText($('confirmation-tier'), `${loyalty.tier} tier`);
+  }
   $('confirmation-tax').textContent = money(tax / 100);
   $('confirmation-tip').textContent = money(tip / 100);
   $('confirmation-total').textContent = money((subtotal + tax + tip) / 100);
@@ -904,6 +1058,8 @@ function castSpell() {
 function startNewOrder() {
   clearInterval(state.resetTimer);
   state.resetTimer = null;
+  // A shared kiosk shouldn't stay signed in to the last customer's rewards.
+  if (state.loyalty.signedIn) signOutOfRewards();
   state.selectedCategory = 'All';
   state.weatherSuggestionDismissed = false;
   renderWeatherSuggestion();
@@ -953,13 +1109,26 @@ async function init() {
     state.customTip = event.target.value;
     updateCheckoutTotals();
   });
+  $('reward-toggle').onclick = () => {
+    state.redeemReward = !state.redeemReward && canRedeem();
+    updateCheckoutTotals();
+  };
+  $('loyalty-signout').onclick = signOutOfRewards;
+  $('loyalty-signin').addEventListener('click', saveCartForSignIn);
+  $('reward-signin-link').addEventListener('click', saveCartForSignIn);
+  loadLoyalty();
 
   try {
     [state.menu, state.options] = await Promise.all([api('/api/menu'), api('/api/options')]);
     renderCategoryTabs();
     renderWeatherSuggestion();
     renderMenu();
+    restoreCartAfterSignIn();
     renderCart();
+    if (location.hash === '#rewards') {
+      $('rewards').scrollIntoView({ block: 'center' });
+      history.replaceState(null, '', location.pathname);
+    }
   } catch (error) {
     $('menu').innerHTML = `<p class="status error">Could not load the menu: ${error.message}</p>`;
   }

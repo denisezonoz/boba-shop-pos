@@ -83,9 +83,11 @@ public final class Server {
      * Kitchen Display shows it on each ticket. paymentMethod is "card", "cash", or
      * "gift_card"; kiosk orders must include it, cashier orders may omit it (SCRUM-93).
      * tipAmount is the optional tip in dollars; omitted/null means no tip.
+     * redeemReward spends loyalty points on a free drink; kiosk orders from a
+     * signed-in loyalty customer only (SCRUM-161).
      */
     record OrderRequest(Integer employeeId, String source, String paymentMethod, BigDecimal tipAmount,
-                        List<OrderLine> items) {
+                        Boolean redeemReward, List<OrderLine> items) {
     }
 
     /** Largest tip that fits sales_history.tip_amount NUMERIC(5,2). */
@@ -194,6 +196,8 @@ public final class Server {
         app.get("/oauth/callback", Server::handleGoogleCallback);
         app.get("/oauth/logout", Server::logout);
         app.get("/api/me", Server::getCurrentUser);
+        app.get("/api/loyalty", Server::getLoyalty);
+        app.post("/api/loyalty/logout", Server::loyaltyLogout);
 
         app.exception(IllegalArgumentException.class, (e, ctx) ->
                 ctx.status(400).json(Map.of("error", e.getMessage())));
@@ -636,6 +640,12 @@ public final class Server {
         if (!source.equals("cashier") && !source.equals("kiosk")) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
+        // Loyalty is a kiosk feature: the customer signs in with Google on the kiosk (SCRUM-159).
+        String loyaltyEmail = source.equals("kiosk") ? ctx.sessionAttribute("customerEmail") : null;
+        boolean redeemReward = Boolean.TRUE.equals(request.redeemReward());
+        if (redeemReward && loyaltyEmail == null) {
+            throw new IllegalArgumentException("Sign in to your rewards account to redeem a free drink.");
+        }
         String paymentMethod = request.paymentMethod();
         if (paymentMethod == null && source.equals("kiosk")) {
             throw new IllegalArgumentException("Choose a payment method.");
@@ -681,6 +691,24 @@ public final class Server {
                         toppingIds, drinkPrice, prices));
             }
 
+            // Free drink reward (SCRUM-161): the most expensive drink's base price becomes
+            // zero; its toppings are still charged. Saving the sale at $0 keeps sales
+            // reports accurate. insertOrder deducts the points in the same transaction.
+            BigDecimal rewardAmount = BigDecimal.ZERO;
+            if (redeemReward) {
+                int freeIndex = 0;
+                for (int i = 1; i < sales.size(); i++) {
+                    if (sales.get(i).getDrinkPrice().compareTo(sales.get(freeIndex).getDrinkPrice()) > 0) {
+                        freeIndex = i;
+                    }
+                }
+                database.SaleItem free = sales.get(freeIndex);
+                rewardAmount = free.getDrinkPrice();
+                sales.set(freeIndex, new database.SaleItem(
+                        free.getDrinkId(), free.getIceLevelId(), free.getSweetnessId(),
+                        free.getToppingIds(), BigDecimal.ZERO, free.getToppingPrices()));
+            }
+
             // Tax applies to kiosk self-checkout only (cashier is out of this ticket's scope,
             // same as tipping); subtotal is the server-computed drink + topping total.
             BigDecimal taxAmount = BigDecimal.ZERO;
@@ -693,9 +721,22 @@ public final class Server {
             }
 
             database.CreatedOrder created = db.insertOrder(
-                    request.employeeId(), source, paymentMethod, tipAmount, taxAmount, sales);
-            ctx.status(201).json(Map.of(
-                    "orderId", created.orderId(), "orderNumber", created.dailyNumber(), "taxAmount", taxAmount));
+                    request.employeeId(), source, paymentMethod, tipAmount, taxAmount, sales,
+                    loyaltyEmail, redeemReward);
+            Map<String, Object> response = new HashMap<>();
+            response.put("orderId", created.orderId());
+            response.put("orderNumber", created.dailyNumber());
+            response.put("taxAmount", taxAmount);
+            response.put("rewardAmount", rewardAmount);
+            database.LoyaltyResult loyalty = created.loyalty();
+            if (loyalty != null) {
+                response.put("loyalty", Map.of(
+                        "pointsEarned", loyalty.pointsEarned(),
+                        "pointsRedeemed", loyalty.pointsRedeemed(),
+                        "pointsBalance", loyalty.pointsBalance(),
+                        "tier", Loyalty.tierFor(loyalty.lifetimePoints()).name()));
+            }
+            ctx.status(201).json(response);
             // The order is committed; open Kitchen Displays reload and show it (SCRUM-25).
             KitchenEvents.orderCreated(created.orderId(), source);
         });
@@ -743,10 +784,13 @@ public final class Server {
 
     /**
      * GET /oauth/login: redirects to Google's consent screen.
+     * With ?for=kiosk, a customer signs in to their loyalty account instead of
+     * staff signing in (SCRUM-159); see handleGoogleCallback.
      */
     private static void startGoogleLogin(Context ctx) {
         String state = UUID.randomUUID().toString();
         ctx.sessionAttribute("oauthState", state);
+        ctx.sessionAttribute("oauthPurpose", "kiosk".equals(ctx.queryParam("for")) ? "kiosk" : "staff");
         ctx.redirect(GoogleAuth.buildAuthUrl(googleClientId, googleRedirectUri, state));
     }
 
@@ -768,6 +812,8 @@ public final class Server {
             return;
         }
         ctx.sessionAttribute("oauthState", null);
+        boolean customerSignIn = "kiosk".equals(ctx.sessionAttribute("oauthPurpose"));
+        ctx.sessionAttribute("oauthPurpose", null);
 
         String code = ctx.queryParam("code");
         if (code == null) {
@@ -778,6 +824,22 @@ public final class Server {
         String accessToken = GoogleAuth.exchangeCodeForAccessToken(
                 code, googleClientId, googleClientSecret, googleRedirectUri);
         GoogleAuth.UserInfo userInfo = GoogleAuth.fetchUserInfo(accessToken);
+
+        if (customerSignIn) {
+            // Any Google account can join the loyalty program. This never sets
+            // userEmail, so a customer sign-in grants no staff access.
+            try (database db = new database(credentials)) {
+                db.upsertLoyaltyAccount(userInfo.email(), userInfo.name());
+            } catch (SQLException exception) {
+                exception.printStackTrace();
+                ctx.status(500).result("Could not load your rewards account. Please try again.");
+                return;
+            }
+            ctx.req().changeSessionId();
+            ctx.sessionAttribute("customerEmail", userInfo.email().toLowerCase(Locale.ROOT));
+            ctx.redirect("/kiosk.html#rewards");
+            return;
+        }
 
         if (!allowedEmails.contains(userInfo.email().toLowerCase())) {
             ctx.status(403).result("This Google account isn't authorized for this app.");
@@ -816,6 +878,37 @@ public final class Server {
         user.put("name", name == null ? "" : name);
         user.put("picture", picture);
         ctx.json(user);
+    }
+
+    /**
+     * GET /api/loyalty: the signed-in kiosk customer's points, tier, and reward
+     * status, or {"signedIn": false} (SCRUM-159, SCRUM-160).
+     */
+    private static void getLoyalty(Context ctx) throws SQLException {
+        String email = ctx.sessionAttribute("customerEmail");
+        if (email == null) {
+            ctx.json(Map.of("signedIn", false, "rewardCost", Loyalty.REWARD_COST));
+            return;
+        }
+        withDatabase(ctx, db -> {
+            database.LoyaltyAccount account = db.getLoyaltyAccount(email);
+            if (account == null) {
+                ctx.sessionAttribute("customerEmail", null);
+                ctx.json(Map.of("signedIn", false, "rewardCost", Loyalty.REWARD_COST));
+                return;
+            }
+            ctx.json(Loyalty.summary(account.email(), account.name(), account.points(),
+                    account.lifetimePoints(), account.visits()));
+        });
+    }
+
+    /**
+     * POST /api/loyalty/logout: signs the kiosk customer out of their loyalty
+     * account without touching any staff session on the same browser.
+     */
+    private static void loyaltyLogout(Context ctx) {
+        ctx.sessionAttribute("customerEmail", null);
+        ctx.json(Map.of("signedIn", false));
     }
 
     /** Work that needs an open database connection. */
