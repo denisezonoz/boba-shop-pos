@@ -23,7 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Web server for the Boba Shop POS. Serves the HTML views from
+ * Web server for the Boba Wizards Tea House POS. Serves the HTML views from
  * src/main/resources/public and exposes JSON routes under /api that reuse
  * the queries in {@link database}.
  *
@@ -187,6 +187,10 @@ public final class Server {
         app.get("/api/kitchen/orders", Server::getKitchenOrders);
         app.post("/api/kitchen/orders/{id}/complete", Server::completeKitchenOrder);
         app.sse("/api/kitchen/stream", KitchenEvents::connect);
+        // Public, customer-facing Pending Orders screen (SCRUM-164). Outside /api/kitchen/ so no
+        // sign-in is needed; it exposes only ticket numbers, and the stream carries no order data.
+        app.get("/api/pending-orders", ctx -> withDatabase(ctx, db -> ctx.json(db.getPendingOrders())));
+        app.sse("/api/pending-orders/stream", KitchenEvents::connect);
 
         app.get("/oauth/login", Server::startGoogleLogin);
         app.get("/oauth/callback", Server::handleGoogleCallback);

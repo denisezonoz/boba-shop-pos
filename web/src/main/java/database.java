@@ -1472,6 +1472,67 @@ public final class database implements AutoCloseable {
         return new ArrayList<>(orders.values());
     }
 
+    /** How long a completed order stays on the Pending Orders screen, flagged as ready (SCRUM-165). */
+    public static final int READY_DISPLAY_SECONDS = 15;
+
+    /**
+     * Retrieves the customer-facing Pending Orders queue (SCRUM-164, SCRUM-165):
+     * every open order, plus orders completed within the last
+     * {@link #READY_DISPLAY_SECONDS} seconds so customers see them flagged as
+     * ready before they drop off. Oldest first, which is the order the kitchen
+     * works through them. Each order lists its drinks; internal ids and the
+     * order source are not returned since this feeds a public screen.
+     *
+     * @return orders to show, oldest first
+     * @throws SQLException if the database operation fails
+     */
+    public List<PendingOrder> getPendingOrders() throws SQLException {
+        // Ages are measured by the database so the screen's clock never matters.
+        String query = "SELECT o.order_id, o.daily_number, o.completed_at, "
+                + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
+                + "(" + READY_DISPLAY_SECONDS + " - EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at)))::int "
+                + "AS ready_seconds_left, "
+                + "s.sale_id, d.name AS drink, sw.percent AS sweetness, i.name AS ice, "
+                + "COALESCE(array_agg(tp.name ORDER BY tp.name) FILTER (WHERE tp.name IS NOT NULL), "
+                + "'{}') AS toppings "
+                + "FROM orders o "
+                + "JOIN sales_history s ON s.order_id = o.order_id "
+                + "JOIN drink d ON d.drink_id = s.drink_id "
+                + "JOIN sweetness sw ON sw.sweetness_id = s.sweetness_id "
+                + "JOIN ice_level i ON i.ice_level_id = s.ice_level_id "
+                + "LEFT JOIN sale_topping st ON st.sale_id = s.sale_id "
+                + "LEFT JOIN topping tp ON tp.topping_id = st.topping_id "
+                + "WHERE o.completed_at IS NULL "
+                + "OR EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at)) < " + READY_DISPLAY_SECONDS + " "
+                + "GROUP BY o.order_id, s.sale_id, d.name, sw.percent, i.name "
+                + "ORDER BY o.created_at, o.order_id, s.sale_id";
+
+        Map<Integer, PendingOrder> orders = new java.util.LinkedHashMap<>();
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                int orderId = results.getInt("order_id");
+                PendingOrder order = orders.get(orderId);
+                if (order == null) {
+                    int dailyNumber = results.getInt("daily_number");
+                    // Same fallback as the Kitchen Display for historical orders without a daily number.
+                    int number = results.wasNull() ? orderId : dailyNumber;
+                    boolean ready = results.getTimestamp("completed_at") != null;
+                    // Truncation can round the last moment down to 0 or below; keep it at least 1 while shown.
+                    Integer secondsLeft = ready ? Math.max(1, results.getInt("ready_seconds_left")) : null;
+                    order = new PendingOrder(number, results.getInt("age_seconds"), secondsLeft, new ArrayList<>());
+                    orders.put(orderId, order);
+                }
+                order.items().add(new PendingItem(
+                        results.getString("drink"),
+                        results.getInt("sweetness"),
+                        results.getString("ice"),
+                        List.of((String[]) results.getArray("toppings").getArray())));
+            }
+        }
+        return new ArrayList<>(orders.values());
+    }
+
     /**
      * Marks an order complete on the Kitchen Display (SCRUM-26). Completing an
      * order that is already complete is allowed and leaves its original
@@ -1563,6 +1624,29 @@ public final class database implements AutoCloseable {
      */
     public record KitchenOrder(int orderId, Integer dailyNumber, String source, String createdAt, String completedAt,
                                int ageSeconds, Integer completedAgeSeconds, List<KitchenItem> items) {
+    }
+
+    /**
+     * One order on the public Pending Orders screen (SCRUM-164, SCRUM-165).
+     *
+     * @param number the ticket number customers see (daily number, or order id for historical orders)
+     * @param ageSeconds seconds since the order was placed, as measured by the database
+     * @param readySecondsLeft null while the order is pending; once the kitchen completes it,
+     *        how many seconds it should stay on screen flagged as ready
+     * @param items the order's drinks
+     */
+    public record PendingOrder(int number, int ageSeconds, Integer readySecondsLeft, List<PendingItem> items) {
+    }
+
+    /**
+     * One drink on the Pending Orders screen.
+     *
+     * @param drink drink name
+     * @param sweetness sweetness percent
+     * @param ice ice level name
+     * @param toppings extra toppings, alphabetical; empty when none
+     */
+    public record PendingItem(String drink, int sweetness, String ice, List<String> toppings) {
     }
 
     /**

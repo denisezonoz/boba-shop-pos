@@ -2,8 +2,8 @@
 // sold-out items (SCRUM-92), language picker (SCRUM-28), customization (SCRUM-38),
 // checkout + confirmation (SCRUM-37), payment selection (SCRUM-93), tipping, tax
 // calculation (SCRUM-137), drink descriptions on the ordering card (SCRUM-181), and
-// the short per-day order number shown at confirmation (SCRUM-182), and the
-// loyalty program (SCRUM-91).
+// the short per-day order number shown at confirmation (SCRUM-182), the little
+// spell cast after an order is placed, and the loyalty program (SCRUM-91).
 
 const languageButtons = [...document.querySelectorAll('.language-option')];
 const languageStatus = document.getElementById('language-status');
@@ -337,6 +337,7 @@ const state = {
   resetTimer: null,
   loyalty: { signedIn: false }, // GET /api/loyalty
   redeemReward: false, // spend points on a free drink with this order
+  spellTimer: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -517,7 +518,7 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
   const container = $(containerId);
   container.innerHTML = '';
   container.setAttribute('role', multi ? 'group' : 'radiogroup');
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     const chip = document.createElement('button');
     chip.type = 'button';
     setTranslatableText(chip, label(item));
@@ -529,7 +530,11 @@ function renderChips(containerId, items, label, isSelected, onPick, multi = fals
       chip.setAttribute('role', 'radio');
       chip.setAttribute('aria-checked', String(selected));
     }
-    chip.onclick = () => { onPick(item); renderCustomize(); };
+    chip.onclick = () => {
+      onPick(item);
+      renderCustomize();
+      container.children[index].focus();
+    };
     container.appendChild(chip);
   }
 }
@@ -596,6 +601,7 @@ function saveCustomization() {
   }
   closeCustomize();
   renderCart();
+  if (line) focusCartControl(state.cart.indexOf(line));
 }
 
 // ---- Cart ----
@@ -609,6 +615,17 @@ const describe = (line) => [
   ...line.toppings.map((t) => t.name),
 ].join(' · ');
 
+function focusSelectedCategory() {
+  $('category-filters').querySelector('.selected')?.focus();
+}
+
+function focusCartControl(index, buttonIndex = 0) {
+  const rows = $('cart').children;
+  const row = rows[Math.min(index, rows.length - 1)];
+  if (row) row.querySelectorAll('button')[buttonIndex].focus();
+  else focusSelectedCategory();
+}
+
 function changeQuantity(line, delta) {
   line.quantity += delta;
   if (line.quantity <= 0) {
@@ -616,12 +633,14 @@ function changeQuantity(line, delta) {
     return;
   }
   renderCart();
+  focusCartControl(state.cart.indexOf(line), delta < 0 ? 1 : 2);
 }
 
 function removeFromCart(line) {
   const index = state.cart.indexOf(line);
   if (index !== -1) state.cart.splice(index, 1);
   renderCart();
+  if (index !== -1) focusCartControl(index);
 }
 
 function renderCart() {
@@ -936,6 +955,7 @@ function openCheckout() {
   selectTip('0');
   selectPayment(null);
   showScreen('checkout-screen');
+  $('review-heading').focus();
 }
 
 async function placeOrder() {
@@ -970,12 +990,14 @@ async function placeOrder() {
     // orderNumber is the short, per-day ticket number (SCRUM-182) — easier to
     // remember and call out than the ever-increasing internal order id.
     showConfirmation(result.orderNumber, state.cart, state.paymentMethod, tip, tax, reward, result.loyalty);
+    castSpell();
     state.cart = [];
     state.redeemReward = false;
     renderCart();
   } catch (error) {
     setCheckoutStatus(`Sorry, we couldn't place your order. ${error.message}`, 'error');
     $('place-order').disabled = false;
+    if (document.activeElement === document.body) $('place-order').focus();
   } finally {
     $('back-to-menu').disabled = false;
   }
@@ -1014,6 +1036,25 @@ function showConfirmation(orderNumber, cart, method, tip, tax, reward, loyalty) 
   state.resetTimer = setInterval(tick, 1000);
 }
 
+// ---- Order spell ----
+
+const SPELL_MS = 1900; // must match the spell animations in kiosk.css
+
+// Plays over the confirmation screen without blocking it, then hides itself.
+function castSpell() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const spell = $('spell-cast');
+  clearTimeout(state.spellTimer);
+  spell.classList.remove('casting');
+  spell.hidden = false;
+  void spell.offsetWidth; // restart the animation if two orders land close together
+  spell.classList.add('casting');
+  state.spellTimer = setTimeout(() => {
+    spell.classList.remove('casting');
+    spell.hidden = true;
+  }, SPELL_MS);
+}
+
 function startNewOrder() {
   clearInterval(state.resetTimer);
   state.resetTimer = null;
@@ -1025,6 +1066,7 @@ function startNewOrder() {
   updateCategoryTabSelection();
   renderMenu();
   showScreen('menu-screen');
+  focusSelectedCategory();
 }
 
 // ---- Startup ----
@@ -1033,7 +1075,7 @@ async function init() {
   $('weather-suggestion-dismiss').onclick = () => {
     state.weatherSuggestionDismissed = true;
     renderWeatherSuggestion();
-    $('category-filters').querySelector('.selected')?.focus();
+    focusSelectedCategory();
   };
   // Weather and menu may finish in either order; neither blocks the other.
   Promise.resolve(window.kioskWeather).then((weather) => {
@@ -1051,7 +1093,10 @@ async function init() {
     if (event.target === $('customize')) closeCustomize();
   });
   $('checkout').onclick = openCheckout;
-  $('back-to-menu').onclick = () => showScreen('menu-screen');
+  $('back-to-menu').onclick = () => {
+    showScreen('menu-screen');
+    $('checkout').focus();
+  };
   $('place-order').onclick = placeOrder;
   $('new-order').onclick = startNewOrder;
   for (const option of document.querySelectorAll('.payment-option')) {

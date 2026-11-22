@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cashier Screen</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/ordering-text-size.js" defer></script>
 </head>
 <body>
   <header>
@@ -16,6 +17,11 @@
       </div>
     </div>
     <div class="header-right">
+      <div class="ordering-text-size" hidden>
+        <label for="ordering-text-size">Text size</label>
+        <input id="ordering-text-size" type="range" min="0" max="5" step="1" value="0">
+        <span id="ordering-text-level" aria-hidden="true">0</span>
+      </div>
       <a href="/">← Portal</a>
       <div id="user-badge" class="user-badge"></div>
     </div>
@@ -31,7 +37,7 @@
 
     <aside class="stack">
       <div class="card" id="customize" hidden>
-        <h2 id="customize-title"></h2>
+        <h2 id="customize-title" tabindex="-1"></h2>
         <div class="option-group"><h4>Sweetness</h4><div class="chips" id="sweetness"></div></div>
         <div class="option-group"><h4>Ice</h4><div class="chips" id="ice"></div></div>
         <div class="option-group"><h4>Toppings</h4><div class="chips" id="toppings"></div></div>

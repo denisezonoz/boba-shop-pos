@@ -6,11 +6,19 @@
   <title>Customer Kiosk</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/kiosk.css">
+  <script src="/ordering-text-size.js" defer></script>
+  <script src="/high-contrast.js" defer></script>
 </head>
 <body class="kiosk storefront">
   <header>
     <div class="header-left">
-      <h1>Boba Shop</h1>
+      <h1>Boba Wizards Tea House</h1>
+      <div class="ordering-text-size" hidden>
+        <label for="ordering-text-size" data-translate>Text size</label>
+        <input id="ordering-text-size" type="range" min="0" max="5" step="1" value="0">
+        <span id="ordering-text-level" aria-hidden="true">0</span>
+      </div>
+      <button id="high-contrast-toggle" class="high-contrast-toggle" type="button" aria-pressed="false" data-translate>High contrast</button>
       <div id="language-picker" class="language-picker">
         <button id="language-toggle" class="language-toggle" type="button"
                 aria-expanded="false" aria-controls="language-menu">
@@ -54,8 +62,8 @@
     <section class="hero">
       <div class="hero-text">
         <p class="eyebrow" data-translate>Freshly made</p>
-        <h2 class="hero-title" data-translate>Tea, slowly brewed.</h2>
-        <p class="hero-sub" data-translate>Pick a drink, make it yours, and we'll call your number when it's ready.</p>
+        <h2 class="hero-title" data-translate>Brewed with a little magic.</h2>
+        <p class="hero-sub" data-translate>Choose your potion, cast your toppings, and we'll summon you when it's ready.</p>
         <a class="hero-cta" href="#order" data-translate>Start your order</a>
       </div>
     </section>
@@ -157,7 +165,7 @@
   <main class="kiosk-main kiosk-screen" id="checkout-screen" hidden>
     <div class="screen-grid">
       <section class="card">
-        <h2 data-translate>Review your order</h2>
+        <h2 id="review-heading" tabindex="-1" data-translate>Review your order</h2>
         <ul class="summary-list" id="review-list"></ul>
         <div class="subtotal-row"><span data-translate>Subtotal</span><span id="review-subtotal"></span></div>
         <div class="subtotal-row reward-row" id="review-reward-row" hidden><span data-translate>Free drink reward</span><span id="review-reward"></span></div>
@@ -244,10 +252,28 @@
     </section>
   </main>
 
+  <!-- Order spell: a short wand-and-stars moment after a kiosk order is placed -->
+  <div class="spell-cast" id="spell-cast" aria-hidden="true" hidden>
+    <div class="spell-stage">
+      <span class="spell-wand"></span>
+      <span class="spell-star" style="--angle: 0deg; --distance: 150px; --delay: 0ms">✦</span>
+      <span class="spell-star" style="--angle: 36deg; --distance: 120px; --delay: 40ms">✦</span>
+      <span class="spell-star" style="--angle: 72deg; --distance: 160px; --delay: 80ms">✦</span>
+      <span class="spell-star" style="--angle: 108deg; --distance: 125px; --delay: 20ms">✦</span>
+      <span class="spell-star" style="--angle: 144deg; --distance: 155px; --delay: 60ms">✦</span>
+      <span class="spell-star" style="--angle: 180deg; --distance: 130px; --delay: 0ms">✦</span>
+      <span class="spell-star" style="--angle: 216deg; --distance: 165px; --delay: 40ms">✦</span>
+      <span class="spell-star" style="--angle: 252deg; --distance: 120px; --delay: 80ms">✦</span>
+      <span class="spell-star" style="--angle: 288deg; --distance: 150px; --delay: 20ms">✦</span>
+      <span class="spell-star" style="--angle: 324deg; --distance: 135px; --delay: 60ms">✦</span>
+    </div>
+    <p class="spell-text" data-translate>Your potion is brewing…</p>
+  </div>
+
   <footer class="site-footer">
     <div class="footer-mark" aria-hidden="true"></div>
     <div>
-      <p class="footer-title">Boba Shop</p>
+      <p class="footer-title">Boba Wizards Tea House</p>
       <p class="footer-note" data-translate>Need a hand? Ask anyone behind the counter.</p>
     </div>
   </footer>
