@@ -10,10 +10,10 @@ Due: Nov 30, 2026
 | --- | --- |
 | Elisa | 20 |
 | Denise | 16 |
-| Will | 9 |
+| Will | 12 |
 | Andy | 8 |
 | Alan | 8 |
-| **Total** | **61** |
+| **Total** | **64** |
 
 ---
 
@@ -364,6 +364,16 @@ _None yet._
   - Acceptance criteria:
     - Each order shows its order number and item description while pending
     - When an order is marked complete (Kitchen Display), it's clearly flagged as ready on this display
+
+- **SCRUM-185 — Pending Orders Auto-Scroll**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-164
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - When the queue is longer than the screen, the display scrolls through every pending order on its own
+    - The page title and Portal link stay visible throughout the scroll
 
 ### Done by Meeting 3
 

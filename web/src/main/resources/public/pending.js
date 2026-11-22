@@ -155,7 +155,12 @@ function render() {
   const now = Date.now();
   const ready = state.orders.filter((order) => order.hideAt != null && order.hideAt > now);
   const pending = state.orders.filter((order) => order.hideAt == null);
+  const shownBefore = new Set(lastShown ? lastShown.split(',') : []);
   lastShown = ready.map((order) => order.number).join(',');
+  // A newly completed order sits at the top; bring the customer there to see it (SCRUM-185).
+  if (ready.some((order) => !shownBefore.has(String(order.number)))) {
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
 
   count.textContent = pending.length === 1 ? '1 order in the queue' : `${pending.length} orders in the queue`;
   if (pending.length === 0 && ready.length === 0) {
@@ -174,6 +179,92 @@ function expireReady() {
     .map((order) => order.number).join(',');
   if (stillReady !== lastShown) render();
 }
+
+// ---- Auto-scroll (SCRUM-185) ----
+
+// A long queue doesn't fit on the screen, and nobody is there to scroll it. So the page
+// scrolls itself: pause at the top, glide down, pause at the bottom, return to the top.
+// It never runs while a ready order is showing (those sit at the top and must stay visible),
+// pauses when someone touches or scrolls the screen, and pages instead of gliding for people
+// who ask for reduced motion.
+const SCROLL_PX_PER_SECOND = 40;
+const SCROLL_END_PAUSE_MS = 5 * 1000;   // rest at the top and bottom
+const SCROLL_PAGE_MS = 8 * 1000;        // reduced motion: time on each page
+const SCROLL_USER_PAUSE_MS = 30 * 1000; // after someone touches or scrolls the screen
+
+const scroller = {
+  phase: 'top',  // 'top' (resting) | 'down' (gliding) | 'bottom' (resting)
+  until: Date.now() + SCROLL_END_PAUSE_MS, // when the current rest ends
+  y: 0,          // exact position; scrollY alone is rounded and would stall at slow speeds
+  last: 0,       // timestamp of the previous frame
+  userUntil: 0,  // paused by a person until this time
+};
+
+function maxScroll() {
+  return document.documentElement.scrollHeight - window.innerHeight;
+}
+
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function scrollFrame(time) {
+  requestAnimationFrame(scrollFrame);
+  const dt = Math.min(time - scroller.last, 100) / 1000; // cap so a background tab doesn't jump
+  scroller.last = time;
+  const now = Date.now();
+  const max = maxScroll();
+
+  // Everything fits, or a ready order is showing (it sits at the top; see showNewReady):
+  // hold still, and start the next pass from the top once it has gone.
+  if (max <= 1 || lastShown !== '') {
+    if (max <= 1 && window.scrollY > 0) window.scrollTo(0, 0);
+    scroller.y = window.scrollY;
+    scroller.phase = 'top';
+    scroller.until = now + SCROLL_END_PAUSE_MS;
+    return;
+  }
+  if (now < scroller.userUntil) {
+    scroller.y = window.scrollY; // pick up from wherever the person left it
+    return;
+  }
+
+  if (reducedMotion()) {
+    if (now < scroller.until) return;
+    const next = window.scrollY + window.innerHeight * 0.9 >= max ? 0 : window.scrollY + window.innerHeight * 0.9;
+    window.scrollTo(0, next);
+    scroller.until = now + SCROLL_PAGE_MS;
+    return;
+  }
+
+  if (scroller.phase === 'down') {
+    scroller.y = Math.min(max, scroller.y + SCROLL_PX_PER_SECOND * dt);
+    window.scrollTo(0, scroller.y);
+    if (scroller.y >= max) {
+      scroller.phase = 'bottom';
+      scroller.until = now + SCROLL_END_PAUSE_MS;
+    }
+  } else if (now >= scroller.until) {
+    if (scroller.phase === 'bottom') {
+      window.scrollTo(0, 0); // loop back to the top
+      scroller.y = 0;
+      scroller.phase = 'top';
+      scroller.until = now + SCROLL_END_PAUSE_MS;
+    } else {
+      scroller.y = window.scrollY;
+      scroller.phase = 'down';
+    }
+  }
+}
+
+function pauseAutoScroll() {
+  scroller.userUntil = Date.now() + SCROLL_USER_PAUSE_MS;
+}
+
+for (const name of ['wheel', 'touchstart', 'keydown', 'mousedown']) {
+  window.addEventListener(name, pauseAutoScroll, { passive: true });
+}
+requestAnimationFrame(scrollFrame);
 
 // ---- Startup ----
 
