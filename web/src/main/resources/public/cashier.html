@@ -6,6 +6,7 @@
   <title>Cashier Screen</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/ordering-text-size.js" defer></script>
+  <script src="/audio-description.js" defer></script>
 </head>
 <body>
   <header>
@@ -17,6 +18,13 @@
       </div>
     </div>
     <div class="header-right">
+      <button id="audio-description-toggle" class="audio-description-toggle" type="button"
+              aria-pressed="false" aria-label="Enable audio description">
+        <span aria-hidden="true">🔊</span>
+        <span>Read aloud</span>
+      </button>
+      <span id="audio-description-status" class="audio-description-status" role="status"
+            aria-live="polite"></span>
       <div class="ordering-text-size" hidden>
         <label for="ordering-text-size">Text size</label>
         <input id="ordering-text-size" type="range" min="0" max="5" step="1" value="0">
