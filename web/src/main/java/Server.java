@@ -141,7 +141,9 @@ public final class Server {
         try (database db = new database(credentials)) {
             db.correctCoffeeCremaName();
         } catch (SQLException exception) {
-            throw new IllegalStateException("Could not correct the Coffee Crema menu item name.", exception);
+            // Not fatal: log it and still start, so the web service can bind its port.
+            System.err.println("Warning: could not correct the Coffee Crema menu item name: "
+                    + exception.getMessage());
         }
         googleClientId = requireEnv("GOOGLE_CLIENT_ID");
         googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
