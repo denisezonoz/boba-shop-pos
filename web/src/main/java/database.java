@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.TreeMap;
 import java.math.BigDecimal;
 
@@ -43,7 +44,13 @@ public final class database implements AutoCloseable {
             throw new IllegalArgumentException("Database credentials are required.");
         }
 
-        connection = DriverManager.getConnection(DB_URL, credentials.getUser(), credentials.getPswd());
+        Properties props = new Properties();
+        props.setProperty("user", credentials.getUser());
+        props.setProperty("password", credentials.getPswd());
+        // Fail fast instead of hanging forever if the database is unreachable.
+        props.setProperty("connectTimeout", "10");
+        props.setProperty("loginTimeout", "10");
+        connection = DriverManager.getConnection(DB_URL, props);
     }
 
     /**
@@ -102,6 +109,8 @@ public final class database implements AutoCloseable {
     public void correctCoffeeCremaName() throws SQLException {
         String query = "UPDATE drink SET name = ? WHERE name = ?";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
+            // Runs at startup; don't block the server from starting if the row is locked.
+            statement.setQueryTimeout(10);
             statement.setString(1, "Coffee Crema");
             statement.setString(2, "Coffee Creama");
             statement.executeUpdate();
