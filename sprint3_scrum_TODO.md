@@ -165,7 +165,15 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+- **SCRUM-153 — Audio Description of Text**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Key on-screen text (menu items, prices, buttons) can be read aloud via audio description/screen-reader support
+    - Doesn't require a separate app/device — works from the ordering screen itself
 
 ### Done by Meeting 4
 
@@ -490,6 +498,15 @@ _None yet._
 
 **SCRUM-22 — Accessibility Features**
 
+- **SCRUM-151 — High Contrast Mode**
+  - Status: [ ] To Do
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Customer can toggle a high-contrast theme on the ordering screens
+    - Contrast ratio meets WCAG AA at minimum for text and interactive elements
 - **SCRUM-153 — Audio Description of Text**
   - Status: [ ] To Do
   - Priority: Medium

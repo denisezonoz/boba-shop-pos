@@ -54,6 +54,14 @@ body.kiosk { font-size: 18px; }
   font-size: 1.1rem;
   transition: transform 80ms ease, background-color 120ms ease, border-color 120ms ease;
 }
+.kiosk .audio-description-toggle {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.25rem;
+}
 .kiosk button:active:not(:disabled) { transform: scale(0.97); }
 .kiosk button:focus-visible,
 .kiosk a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }

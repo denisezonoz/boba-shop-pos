@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/kiosk.css">
   <script src="/ordering-text-size.js" defer></script>
+  <script src="/audio-description.js" defer></script>
   <script src="/high-contrast.js" defer></script>
 </head>
 <body class="kiosk storefront">
@@ -41,6 +42,13 @@
       </div>
     </div>
     <div class="header-right">
+      <button id="audio-description-toggle" class="audio-description-toggle" type="button"
+              aria-pressed="false" aria-label="Enable audio description"
+              title="Enable audio description">
+        <span aria-hidden="true">🔊</span>
+      </button>
+      <span id="audio-description-status" class="audio-description-status" role="status"
+            aria-live="polite"></span>
       <section class="weather-card header-weather" aria-labelledby="weather-heading">
         <div class="weather-details">
           <h2 id="weather-heading" data-translate>Weather at the shop</h2>

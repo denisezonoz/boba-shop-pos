@@ -154,7 +154,7 @@ SCRUM-22 | Accessibility | Andy | To Do | Priority: Medium
   SCRUM-150 | Shift-Tab Navigation | Andy | To Do | 2 pts | - | 2026-11-11
   SCRUM-151 | High Contrast Mode | Alan | To Do | 2 pts | - | 2026-11-11
   SCRUM-152 | Zoom / Text & Ordering Enlargement | Andy | To Do | 2 pts | - | 2026-11-11
-  SCRUM-153 | Audio Description of Text | Alan | To Do | 3 pts | - | 2026-11-11
+  SCRUM-153 | Audio Description of Text | Alan | Done | 3 pts | - | 2026-11-11
   SCRUM-154 | Test Shift-Tab Navigation | Alan | To Do | 1 pts | - | 2026-11-11
   SCRUM-155 | Test High-Contrast Mode | Andy | To Do | 1 pts | - | 2026-11-11
   SCRUM-156 | Test Zoom / Text & Ordering Enlargement | Alan | To Do | 1 pts | - | 2026-11-11
