@@ -11,9 +11,9 @@ Due: Nov 30, 2026
 | Elisa | 20 |
 | Denise | 16 |
 | Will | 14 |
-| Andy | 9 |
+| Andy | 11 |
 | Alan | 6 |
-| **Total** | **65** |
+| **Total** | **67** |
 
 ---
 
@@ -22,16 +22,6 @@ Due: Nov 30, 2026
 ### Backlog
 
 **SCRUM-21 — API: AI Chatbot**
-
-- **SCRUM-146 — Chatbot Rate Limiting**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-145
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - `POST /chatbot` is rate-limited per user/session to stay under the external API's usage limits
-    - A clear message is shown to the customer if they're rate-limited, without crashing the page
 
 - **SCRUM-147 — Menu / Shop Info Integration**
   - Status: [ ] To Do
@@ -165,15 +155,17 @@ Due: Nov 30, 2026
 
 ### Done by Meeting 3
 
-- **SCRUM-153 — Audio Description of Text**
+**SCRUM-21 — API: AI Chatbot**
+
+- **SCRUM-146 — Chatbot Rate Limiting**
   - Status: [x] Done
   - Priority: Medium
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
+  - Dependencies: SCRUM-145
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
   - Acceptance criteria:
-    - Key on-screen text (menu items, prices, buttons) can be read aloud via audio description/screen-reader support
-    - Doesn't require a separate app/device — works from the ordering screen itself
+    - `POST /chatbot` is rate-limited per user/session to stay under the external API's usage limits
+    - A clear message is shown to the customer if they're rate-limited, without crashing the page
 
 ### Done by Meeting 4
 
@@ -184,70 +176,6 @@ _None yet._
 ## DENISE
 
 ### Backlog
-
-**SCRUM-21 — API: AI Chatbot**
-
-- **SCRUM-144 — Add API Credentials to Render**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-143
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - AI API key is set in Render's Environment tab with production values
-    - Production deployment can successfully call the AI API
-
-**SCRUM-91 — Loyalty Program**
-
-- **SCRUM-159 — Connect with Google OAuth**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Loyalty account is tied to the customer's existing Google-authenticated identity (no separate loyalty login)
-    - Signing in with Google reliably loads that customer's existing loyalty data
-
-- **SCRUM-160 — Loyalty Points System Design**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Points-earning rule is decided and documented (e.g. $1 spent = X points) and implemented on order submission
-    - Points balance is visible to the signed-in customer
-
-- **SCRUM-161 — Loyalty Points Redemption**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-160
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer can redeem accumulated points for a reward (e.g. a discount or free item) at checkout
-    - Redeemed points are deducted from the balance and can't be redeemed twice
-
-- **SCRUM-162 — Loyalty Gamification**
-  - Status: [ ] To Do
-  - Priority: Low
-  - Dependencies: SCRUM-160
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Some gamified element is added on top of raw points (e.g. tiers/badges/streaks) to encourage repeat visits
-    - Clearly explained to the customer, not just a hidden backend number
-
-- **SCRUM-163 — Loyalty Program Styling**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-159, SCRUM-160
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Loyalty screens/widgets are styled consistently with the rest of the site
-    - Points balance and redemption are easy to find, not buried
 
 **SCRUM-141 — PR Reviews**
 
@@ -288,11 +216,71 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+**SCRUM-21 — API: AI Chatbot**
+
+- **SCRUM-144 — Add API Credentials to Render**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-143
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - AI API key is set in Render's Environment tab with production values
+    - Production deployment can successfully call the AI API
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-91 — Loyalty Program**
+
+- **SCRUM-159 — Connect with Google OAuth**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Loyalty account is tied to the customer's existing Google-authenticated identity (no separate loyalty login)
+    - Signing in with Google reliably loads that customer's existing loyalty data
+
+- **SCRUM-160 — Loyalty Points System Design**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Points-earning rule is decided and documented (e.g. $1 spent = X points) and implemented on order submission
+    - Points balance is visible to the signed-in customer
+
+- **SCRUM-161 — Loyalty Points Redemption**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-160
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Customer can redeem accumulated points for a reward (e.g. a discount or free item) at checkout
+    - Redeemed points are deducted from the balance and can't be redeemed twice
+
+- **SCRUM-162 — Loyalty Gamification**
+  - Status: [x] Done
+  - Priority: Low
+  - Dependencies: SCRUM-160
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Some gamified element is added on top of raw points (e.g. tiers/badges/streaks) to encourage repeat visits
+    - Clearly explained to the customer, not just a hidden backend number
+
+- **SCRUM-163 — Loyalty Program Styling**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-159, SCRUM-160
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Loyalty screens/widgets are styled consistently with the rest of the site
+    - Points balance and redemption are easy to find, not buried
 
 ### Done by Meeting 3
 
@@ -411,26 +399,6 @@ _None yet._
 
 **SCRUM-22 — Accessibility Features**
 
-- **SCRUM-150 — Shift-Tab Navigation**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Shift-Tab reverses focus order through interactive elements (kiosk, cashier, etc.) the same way Tab moves forward
-    - Focus order is logical, not just DOM order, on the main ordering screens
-
-- **SCRUM-152 — Zoom / Text & Ordering Enlargement**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Customer can zoom/enlarge text and ordering controls without breaking the layout
-    - Enlarged state persists while navigating between ordering screens
-
 - **SCRUM-155 — Test High Contrast Mode**
   - Status: [ ] To Do
   - Priority: Medium
@@ -462,6 +430,18 @@ _None yet._
     - Flagged issues are reviewed and filed as GitHub issues or fixed directly
   - Note: Andy owns the Accessibility epic overall; Alan is picking up a subset of the subtasks. Andy and Alan test each other's features (fresh eyes), rather than their own.
 
+**SCRUM-21 — API: AI Chatbot**
+
+- **SCRUM-186 — AI Chatbot Testing**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: SCRUM-145, SCRUM-146, SCRUM-147, SCRUM-148, SCRUM-149
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Chatbot tested end-to-end from the kiosk (menu questions, recommendations, rate limiting) with no crashes
+    - Any bugs found are filed as GitHub issues
+
 **SCRUM-141 — PR Reviews**
 
 - **SCRUM-170 — Pending Orders Display PR Review**
@@ -490,7 +470,27 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-22 — Accessibility Features**
+
+- **SCRUM-150 — Shift-Tab Navigation**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Shift-Tab reverses focus order through interactive elements (kiosk, cashier, etc.) the same way Tab moves forward
+    - Focus order is logical, not just DOM order, on the main ordering screens
+
+- **SCRUM-152 — Zoom / Text & Ordering Enlargement**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Customer can zoom/enlarge text and ordering controls without breaking the layout
+    - Enlarged state persists while navigating between ordering screens
 
 ### Done by Meeting 3
 
@@ -508,25 +508,6 @@ _None yet._
 
 **SCRUM-22 — Accessibility Features**
 
-- **SCRUM-151 — High Contrast Mode**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Customer can toggle a high-contrast theme on the ordering screens
-    - Contrast ratio meets WCAG AA at minimum for text and interactive elements
-- **SCRUM-153 — Audio Description of Text**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Key on-screen text (menu items, prices, buttons) can be read aloud via audio description/screen-reader support
-    - Doesn't require a separate app/device — works from the ordering screen itself
-
 - **SCRUM-154 — Test Shift-Tab Navigation**
   - Status: [ ] To Do
   - Priority: Medium
@@ -537,16 +518,6 @@ _None yet._
     - Shift-Tab reverse focus order verified across the main ordering flow
     - Any bugs found are filed as GitHub issues
   - Note: Andy and Alan test each other's features (fresh eyes), rather than their own.
-
-- **SCRUM-156 — Test Zoom / Text & Ordering Enlargement**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-152
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Zoom/enlargement verified across the main ordering flow without breaking layout
-    - Any bugs found are filed as GitHub issues
 
 **SCRUM-142 — Written Materials**
 
@@ -567,7 +538,27 @@ _None yet._
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-22 — Accessibility Features**
+
+- **SCRUM-153 — Audio Description of Text**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Key on-screen text (menu items, prices, buttons) can be read aloud via audio description/screen-reader support
+    - Doesn't require a separate app/device — works from the ordering screen itself
+
+- **SCRUM-156 — Test Zoom / Text & Ordering Enlargement**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-152
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Zoom/enlargement verified across the main ordering flow without breaking layout
+    - Any bugs found are filed as GitHub issues
 
 ### Done by Meeting 3
 

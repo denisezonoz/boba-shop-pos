@@ -100,7 +100,8 @@ N/A — Sprint 3 is the final sprint of the project.
 
 #### Meeting Agenda Items
 
-- Confirm the Sprint 3 kickoff tasks assigned at Sprint 2 Meeting 4 are done: SCRUM-143 (AI API credentials), SCRUM-159 & SCRUM-160 (Loyalty OAuth + points design), SCRUM-164 (Pending Orders queue display), SCRUM-150 & SCRUM-152 (Shift-Tab + Zoom), SCRUM-151 & SCRUM-153 (High Contrast + Audio Description)
+- Confirm the Sprint 3 kickoff tasks assigned at Sprint 2 Meeting 4 are done: SCRUM-143 (AI API credentials) and SCRUM-164 (Pending Orders queue display)
+- Confirm SCRUM-144 (Render credentials) is also done, now that the Gemini API key exists
 - Confirm SCRUM-180 (Sprint 3 TODO) and SCRUM-171 (Meeting 1 Materials) are done
 - Assign the next wave of dependent tasks for before Meeting 2
 - Confirm the rest of the sprint's meeting dates: Meeting 2 (Nov 25), Meeting 3 (Nov 27), Meeting 4 (Nov 30)
@@ -113,6 +114,7 @@ N/A — Sprint 3 is the final sprint of the project.
 - Meeting 1 materials written up (SCRUM-171)
 - Pending Orders Queue Display built (SCRUM-164)
 - Gemini API key acquired and documented in `.env.example` (SCRUM-143)
+- AI API credentials added to Render's production environment (SCRUM-144)
 
 **Tasks Completed:**
 
@@ -122,15 +124,17 @@ N/A — Sprint 3 is the final sprint of the project.
 | SCRUM-171 — Meeting 1 Materials | Elisa | Yes |
 | SCRUM-164 — Pending Orders Queue Display | Will | Yes |
 | SCRUM-143 — Acquire AI API Credentials | Elisa | Yes |
+| SCRUM-144 — Add API Credentials to Render | Denise | Yes |
 
 #### Before The Next Meeting
 
 **Plans:**
 
 - Elisa starts the Chatbot Endpoint now that AI API credentials exist, and writes up Meeting 2 materials
-- Denise adds the AI API credentials to Render now that they exist, and starts Loyalty redemption and styling now that OAuth and the points design exist
-- Will finishes the Pending Orders epic (order number/completion notice, styling) now that the queue display is done
-- Andy and Alan test each other's accessibility features (high contrast, audio description, shift-tab, zoom) now that the underlying features exist, continuing their Sprint 1 pairing pattern
+- Denise builds the core of the Loyalty Program (Google OAuth sign-in, points design, and redemption), now that the Render credentials are already done; Gamification and Styling are slated for later in the sprint
+- Will finishes the Pending Orders epic (order number/completion notice, auto-scroll) now that the queue display is done
+- Andy builds Shift-Tab Navigation and Zoom/Text Enlargement
+- Alan builds Audio Description of Text, and tests Andy's Zoom feature as soon as it's ready
 
 **Task Assignments:**
 
@@ -138,14 +142,14 @@ N/A — Sprint 3 is the final sprint of the project.
 | --- | --- |
 | SCRUM-145 — Chatbot Endpoint / AI API Integration | Elisa |
 | SCRUM-172 — Meeting 2 Materials | Elisa |
-| SCRUM-144 — Add API Credentials to Render | Denise |
+| SCRUM-159 — Connect with Google OAuth | Denise |
+| SCRUM-160 — Loyalty Points System Design | Denise |
 | SCRUM-161 — Loyalty Points Redemption | Denise |
-| SCRUM-163 — Loyalty Program Styling | Denise |
 | SCRUM-165 — Order Number + Completion Notice | Will |
-| SCRUM-166 — Pending Orders Display Styling | Will |
-| SCRUM-155 — Test High Contrast Mode | Andy |
-| SCRUM-157 — Test Audio Description of Text | Andy |
-| SCRUM-154 — Test Shift-Tab Navigation | Alan |
+| SCRUM-185 — Pending Orders Auto-Scroll | Will |
+| SCRUM-150 — Shift-Tab Navigation | Andy |
+| SCRUM-152 — Zoom / Text & Ordering Enlargement | Andy |
+| SCRUM-153 — Audio Description of Text | Alan |
 | SCRUM-156 — Test Zoom / Text & Ordering Enlargement | Alan |
 
 #### Minutes from Previous Meeting
@@ -170,28 +174,50 @@ N/A, first meeting of Sprint 3.
 
 #### Meeting Agenda Items
 
-- Confirm SCRUM-145 (Chatbot Endpoint), SCRUM-144/161/163 (Loyalty), SCRUM-165/166 (Pending Orders), and the accessibility cross-testing (SCRUM-154/155/156/157) are done
+- Confirm SCRUM-145 (Chatbot Endpoint), the rest of the Loyalty Program (SCRUM-159–SCRUM-163), SCRUM-165/185 (Pending Orders), SCRUM-150/152 (Shift-Tab + Zoom), SCRUM-151/153 (High Contrast + Audio Description), and SCRUM-156 (Zoom testing) are done
 - Confirm Meeting 2 materials (SCRUM-172) are documented
-- Assign the remaining AI Chatbot subtasks, Loyalty Gamification, and the Accessibility Checker run for before Meeting 3
+- Assign the remaining AI Chatbot subtasks (SCRUM-147, SCRUM-149), the remaining accessibility cross-testing (SCRUM-154, SCRUM-155, SCRUM-157) and checker run (SCRUM-158), and the continuation of Pending Orders styling (SCRUM-166) for before Meeting 3
 
 #### Status Update Since Last Meeting
 
 **Accomplishments:**
 
--
+- Chatbot Endpoint built and reachable from the kiosk (SCRUM-145)
+- Loyalty Program core built as planned: Google OAuth sign-in, points design, and redemption (SCRUM-159, SCRUM-160, SCRUM-161)
+- Denise also knocked out Loyalty Gamification and Loyalty Program Styling (SCRUM-162, SCRUM-163) well ahead of their planned schedule — neither was assigned for this cycle, but she wanted the whole epic wrapped up before Thanksgiving break
+- Pending Orders epic finished: order number/completion notice and auto-scroll (SCRUM-165, SCRUM-185)
+- Will also built High Contrast Mode (SCRUM-151), which wasn't assigned for this cycle — he wanted accessibility fully done in time for our mid-project presentation
+- Shift-Tab Navigation and Zoom/Text Enlargement built (SCRUM-150, SCRUM-152)
+- Audio Description of Text built (SCRUM-153); the Zoom feature already tested (SCRUM-156)
+- Meeting 2 materials written up (SCRUM-172)
 
 **Tasks Completed:**
 
 | Task Description | Assigned to | Completed? (yes/no) |
 | --- | --- | --- |
+| SCRUM-145 — Chatbot Endpoint / AI API Integration | Elisa | Yes |
+| SCRUM-172 — Meeting 2 Materials | Elisa | Yes |
+| SCRUM-159 — Connect with Google OAuth | Denise | Yes |
+| SCRUM-160 — Loyalty Points System Design | Denise | Yes |
+| SCRUM-161 — Loyalty Points Redemption | Denise | Yes |
+| SCRUM-162 — Loyalty Gamification | Denise | Yes |
+| SCRUM-163 — Loyalty Program Styling | Denise | Yes |
+| SCRUM-165 — Order Number + Completion Notice | Will | Yes |
+| SCRUM-185 — Pending Orders Auto-Scroll | Will | Yes |
+| SCRUM-151 — High Contrast Mode | Will | Yes |
+| SCRUM-150 — Shift-Tab Navigation | Andy | Yes |
+| SCRUM-152 — Zoom / Text & Ordering Enlargement | Andy | Yes |
+| SCRUM-153 — Audio Description of Text | Alan | Yes |
+| SCRUM-156 — Test Zoom / Text & Ordering Enlargement | Alan | Yes |
 
 #### Before The Next Meeting
 
 **Plans:**
 
 - Elisa continues the AI Chatbot epic (rate limiting, menu/shop info, customer help) now that the chatbot endpoint exists, and writes up Meeting 3 materials
-- Denise picks up Loyalty Gamification, the last remaining Loyalty Program subtask
-- Andy runs the automated accessibility checker now that all four accessibility features exist
+- Andy and Alan finish the remaining accessibility cross-testing (high contrast, audio description, shift-tab) now that all four underlying features exist, and Andy runs the automated accessibility checker
+- Will continues the Pending Orders Display styling task
+- Denise has no new Chatbot/Loyalty work ready to start — her AI Chatbot PR review is blocked until the rest of the Chatbot epic is done
 
 **Task Assignments:**
 
@@ -201,12 +227,15 @@ N/A, first meeting of Sprint 3.
 | SCRUM-147 — Menu / Shop Info Integration | Elisa |
 | SCRUM-149 — Customer Help via Chatbot | Elisa |
 | SCRUM-173 — Meeting 3 Materials | Elisa |
-| SCRUM-162 — Loyalty Gamification | Denise |
+| SCRUM-155 — Test High Contrast Mode | Andy |
+| SCRUM-157 — Test Audio Description of Text | Andy |
 | SCRUM-158 — Run Accessibility Checker | Andy |
+| SCRUM-154 — Test Shift-Tab Navigation | Alan |
+| SCRUM-166 — Pending Orders Display Styling | Will |
 
 #### Minutes from Previous Meeting
 
-[Summarize Meeting 1.]
+Meeting 1 confirmed the Sprint 2 carryover tasks (AI API credentials, Pending Orders queue display), the Render credentials, and the Sprint 3 TODO/Meeting 1 materials were done, then assigned the Chatbot Endpoint, the core of the Loyalty Program (OAuth, points design, redemption), the rest of the Pending Orders epic, and three of the four accessibility feature builds (Shift-Tab, Zoom, Audio Description) for completion before Meeting 2.
 
 ---
 
@@ -226,9 +255,9 @@ N/A, first meeting of Sprint 3.
 
 #### Meeting Agenda Items
 
-- Confirm SCRUM-146/147/149 (remaining Chatbot subtasks), SCRUM-162 (Loyalty Gamification), and SCRUM-158 (Accessibility Checker) are done
+- Confirm SCRUM-146/147/149 (remaining Chatbot subtasks), SCRUM-154/155/157 (remaining accessibility cross-testing), SCRUM-158 (Accessibility Checker), and SCRUM-166 (Pending Orders styling) are done
 - Confirm Meeting 3 materials (SCRUM-173) are documented
-- Set the final push plan for Meeting 4: remaining PR reviews, E2E testing, and all written materials
+- Set the final push plan for Meeting 4: remaining PR reviews, AI Chatbot testing, E2E testing, and all written materials
 
 #### Status Update Since Last Meeting
 
@@ -249,7 +278,7 @@ N/A, first meeting of Sprint 3.
 - Elisa finishes Chatbot drink-recommendation testing, the Loyalty Program PR review, the Burndown Charts, and Meeting 4 materials
 - Denise does the AI Chatbot PR review and writes up the Product Backlog and Sprint Backlog
 - Will does the Accessibility PR review and writes up the Sprint Test Plan
-- Andy does the Pending Orders Display PR review and tests the full ordering flow end-to-end
+- Andy does the Pending Orders Display PR review, tests the AI Chatbot, and tests the full ordering flow end-to-end
 - Alan writes up the Retrospective Summary
 
 **Task Assignments:**
@@ -266,12 +295,13 @@ N/A, first meeting of Sprint 3.
 | SCRUM-169 — Accessibility PR Review | Will |
 | SCRUM-178 — Sprint Test Plan | Will |
 | SCRUM-170 — Pending Orders Display PR Review | Andy |
+| SCRUM-186 — AI Chatbot Testing | Andy |
 | SCRUM-183 — E2E Testing | Andy |
 | SCRUM-174 — Retrospective Summary | Alan |
 
 #### Minutes from Previous Meeting
 
-[Summarize Meeting 2.]
+Meeting 2 confirmed the Chatbot Endpoint, the full Loyalty Program, the rest of the Pending Orders epic, and all four accessibility feature builds were done, then assigned the remaining Chatbot subtasks, the remaining accessibility cross-testing and checker run, and the continuation of Pending Orders styling for completion before Meeting 3.
 
 ---
 
@@ -292,7 +322,7 @@ N/A, first meeting of Sprint 3.
 #### Meeting Agenda Items
 
 - Confirm all remaining backlog items are done
-- Confirm all PR reviews (SCRUM-167, SCRUM-168, SCRUM-169, SCRUM-170) and E2E testing (SCRUM-183) are done
+- Confirm all PR reviews (SCRUM-167, SCRUM-168, SCRUM-169, SCRUM-170), AI Chatbot testing (SCRUM-186), and E2E testing (SCRUM-183) are done
 - Finalize all written materials: Retrospective Summary (SCRUM-174), Product Backlog (SCRUM-175), Sprint Backlog (SCRUM-176), Burndown Charts (SCRUM-177), Sprint Test Plan (SCRUM-178)
 - Document Meeting 4 materials (SCRUM-179)
 - Close out Sprint 3 and the project
