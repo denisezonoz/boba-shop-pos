@@ -2339,7 +2339,7 @@ public class database_controller {
         Label mark = new Label("B");
         mark.getStyleClass().add("brand-mark");
         VBox titleBlock = new VBox(3);
-        Label brand = new Label("Boba Shop");
+        Label brand = new Label("Boba Wizards Tea House");
         brand.getStyleClass().add("brand-title");
         Label view = new Label(title.toUpperCase(Locale.ROOT));
         view.getStyleClass().add("eyebrow");
@@ -2373,7 +2373,7 @@ public class database_controller {
     private void showError(String message, Throwable exception) {
         String details = exception == null ? "" : "\n\n" + exception.getMessage();
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Boba Shop POS");
+        alert.setTitle("Boba Wizards Tea House POS");
         alert.setHeaderText("Unable to continue");
         alert.setContentText(message + details);
         alert.showAndWait();

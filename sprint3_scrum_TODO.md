@@ -10,10 +10,10 @@ Due: Nov 30, 2026
 | --- | --- |
 | Elisa | 20 |
 | Denise | 16 |
-| Will | 9 |
+| Will | 14 |
 | Andy | 9 |
-| Alan | 8 |
-| **Total** | **62** |
+| Alan | 6 |
+| **Total** | **65** |
 
 ---
 
@@ -163,7 +163,15 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+- **SCRUM-153 — Audio Description of Text**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Key on-screen text (menu items, prices, buttons) can be read aloud via audio description/screen-reader support
+    - Doesn't require a separate app/device — works from the ordering screen itself
 
 ### Done by Meeting 4
 
@@ -300,16 +308,6 @@ _None yet._
 
 **SCRUM-140 — Pending Orders Display**
 
-- **SCRUM-165 — Order Number + Completion Notice**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-164
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Each order shows its order number and item description while pending
-    - When an order is marked complete (Kitchen Display), it's clearly flagged as ready on this display
-
 - **SCRUM-166 — Pending Orders Display Styling**
   - Status: [ ] To Do
   - Priority: Medium
@@ -347,19 +345,53 @@ _None yet._
 
 ### Done by Meeting 1
 
+**SCRUM-140 — Pending Orders Display**
+
 - **SCRUM-164 — Pending Orders Queue Display**
   - Status: [x] Done
   - Priority: High
   - Dependencies: None
   - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
+  - Est. time / Actual time: 1.5h / 1.5h
   - Acceptance criteria:
     - Customer-facing screen shows all pending orders and where each is in the queue
     - Updates without a manual page refresh as orders move through the queue
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-140 — Pending Orders Display**
+
+- **SCRUM-165 — Order Number + Completion Notice**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-164
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Each order shows its order number and item description while pending
+    - When an order is marked complete (Kitchen Display), it's clearly flagged as ready on this display
+
+- **SCRUM-185 — Pending Orders Auto-Scroll**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-164
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / 1.5h
+  - Acceptance criteria:
+    - When the queue is longer than the screen, the display scrolls through every pending order on its own
+    - The page title and Portal link stay visible throughout the scroll
+
+**SCRUM-22 — Accessibility Features**
+
+- **SCRUM-151 — High Contrast Mode**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Customer can toggle a high-contrast theme on the ordering screens
+    - Contrast ratio meets WCAG AA at minimum for text and interactive elements
 
 ### Done by Meeting 3
 
@@ -483,7 +515,6 @@ _None yet._
   - Acceptance criteria:
     - Customer can toggle a high-contrast theme on the ordering screens
     - Contrast ratio meets WCAG AA at minimum for text and interactive elements
-
 - **SCRUM-153 — Audio Description of Text**
   - Status: [ ] To Do
   - Priority: Medium

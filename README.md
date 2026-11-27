@@ -1,4 +1,4 @@
-# Boba Shop POS — Web App (Project 3)
+# Boba Wizards Tea House POS — Web App (Project 3)
 
 One Java (Javalin) server that serves every view and the JSON API.
 

@@ -34,7 +34,7 @@ public class database_app extends Application {
         Scene scene = new Scene(root, 1280, 820);
         database_controller controller = fxmlLoader.getController();
         controller.configure(stage, databaseCredentials, scene);
-        stage.setTitle("Boba Shop POS");
+        stage.setTitle("Boba Wizards Tea House POS");
         stage.setMinWidth(1024);
         stage.setMinHeight(680);
         stage.setMaximized(true);

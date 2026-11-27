@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.TreeMap;
 import java.math.BigDecimal;
 
@@ -43,7 +44,13 @@ public final class database implements AutoCloseable {
             throw new IllegalArgumentException("Database credentials are required.");
         }
 
-        connection = DriverManager.getConnection(DB_URL, credentials.getUser(), credentials.getPswd());
+        Properties props = new Properties();
+        props.setProperty("user", credentials.getUser());
+        props.setProperty("password", credentials.getPswd());
+        // Fail fast instead of hanging forever if the database is unreachable.
+        props.setProperty("connectTimeout", "10");
+        props.setProperty("loginTimeout", "10");
+        connection = DriverManager.getConnection(DB_URL, props);
     }
 
     /**
@@ -102,6 +109,8 @@ public final class database implements AutoCloseable {
     public void correctCoffeeCremaName() throws SQLException {
         String query = "UPDATE drink SET name = ? WHERE name = ?";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
+            // Runs at startup; don't block the server from starting if the row is locked.
+            statement.setQueryTimeout(10);
             statement.setString(1, "Coffee Crema");
             statement.setString(2, "Coffee Creama");
             statement.executeUpdate();
@@ -980,7 +989,71 @@ public final class database implements AutoCloseable {
      * @param dailyNumber the short ticket number shown to customers and staff,
      *        which resets to 1 at the start of each business day
      */
-    public record CreatedOrder(int orderId, int dailyNumber) {
+    public record CreatedOrder(int orderId, int dailyNumber, LoyaltyResult loyalty) {
+    }
+
+    /**
+     * Points activity on an order placed by a signed-in loyalty customer (SCRUM-160, SCRUM-161).
+     *
+     * @param pointsEarned points added by this order
+     * @param pointsRedeemed points spent on a reward in this order
+     * @param pointsBalance spendable balance after the order
+     * @param lifetimePoints lifetime points after the order
+     */
+    public record LoyaltyResult(int pointsEarned, int pointsRedeemed, int pointsBalance, int lifetimePoints) {
+    }
+
+    /** A customer's loyalty account (SCRUM-159). */
+    public record LoyaltyAccount(String email, String name, int points, int lifetimePoints, int visits) {
+    }
+
+    /**
+     * Creates the loyalty account for a Google-signed-in customer, or updates the
+     * stored name on an existing one. Points are never reset by signing in.
+     *
+     * @param email the customer's Google email (stored lowercased)
+     * @param name display name from Google, may be null
+     * @return the customer's account
+     * @throws SQLException if the database operation fails
+     */
+    public LoyaltyAccount upsertLoyaltyAccount(String email, String name) throws SQLException {
+        String query = "INSERT INTO loyalty_account (email, name) VALUES (?, ?) "
+                + "ON CONFLICT (email) DO UPDATE SET name = COALESCE(EXCLUDED.name, loyalty_account.name) "
+                + "RETURNING email, name, points, lifetime_points, visits";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, email.toLowerCase(Locale.ROOT));
+            statement.setString(2, name);
+            try (ResultSet results = statement.executeQuery()) {
+                results.next();
+                return readLoyaltyAccount(results);
+            }
+        }
+    }
+
+    /**
+     * Retrieves a customer's loyalty account.
+     *
+     * @param email the customer's Google email
+     * @return the account, or null if none exists
+     * @throws SQLException if the database operation fails
+     */
+    public LoyaltyAccount getLoyaltyAccount(String email) throws SQLException {
+        String query = "SELECT email, name, points, lifetime_points, visits FROM loyalty_account WHERE email = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, email.toLowerCase(Locale.ROOT));
+            try (ResultSet results = statement.executeQuery()) {
+                return results.next() ? readLoyaltyAccount(results) : null;
+            }
+        }
+    }
+
+    private static LoyaltyAccount readLoyaltyAccount(ResultSet results) throws SQLException {
+        return new LoyaltyAccount(
+                results.getString("email"),
+                results.getString("name"),
+                results.getInt("points"),
+                results.getInt("lifetime_points"),
+                results.getInt("visits"));
     }
 
     /**
@@ -999,13 +1072,21 @@ public final class database implements AutoCloseable {
      *                  summing tip_amount counts it once
      * @param taxAmount sales tax on the order subtotal (SCRUM-137), stored the same way as tipAmount
      * @param sales drinks in the order
-     * @return the generated order id and its short daily ticket number (SCRUM-182)
+     * @param loyaltyEmail signed-in loyalty customer's email, or null for no loyalty activity
+     * @param redeemReward true to spend {@link Loyalty#REWARD_COST} points; the caller has
+     *                     already made the rewarded drink's price zero in sales
+     * @return the generated order id, its short daily ticket number (SCRUM-182), and
+     *         any loyalty points activity
      * @throws SQLException if the database operation fails or a selected record no longer exists
      * @throws IllegalArgumentException if the order is empty or contains invalid values
      */
     public CreatedOrder insertOrder(Integer employeeId, String source, String paymentMethod,
-                           java.math.BigDecimal tipAmount, java.math.BigDecimal taxAmount, List<SaleItem> sales)
+                           java.math.BigDecimal tipAmount, java.math.BigDecimal taxAmount, List<SaleItem> sales,
+                           String loyaltyEmail, boolean redeemReward)
             throws SQLException {
+        if (redeemReward && loyaltyEmail == null) {
+            throw new IllegalArgumentException("Sign in to your rewards account to redeem a free drink.");
+        }
         if (!"cashier".equals(source) && !"kiosk".equals(source)) {
             throw new IllegalArgumentException("Order source must be 'cashier' or 'kiosk'.");
         }
@@ -1112,8 +1193,10 @@ public final class database implements AutoCloseable {
                     }
                 }
             }
+            LoyaltyResult loyalty = loyaltyEmail == null
+                    ? null : applyLoyalty(orderId, loyaltyEmail, redeemReward, sales);
             connection.commit();
-            return new CreatedOrder(orderId, dailyNumber);
+            return new CreatedOrder(orderId, dailyNumber, loyalty);
         } catch (SQLException | RuntimeException exception) {
             try {
                 connection.rollback();
@@ -1124,6 +1207,68 @@ public final class database implements AutoCloseable {
         } finally {
             connection.setAutoCommit(originalAutoCommit);
         }
+    }
+
+    /**
+     * Spends and earns loyalty points for an order inside insertOrder's transaction.
+     * The account row is locked first, so two checkouts can't spend the same points:
+     * the second waits, then sees the lower balance and is rejected.
+     */
+    private LoyaltyResult applyLoyalty(int orderId, String email, boolean redeemReward, List<SaleItem> sales)
+            throws SQLException {
+        String lowerEmail = email.toLowerCase(Locale.ROOT);
+        int points;
+        int lifetimePoints;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT points, lifetime_points FROM loyalty_account WHERE email = ? FOR UPDATE")) {
+            statement.setString(1, lowerEmail);
+            try (ResultSet results = statement.executeQuery()) {
+                if (!results.next()) {
+                    throw new IllegalArgumentException("Your rewards account wasn't found. Please sign in again.");
+                }
+                points = results.getInt("points");
+                lifetimePoints = results.getInt("lifetime_points");
+            }
+        }
+
+        int redeemed = redeemReward ? Loyalty.REWARD_COST : 0;
+        if (points < redeemed) {
+            throw new IllegalArgumentException("You don't have enough points for a free drink yet.");
+        }
+
+        java.math.BigDecimal subtotal = java.math.BigDecimal.ZERO;
+        for (SaleItem sale : sales) {
+            subtotal = subtotal.add(sale.getDrinkPrice()).add(sale.getToppingTotal());
+        }
+        long subtotalCents = subtotal.movePointRight(2).setScale(0, java.math.RoundingMode.DOWN).longValue();
+        int earned = Loyalty.pointsEarned(subtotalCents, lifetimePoints);
+
+        int balance;
+        int lifetime;
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE loyalty_account SET points = points - ? + ?, lifetime_points = lifetime_points + ?, "
+                + "visits = visits + 1, last_order_at = date_trunc('second', CURRENT_TIMESTAMP) "
+                + "WHERE email = ? RETURNING points, lifetime_points")) {
+            statement.setInt(1, redeemed);
+            statement.setInt(2, earned);
+            statement.setInt(3, earned);
+            statement.setString(4, lowerEmail);
+            try (ResultSet results = statement.executeQuery()) {
+                results.next();
+                balance = results.getInt("points");
+                lifetime = results.getInt("lifetime_points");
+            }
+        }
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE orders SET loyalty_email = ?, points_earned = ?, points_redeemed = ? WHERE order_id = ?")) {
+            statement.setString(1, lowerEmail);
+            statement.setInt(2, earned);
+            statement.setInt(3, redeemed);
+            statement.setInt(4, orderId);
+            statement.executeUpdate();
+        }
+        return new LoyaltyResult(earned, redeemed, balance, lifetime);
     }
 
     /**
@@ -1336,6 +1481,67 @@ public final class database implements AutoCloseable {
         return new ArrayList<>(orders.values());
     }
 
+    /** How long a completed order stays on the Pending Orders screen, flagged as ready (SCRUM-165). */
+    public static final int READY_DISPLAY_SECONDS = 15;
+
+    /**
+     * Retrieves the customer-facing Pending Orders queue (SCRUM-164, SCRUM-165):
+     * every open order, plus orders completed within the last
+     * {@link #READY_DISPLAY_SECONDS} seconds so customers see them flagged as
+     * ready before they drop off. Oldest first, which is the order the kitchen
+     * works through them. Each order lists its drinks; internal ids and the
+     * order source are not returned since this feeds a public screen.
+     *
+     * @return orders to show, oldest first
+     * @throws SQLException if the database operation fails
+     */
+    public List<PendingOrder> getPendingOrders() throws SQLException {
+        // Ages are measured by the database so the screen's clock never matters.
+        String query = "SELECT o.order_id, o.daily_number, o.completed_at, "
+                + "EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.created_at))::int AS age_seconds, "
+                + "(" + READY_DISPLAY_SECONDS + " - EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at)))::int "
+                + "AS ready_seconds_left, "
+                + "s.sale_id, d.name AS drink, sw.percent AS sweetness, i.name AS ice, "
+                + "COALESCE(array_agg(tp.name ORDER BY tp.name) FILTER (WHERE tp.name IS NOT NULL), "
+                + "'{}') AS toppings "
+                + "FROM orders o "
+                + "JOIN sales_history s ON s.order_id = o.order_id "
+                + "JOIN drink d ON d.drink_id = s.drink_id "
+                + "JOIN sweetness sw ON sw.sweetness_id = s.sweetness_id "
+                + "JOIN ice_level i ON i.ice_level_id = s.ice_level_id "
+                + "LEFT JOIN sale_topping st ON st.sale_id = s.sale_id "
+                + "LEFT JOIN topping tp ON tp.topping_id = st.topping_id "
+                + "WHERE o.completed_at IS NULL "
+                + "OR EXTRACT(EPOCH FROM (LOCALTIMESTAMP - o.completed_at)) < " + READY_DISPLAY_SECONDS + " "
+                + "GROUP BY o.order_id, s.sale_id, d.name, sw.percent, i.name "
+                + "ORDER BY o.created_at, o.order_id, s.sale_id";
+
+        Map<Integer, PendingOrder> orders = new java.util.LinkedHashMap<>();
+        try (PreparedStatement statement = connection.prepareStatement(query);
+             ResultSet results = statement.executeQuery()) {
+            while (results.next()) {
+                int orderId = results.getInt("order_id");
+                PendingOrder order = orders.get(orderId);
+                if (order == null) {
+                    int dailyNumber = results.getInt("daily_number");
+                    // Same fallback as the Kitchen Display for historical orders without a daily number.
+                    int number = results.wasNull() ? orderId : dailyNumber;
+                    boolean ready = results.getTimestamp("completed_at") != null;
+                    // Truncation can round the last moment down to 0 or below; keep it at least 1 while shown.
+                    Integer secondsLeft = ready ? Math.max(1, results.getInt("ready_seconds_left")) : null;
+                    order = new PendingOrder(number, results.getInt("age_seconds"), secondsLeft, new ArrayList<>());
+                    orders.put(orderId, order);
+                }
+                order.items().add(new PendingItem(
+                        results.getString("drink"),
+                        results.getInt("sweetness"),
+                        results.getString("ice"),
+                        List.of((String[]) results.getArray("toppings").getArray())));
+            }
+        }
+        return new ArrayList<>(orders.values());
+    }
+
     /**
      * Marks an order complete on the Kitchen Display (SCRUM-26). Completing an
      * order that is already complete is allowed and leaves its original
@@ -1427,6 +1633,29 @@ public final class database implements AutoCloseable {
      */
     public record KitchenOrder(int orderId, Integer dailyNumber, String source, String createdAt, String completedAt,
                                int ageSeconds, Integer completedAgeSeconds, List<KitchenItem> items) {
+    }
+
+    /**
+     * One order on the public Pending Orders screen (SCRUM-164, SCRUM-165).
+     *
+     * @param number the ticket number customers see (daily number, or order id for historical orders)
+     * @param ageSeconds seconds since the order was placed, as measured by the database
+     * @param readySecondsLeft null while the order is pending; once the kitchen completes it,
+     *        how many seconds it should stay on screen flagged as ready
+     * @param items the order's drinks
+     */
+    public record PendingOrder(int number, int ageSeconds, Integer readySecondsLeft, List<PendingItem> items) {
+    }
+
+    /**
+     * One drink on the Pending Orders screen.
+     *
+     * @param drink drink name
+     * @param sweetness sweetness percent
+     * @param ice ice level name
+     * @param toppings extra toppings, alphabetical; empty when none
+     */
+    public record PendingItem(String drink, int sweetness, String ice, List<String> toppings) {
     }
 
     /**

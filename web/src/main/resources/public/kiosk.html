@@ -6,11 +6,20 @@
   <title>Customer Kiosk</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/kiosk.css">
+  <script src="/ordering-text-size.js" defer></script>
+  <script src="/audio-description.js" defer></script>
+  <script src="/high-contrast.js" defer></script>
 </head>
 <body class="kiosk storefront">
   <header>
     <div class="header-left">
-      <h1>Boba Shop</h1>
+      <h1>Boba Wizards Tea House</h1>
+      <div class="ordering-text-size" hidden>
+        <label for="ordering-text-size" data-translate>Text size</label>
+        <input id="ordering-text-size" type="range" min="0" max="5" step="1" value="0">
+        <span id="ordering-text-level" aria-hidden="true">0</span>
+      </div>
+      <button id="high-contrast-toggle" class="high-contrast-toggle" type="button" aria-pressed="false" data-translate>High contrast</button>
       <div id="language-picker" class="language-picker">
         <button id="language-toggle" class="language-toggle" type="button"
                 aria-expanded="false" aria-controls="language-menu">
@@ -33,6 +42,13 @@
       </div>
     </div>
     <div class="header-right">
+      <button id="audio-description-toggle" class="audio-description-toggle" type="button"
+              aria-pressed="false" aria-label="Enable audio description"
+              title="Enable audio description">
+        <span aria-hidden="true">🔊</span>
+      </button>
+      <span id="audio-description-status" class="audio-description-status" role="status"
+            aria-live="polite"></span>
       <section class="weather-card header-weather" aria-labelledby="weather-heading">
         <div class="weather-details">
           <h2 id="weather-heading" data-translate>Weather at the shop</h2>
@@ -54,8 +70,8 @@
     <section class="hero">
       <div class="hero-text">
         <p class="eyebrow" data-translate>Freshly made</p>
-        <h2 class="hero-title" data-translate>Tea, slowly brewed.</h2>
-        <p class="hero-sub" data-translate>Pick a drink, make it yours, and we'll call your number when it's ready.</p>
+        <h2 class="hero-title" data-translate>Brewed with a little magic.</h2>
+        <p class="hero-sub" data-translate>Choose your potion, cast your toppings, and we'll summon you when it's ready.</p>
         <a class="hero-cta" href="#order" data-translate>Start your order</a>
       </div>
     </section>
@@ -80,6 +96,44 @@
           <div id="menu"><p class="empty" data-translate>Loading menu…</p></div>
         </section>
         <aside class="card kiosk-cart">
+          <!-- Loyalty program (SCRUM-91): sign in with Google, earn points, redeem a free drink -->
+          <section class="loyalty-card" id="rewards" aria-labelledby="loyalty-heading">
+            <div class="loyalty-head">
+              <h2 id="loyalty-heading" data-translate>Rewards</h2>
+              <span class="tier-badge" id="loyalty-tier" hidden></span>
+            </div>
+            <div id="loyalty-signed-out">
+              <p class="loyalty-pitch" data-translate>Earn points on every order and get a free drink.</p>
+              <a class="loyalty-signin" id="loyalty-signin" href="/oauth/login?for=kiosk">
+                <span class="google-g" aria-hidden="true">G</span><span data-translate>Sign in with Google</span>
+              </a>
+            </div>
+            <div id="loyalty-signed-in" hidden>
+              <p class="loyalty-greeting"><span data-translate>Welcome back,</span> <span id="loyalty-name"></span></p>
+              <p class="loyalty-balance"><strong id="loyalty-points">0</strong> <span data-translate>points</span></p>
+              <div class="loyalty-meter" aria-hidden="true"><span id="loyalty-reward-bar"></span></div>
+              <p class="loyalty-note" id="loyalty-reward-progress">
+                <strong id="loyalty-reward-left"></strong> <span data-translate>more points for a free drink</span>
+              </p>
+              <p class="loyalty-note loyalty-ready" id="loyalty-reward-ready" hidden data-translate>You have a free drink! Use it at checkout.</p>
+              <div class="loyalty-meter tier-meter" aria-hidden="true"><span id="loyalty-tier-bar"></span></div>
+              <p class="loyalty-note" id="loyalty-tier-progress">
+                <strong id="loyalty-tier-left"></strong> <span data-translate>lifetime points until</span> <strong id="loyalty-next-tier" data-translate></strong>
+              </p>
+              <p class="loyalty-note" id="loyalty-tier-top" hidden data-translate>You've reached the top tier. Thank you!</p>
+              <details class="loyalty-how">
+                <summary data-translate>How rewards work</summary>
+                <ul>
+                  <li data-translate>Earn 10 points for every $1 you spend, before tax and tip.</li>
+                  <li data-translate>Trade 500 points for a free drink. We take your priciest drink off; toppings are still charged.</li>
+                  <li data-translate>Points you earn also count toward tiers. Higher tiers earn points faster, and spending points never lowers your tier.</li>
+                </ul>
+                <ul class="loyalty-tiers" id="loyalty-tiers"></ul>
+              </details>
+              <button type="button" class="loyalty-signout" id="loyalty-signout" data-translate>Sign out of rewards</button>
+            </div>
+          </section>
+
           <h2 data-translate>Your Order</h2>
           <ul class="cart-list" id="cart"></ul>
           <p class="empty" id="cart-empty" data-translate>Your cart is empty. Tap a drink to add it.</p>
@@ -119,14 +173,33 @@
   <main class="kiosk-main kiosk-screen" id="checkout-screen" hidden>
     <div class="screen-grid">
       <section class="card">
-        <h2 data-translate>Review your order</h2>
+        <h2 id="review-heading" tabindex="-1" data-translate>Review your order</h2>
         <ul class="summary-list" id="review-list"></ul>
         <div class="subtotal-row"><span data-translate>Subtotal</span><span id="review-subtotal"></span></div>
+        <div class="subtotal-row reward-row" id="review-reward-row" hidden><span data-translate>Free drink reward</span><span id="review-reward"></span></div>
         <div class="subtotal-row"><span data-translate>Tax</span><span id="review-tax"></span></div>
         <div class="subtotal-row"><span data-translate>Tip</span><span id="review-tip"></span></div>
         <div class="total"><span data-translate>Total</span><span id="review-total"></span></div>
       </section>
       <section class="card">
+        <div class="reward-redeem" id="reward-redeem" hidden>
+          <button type="button" class="reward-toggle" id="reward-toggle" role="switch" aria-checked="false">
+            <span class="reward-toggle-icon" aria-hidden="true">🧋</span>
+            <span class="reward-toggle-text">
+              <strong data-translate>Use 500 points for a free drink</strong>
+              <small><span data-translate>Your balance:</span> <span id="reward-balance"></span></small>
+            </span>
+            <span class="reward-switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="reward-earn" id="reward-earn" hidden>
+          <span data-translate>You'll earn</span> <strong id="reward-earn-points"></strong> <span data-translate>points with this order.</span>
+        </p>
+        <p class="reward-earn" id="reward-signin-nudge" hidden>
+          <a href="/oauth/login?for=kiosk" id="reward-signin-link" data-translate>Sign in with Google</a>
+          <span data-translate>to earn points on this order.</span>
+        </p>
+
         <h2 id="tip-heading" data-translate>Add a tip?</h2>
         <div class="chips tip-options" role="radiogroup" aria-labelledby="tip-heading">
           <button type="button" class="tip-option" role="radio" aria-checked="true" data-tip="0"><span data-translate>No tip</span></button>
@@ -168,6 +241,7 @@
       <p class="confirmation-label" data-translate>Your order number</p>
       <p class="confirmation-number" id="confirmation-number"></p>
       <ul class="summary-list" id="confirmation-list"></ul>
+      <div class="subtotal-row reward-row" id="confirmation-reward-row" hidden><span data-translate>Free drink reward</span><span id="confirmation-reward"></span></div>
       <div class="subtotal-row"><span data-translate>Tax</span><span id="confirmation-tax"></span></div>
       <div class="subtotal-row"><span data-translate>Tip</span><span id="confirmation-tip"></span></div>
       <div class="total"><span data-translate>Total</span><span id="confirmation-total"></span></div>
@@ -177,15 +251,37 @@
       <p class="pay-note" data-pay-note="card" hidden data-translate>Your card payment is complete.</p>
       <p class="pay-note" data-pay-note="cash" hidden data-translate>Please pay with cash at the counter.</p>
       <p class="pay-note" data-pay-note="gift_card" hidden data-translate>Please show your gift card at the counter.</p>
+      <div class="loyalty-earned" id="confirmation-loyalty" hidden>
+        <p class="loyalty-earned-points"><span data-translate>You earned</span> <strong id="confirmation-points-earned"></strong> <span data-translate>points!</span></p>
+        <p><span data-translate>New balance:</span> <strong id="confirmation-points-balance"></strong> · <span id="confirmation-tier" data-translate></span></p>
+      </div>
       <button type="button" class="primary kiosk-big" id="new-order" data-translate>Start a new order</button>
       <p class="empty" id="reset-countdown"></p>
     </section>
   </main>
 
+  <!-- Order spell: a short wand-and-stars moment after a kiosk order is placed -->
+  <div class="spell-cast" id="spell-cast" aria-hidden="true" hidden>
+    <div class="spell-stage">
+      <span class="spell-wand"></span>
+      <span class="spell-star" style="--angle: 0deg; --distance: 150px; --delay: 0ms">✦</span>
+      <span class="spell-star" style="--angle: 36deg; --distance: 120px; --delay: 40ms">✦</span>
+      <span class="spell-star" style="--angle: 72deg; --distance: 160px; --delay: 80ms">✦</span>
+      <span class="spell-star" style="--angle: 108deg; --distance: 125px; --delay: 20ms">✦</span>
+      <span class="spell-star" style="--angle: 144deg; --distance: 155px; --delay: 60ms">✦</span>
+      <span class="spell-star" style="--angle: 180deg; --distance: 130px; --delay: 0ms">✦</span>
+      <span class="spell-star" style="--angle: 216deg; --distance: 165px; --delay: 40ms">✦</span>
+      <span class="spell-star" style="--angle: 252deg; --distance: 120px; --delay: 80ms">✦</span>
+      <span class="spell-star" style="--angle: 288deg; --distance: 150px; --delay: 20ms">✦</span>
+      <span class="spell-star" style="--angle: 324deg; --distance: 135px; --delay: 60ms">✦</span>
+    </div>
+    <p class="spell-text" data-translate>Your potion is brewing…</p>
+  </div>
+
   <footer class="site-footer">
     <div class="footer-mark" aria-hidden="true"></div>
     <div>
-      <p class="footer-title">Boba Shop</p>
+      <p class="footer-title">Boba Wizards Tea House</p>
       <p class="footer-note" data-translate>Need a hand? Ask anyone behind the counter.</p>
     </div>
   </footer>
