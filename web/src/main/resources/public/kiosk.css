@@ -97,30 +97,41 @@ body.kiosk { font-size: 18px; }
 .kiosk .header-weather .weather-icon { font-size: 1.25rem; }
 .kiosk .header-weather .weather-temperature { font-size: 1rem; }
 
-/* ---- Chatbot widget (SCRUM-145) ---- */
-.kiosk .chatbot-widget { position: relative; }
-.kiosk .chatbot-toggle {
-  min-height: 52px;
-  padding: 8px 14px;
-  border: 2px solid var(--gold);
-  background: var(--surface);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-.kiosk .chatbot-toggle[aria-expanded="true"] { background: var(--accent-soft); }
-.kiosk .chatbot-panel {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 8px);
-  right: 0;
+/* ---- Chatbot widget (SCRUM-145): floats bottom-right, independent of the header ---- */
+.kiosk .chatbot-widget {
+  position: fixed;
+  z-index: 50;
+  right: 20px;
+  bottom: 20px;
   display: flex;
   flex-direction: column;
-  width: min(340px, calc(100vw - 32px));
+  align-items: flex-end;
+  gap: 10px;
+}
+.kiosk .chatbot-toggle {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-ink);
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(42, 26, 34, 0.3);
+}
+.kiosk .chatbot-toggle[aria-expanded="true"] { background: var(--accent-soft); color: var(--text); }
+.kiosk .chatbot-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(340px, calc(100vw - 40px));
   max-height: min(70vh, 480px);
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 8px 24px rgba(42, 26, 34, 0.2);
+  box-shadow: 0 8px 24px rgba(42, 26, 34, 0.25);
   overflow: hidden;
 }
 .kiosk .chatbot-panel[hidden] { display: none; }
