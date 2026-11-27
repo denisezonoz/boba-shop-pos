@@ -65,6 +65,22 @@
     </div>
   </header>
 
+  <div id="chatbot-widget" class="chatbot-widget">
+    <div id="chatbot-panel" class="chatbot-panel" role="group" aria-label="Chat with us" hidden>
+      <div id="chatbot-log" class="chatbot-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
+      <p id="chatbot-status" class="chatbot-status" role="status" aria-live="polite"></p>
+      <form id="chatbot-form" class="chatbot-form">
+        <input id="chatbot-input" type="text" maxlength="500" autocomplete="off"
+               aria-label="Your question" placeholder="Ask a question…">
+        <button type="submit" data-translate>Send</button>
+      </form>
+    </div>
+    <button id="chatbot-toggle" class="chatbot-toggle" type="button"
+            aria-expanded="false" aria-controls="chatbot-panel" aria-label="Ask us a question">
+      <span aria-hidden="true">💬</span>
+    </button>
+  </div>
+
   <!-- Screen 1: hero, menu and cart -->
   <main class="kiosk-menu" id="menu-screen">
     <section class="hero">
@@ -287,6 +303,7 @@
   </footer>
 
   <script src="/weather.js"></script>
+  <script src="/chatbot.js"></script>
   <script src="/kiosk.js"></script>
   <script src="/user-badge.js"></script>
 </body>
