@@ -49,6 +49,9 @@ public final class Server {
     private static final int MAX_TRANSLATION_TEXTS = 40;
     private static final int MAX_TRANSLATION_TEXT_LENGTH = 1000;
     private static final int MAX_CHATBOT_MESSAGE_LENGTH = 500;
+    private static final int MAX_CHATBOT_REQUESTS_PER_WINDOW = 6;
+    private static final long CHATBOT_RATE_LIMIT_WINDOW_MILLIS = Duration.ofMinutes(1).toMillis();
+    private static final int MAX_CHATBOT_MESSAGES_PER_SESSION = 10;
 
     /**
      * Pages that require a signed-in Google session. The Portal Hub and
@@ -235,6 +238,32 @@ public final class Server {
         }
     }
 
+    /** Null if this session may send a chatbot message now, else the reason it can't. */
+    private static String chatbotRateLimitError(Context ctx) {
+        List<Long> timestamps = ctx.sessionAttribute("chatbotRequestTimestamps");
+        if (timestamps == null) {
+            timestamps = new ArrayList<>();
+            ctx.sessionAttribute("chatbotRequestTimestamps", timestamps);
+        }
+        synchronized (timestamps) {
+            Integer sessionTotal = ctx.sessionAttribute("chatbotMessageCount");
+            int totalSoFar = sessionTotal == null ? 0 : sessionTotal;
+            if (totalSoFar >= MAX_CHATBOT_MESSAGES_PER_SESSION) {
+                return "You've reached the chat limit for this visit. Please check back later.";
+            }
+
+            long now = System.currentTimeMillis();
+            timestamps.removeIf(timestamp -> now - timestamp > CHATBOT_RATE_LIMIT_WINDOW_MILLIS);
+            if (timestamps.size() >= MAX_CHATBOT_REQUESTS_PER_WINDOW) {
+                return "You've sent several messages quickly. Please wait a bit and try again.";
+            }
+
+            timestamps.add(now);
+            ctx.sessionAttribute("chatbotMessageCount", totalSoFar + 1);
+            return null;
+        }
+    }
+
     /** Public chatbot endpoint; Gemini failures must not use the OAuth error handler. */
     private static void chatbotReply(Context ctx) {
         ChatbotRequest request = ctx.bodyAsClass(ChatbotRequest.class);
@@ -242,6 +271,12 @@ public final class Server {
                 || request.message().length() > MAX_CHATBOT_MESSAGE_LENGTH) {
             throw new IllegalArgumentException("Provide a non-empty message no longer than "
                     + MAX_CHATBOT_MESSAGE_LENGTH + " characters.");
+        }
+
+        String rateLimitError = chatbotRateLimitError(ctx);
+        if (rateLimitError != null) {
+            ctx.status(429).json(Map.of("error", rateLimitError));
+            return;
         }
 
         String apiKey = AppConfig.get("GEMINI_API_KEY");
