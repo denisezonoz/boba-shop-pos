@@ -49,6 +49,21 @@
       </button>
       <span id="audio-description-status" class="audio-description-status" role="status"
             aria-live="polite"></span>
+      <div id="chatbot-widget" class="chatbot-widget">
+        <button id="chatbot-toggle" class="chatbot-toggle" type="button"
+                aria-expanded="false" aria-controls="chatbot-panel">
+          <span aria-hidden="true">💬</span> <span data-translate>Ask us</span>
+        </button>
+        <div id="chatbot-panel" class="chatbot-panel" role="group" aria-label="Chat with us" hidden>
+          <div id="chatbot-log" class="chatbot-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
+          <p id="chatbot-status" class="chatbot-status" role="status" aria-live="polite"></p>
+          <form id="chatbot-form" class="chatbot-form">
+            <input id="chatbot-input" type="text" maxlength="500" autocomplete="off"
+                   aria-label="Your question" placeholder="Ask a question…">
+            <button type="submit" data-translate>Send</button>
+          </form>
+        </div>
+      </div>
       <section class="weather-card header-weather" aria-labelledby="weather-heading">
         <div class="weather-details">
           <h2 id="weather-heading" data-translate>Weather at the shop</h2>
@@ -287,6 +302,7 @@
   </footer>
 
   <script src="/weather.js"></script>
+  <script src="/chatbot.js"></script>
   <script src="/kiosk.js"></script>
   <script src="/user-badge.js"></script>
 </body>

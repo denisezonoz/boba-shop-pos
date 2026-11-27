@@ -97,6 +97,73 @@ body.kiosk { font-size: 18px; }
 .kiosk .header-weather .weather-icon { font-size: 1.25rem; }
 .kiosk .header-weather .weather-temperature { font-size: 1rem; }
 
+/* ---- Chatbot widget (SCRUM-145) ---- */
+.kiosk .chatbot-widget { position: relative; }
+.kiosk .chatbot-toggle {
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 2px solid var(--gold);
+  background: var(--surface);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.kiosk .chatbot-toggle[aria-expanded="true"] { background: var(--accent-soft); }
+.kiosk .chatbot-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(70vh, 480px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(42, 26, 34, 0.2);
+  overflow: hidden;
+}
+.kiosk .chatbot-panel[hidden] { display: none; }
+.kiosk .chatbot-log {
+  flex: 1 1 auto;
+  min-height: 160px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kiosk .chatbot-bubble {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  max-width: 85%;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.kiosk .chatbot-bubble-user {
+  align-self: flex-end;
+  background: var(--accent-soft);
+}
+.kiosk .chatbot-bubble-assistant {
+  align-self: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.kiosk .chatbot-status { margin: 0; padding: 0 10px; font-size: 0.8rem; min-height: 1.2em; }
+.kiosk .chatbot-status.error { color: var(--error); }
+.kiosk .chatbot-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--border); }
+.kiosk .chatbot-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.kiosk .chatbot-form button { min-height: 44px; padding: 6px 14px; }
+
 /* ---- Menu section ---- */
 .kiosk .kiosk-layout { max-width: 1500px; margin: 0 auto; }
 
@@ -673,3 +740,11 @@ html.high-contrast {
 .high-contrast .spell-text { color: #ffe600; }
 .high-contrast .spell-cast { background: radial-gradient(circle, rgba(0, 0, 0, 0.92) 0 30%, rgba(0, 0, 0, 0) 65%); }
 .high-contrast .kiosk .language-menu { background: #000; border: 2px solid #fff; }
+.high-contrast .kiosk .chatbot-toggle { background: #000; color: #fff; border: 2px solid #fff; }
+.high-contrast .kiosk .chatbot-toggle[aria-expanded="true"] { background: #ffe600; color: #000; border-color: #ffe600; }
+.high-contrast .kiosk .chatbot-panel { background: #000; border: 2px solid #fff; }
+.high-contrast .kiosk .chatbot-bubble-user { background: #ffe600; color: #000; }
+.high-contrast .kiosk .chatbot-bubble-assistant { background: #000; color: #fff; border: 2px solid #fff; }
+.high-contrast .kiosk .chatbot-status.error { color: #ff8a80; }
+.high-contrast .kiosk .chatbot-form { border-top-color: #fff; }
+.high-contrast .kiosk .chatbot-form input { background: #000; color: #fff; border: 2px solid #fff; }

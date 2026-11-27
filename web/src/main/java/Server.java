@@ -48,6 +48,7 @@ public final class Server {
             "ES", "ZH", "FR", "DE", "JA", "KO", "IT", "PT-BR", "NL");
     private static final int MAX_TRANSLATION_TEXTS = 40;
     private static final int MAX_TRANSLATION_TEXT_LENGTH = 1000;
+    private static final int MAX_CHATBOT_MESSAGE_LENGTH = 500;
 
     /**
      * Pages that require a signed-in Google session. The Portal Hub and
@@ -124,6 +125,10 @@ public final class Server {
     record TranslationRequest(List<String> texts, String targetLanguage) {
     }
 
+    /** Body of POST /chatbot. */
+    record ChatbotRequest(String message) {
+    }
+
     /**
      * Starts the web server.
      *
@@ -186,6 +191,7 @@ public final class Server {
         app.get("/api/options", Server::getOptions);
         app.post("/api/orders", Server::createOrder);
         app.post("/translate", Server::translateKioskText);
+        app.post("/chatbot", Server::chatbotReply);
         app.get("/api/kitchen/orders", Server::getKitchenOrders);
         app.post("/api/kitchen/orders/{id}/complete", Server::completeKitchenOrder);
         app.sse("/api/kitchen/stream", KitchenEvents::connect);
@@ -226,6 +232,38 @@ public final class Server {
         } catch (IOException e) {
             System.err.println("Weather request failed: " + e.getMessage());
             ctx.status(502).json(Map.of("error", "Weather temporarily unavailable"));
+        }
+    }
+
+    /** Public chatbot endpoint; Gemini failures must not use the OAuth error handler. */
+    private static void chatbotReply(Context ctx) {
+        ChatbotRequest request = ctx.bodyAsClass(ChatbotRequest.class);
+        if (request == null || request.message() == null || request.message().isBlank()
+                || request.message().length() > MAX_CHATBOT_MESSAGE_LENGTH) {
+            throw new IllegalArgumentException("Provide a non-empty message no longer than "
+                    + MAX_CHATBOT_MESSAGE_LENGTH + " characters.");
+        }
+
+        String apiKey = AppConfig.get("GEMINI_API_KEY");
+        if (apiKey == null || apiKey.isBlank()) {
+            ctx.status(503).json(Map.of("error", "The chatbot is not configured. Set GEMINI_API_KEY on the server."));
+            return;
+        }
+
+        try {
+            String reply = GeminiService.generateReply(apiKey, request.message().trim());
+            ctx.json(Map.of("reply", reply));
+        } catch (GeminiService.GeminiAuthException exception) {
+            ctx.status(503).json(Map.of("error", "Gemini rejected the API key. Check GEMINI_API_KEY on the server."));
+        } catch (GeminiService.GeminiRateLimitedException exception) {
+            ctx.status(429).json(Map.of(
+                    "error", "The chatbot is getting a lot of questions right now. Please try again shortly."));
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            ctx.status(502).json(Map.of("error", "The chatbot request was interrupted. Please try again."));
+        } catch (IOException exception) {
+            System.err.println("Chatbot request failed: " + exception.getMessage());
+            ctx.status(502).json(Map.of("error", "The chatbot is temporarily unavailable. Please try again."));
         }
     }
 

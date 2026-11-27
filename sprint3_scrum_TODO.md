@@ -23,17 +23,6 @@ Due: Nov 30, 2026
 
 **SCRUM-21 — API: AI Chatbot**
 
-- **SCRUM-145 — Chatbot Endpoint / AI API Integration**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: SCRUM-143
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - A real external AI API (e.g. OpenAI, Anthropic, or similar) is called from a server route (e.g. `POST /chatbot`) to answer customer questions
-    - API key stored in `.env` (not committed) and documented in `.env.example`
-    - Chatbot UI is reachable from the kiosk/site and sends/receives messages from the route
-
 - **SCRUM-146 — Chatbot Rate Limiting**
   - Status: [ ] To Do
   - Priority: Medium
@@ -87,15 +76,6 @@ Due: Nov 30, 2026
     - Comments/change requests left, or PR approved and merged
 
 **SCRUM-142 — Written Materials**
-
-- **SCRUM-172 — Meeting 2 Materials**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-171
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Meeting 2's agenda, minutes, and task assignment table are written up in `sprint3_materials_template.md`
 
 - **SCRUM-173 — Meeting 3 Materials**
   - Status: [ ] To Do
@@ -159,7 +139,29 @@ Due: Nov 30, 2026
 
 ### Done by Meeting 2
 
-_None yet._
+**SCRUM-21 — API: AI Chatbot**
+
+- **SCRUM-145 — Chatbot Endpoint / AI API Integration**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: SCRUM-143
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - A real external AI API (e.g. OpenAI, Anthropic, or similar) is called from a server route (e.g. `POST /chatbot`) to answer customer questions
+    - API key stored in `.env` (not committed) and documented in `.env.example`
+    - Chatbot UI is reachable from the kiosk/site and sends/receives messages from the route
+
+**SCRUM-142 — Written Materials**
+
+- **SCRUM-172 — Meeting 2 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-171
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Meeting 2's agenda, minutes, and task assignment table are written up in `sprint3_materials_template.md`
 
 ### Done by Meeting 3
 

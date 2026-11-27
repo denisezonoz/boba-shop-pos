@@ -113,7 +113,7 @@ function isExcludedTextNode(node) {
   return !node.parentElement
     || !node.parentElement.closest('[data-translate]')
     || node.parentElement.closest(
-      '#language-picker, #user-badge, #reset-countdown, script, style, [aria-hidden="true"]',
+      '#language-picker, #user-badge, #reset-countdown, #chatbot-log, script, style, [aria-hidden="true"]',
     );
 }
 
@@ -303,7 +303,7 @@ const translationObserver = new MutationObserver((mutations) => {
   const contentChanged = mutations.some((mutation) => {
     const targetElement = mutation.target.nodeType === Node.ELEMENT_NODE
       ? mutation.target : mutation.target.parentElement;
-    if (targetElement?.closest('#language-picker, #user-badge, #reset-countdown')) return false;
+    if (targetElement?.closest('#language-picker, #user-badge, #reset-countdown, #chatbot-log')) return false;
     if (mutation.type === 'characterData') {
       if (!mutation.target.parentElement?.closest('[data-translate]')) return false;
       const tracked = trackedTextNodes.get(mutation.target);
