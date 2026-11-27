@@ -11,9 +11,9 @@ Due: Nov 30, 2026
 | Elisa | 20 |
 | Denise | 16 |
 | Will | 9 |
-| Andy | 8 |
+| Andy | 9 |
 | Alan | 8 |
-| **Total** | **61** |
+| **Total** | **62** |
 
 ---
 
@@ -22,16 +22,6 @@ Due: Nov 30, 2026
 ### Backlog
 
 **SCRUM-21 — API: AI Chatbot**
-
-- **SCRUM-143 — Acquire AI API Credentials**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - API key for a real external AI API (e.g. OpenAI, Anthropic, or similar) is obtained
-    - Credentials stored in `.env` (not committed) and documented in `.env.example`
 
 - **SCRUM-145 — Chatbot Endpoint / AI API Integration**
   - Status: [ ] To Do
@@ -98,15 +88,6 @@ Due: Nov 30, 2026
 
 **SCRUM-142 — Written Materials**
 
-- **SCRUM-171 — Meeting 1 Materials**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Meeting 1's agenda, minutes, and task assignment table are written up in `sprint3_materials_template.md`
-
 - **SCRUM-172 — Meeting 2 Materials**
   - Status: [ ] To Do
   - Priority: Medium
@@ -134,16 +115,6 @@ Due: Nov 30, 2026
   - Acceptance criteria:
     - Meeting 4's agenda, minutes, and task assignment table are written up in `sprint3_materials_template.md`
 
-- **SCRUM-180 — Sprint 3 TODO in Repo**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - `sprint3_scrum_TODO.md` created and populated with the per-person task breakdown
-    - `sprint3_materials_template.md` created and populated as the sprint's written-materials scaffold
-
 - **SCRUM-177 — Burndown Charts**
   - Status: [ ] To Do
   - Priority: Medium
@@ -157,7 +128,34 @@ Due: Nov 30, 2026
 
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-143 — Acquire AI API Credentials**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - API key for a real external AI API (e.g. OpenAI, Anthropic, or similar) is obtained
+    - Credentials stored in `.env` (not committed) and documented in `.env.example`
+
+- **SCRUM-171 — Meeting 1 Materials**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Meeting 1's agenda, minutes, and task assignment table are written up in `sprint3_materials_template.md`
+
+- **SCRUM-180 — Sprint 3 TODO in Repo**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - `sprint3_scrum_TODO.md` created and populated with the per-person task breakdown
+    - `sprint3_materials_template.md` created and populated as the sprint's written-materials scaffold
 
 ### Done by Meeting 2
 
@@ -302,16 +300,6 @@ _None yet._
 
 **SCRUM-140 — Pending Orders Display**
 
-- **SCRUM-164 — Pending Orders Queue Display**
-  - Status: [ ] To Do
-  - Priority: High
-  - Dependencies: None
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Customer-facing screen shows all pending orders and where each is in the queue
-    - Updates without a manual page refresh as orders move through the queue
-
 - **SCRUM-165 — Order Number + Completion Notice**
   - Status: [ ] To Do
   - Priority: Medium
@@ -359,7 +347,15 @@ _None yet._
 
 ### Done by Meeting 1
 
-_None yet._
+- **SCRUM-164 — Pending Orders Queue Display**
+  - Status: [x] Done
+  - Priority: High
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Customer-facing screen shows all pending orders and where each is in the queue
+    - Updates without a manual page refresh as orders move through the queue
 
 ### Done by Meeting 2
 
@@ -443,6 +439,16 @@ _None yet._
   - Acceptance criteria:
     - PR reviewed against the Pending Orders Display subtasks' acceptance criteria
     - Comments/change requests left, or PR approved and merged
+
+- **SCRUM-183 — E2E Testing**
+  - Status: [ ] To Do
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Full end-to-end ordering flow (menu browsing through order completion) is tested across the kiosk/site
+    - Any bugs found are filed as GitHub issues
 
 ### Done by Meeting 1
 
