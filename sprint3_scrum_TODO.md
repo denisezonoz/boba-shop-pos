@@ -33,18 +33,6 @@ Due: Nov 30, 2026
     - Tested that asking the chatbot for a drink recommendation (e.g. "something sweet and cold") returns a relevant, real menu item
     - Any bugs found are filed as GitHub issues
 
-**SCRUM-141 — PR Reviews**
-
-- **SCRUM-167 — Loyalty Program PR Review**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-159, SCRUM-160, SCRUM-161, SCRUM-162, SCRUM-163
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - PR reviewed against the Loyalty Program subtasks' acceptance criteria
-    - Comments/change requests left, or PR approved and merged
-
 **SCRUM-142 — Written Materials**
 
 - **SCRUM-173 — Meeting 3 Materials**
@@ -121,6 +109,18 @@ Due: Nov 30, 2026
     - A real external AI API (e.g. OpenAI, Anthropic, or similar) is called from a server route (e.g. `POST /chatbot`) to answer customer questions
     - API key stored in `.env` (not committed) and documented in `.env.example`
     - Chatbot UI is reachable from the kiosk/site and sends/receives messages from the route
+
+**SCRUM-141 — PR Reviews**
+
+- **SCRUM-167 — Loyalty Program PR Review**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-159, SCRUM-160, SCRUM-161, SCRUM-162, SCRUM-163
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - PR reviewed against the Loyalty Program subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
 
 **SCRUM-142 — Written Materials**
 
