@@ -1014,48 +1014,57 @@ html { scroll-behavior: smooth; }
 }
 
 /* Pending Orders queue (SCRUM-164): public screen, big type so it reads from across the shop. */
-.pending-layout { max-width: 1100px; }
+.pending-layout { max-width: 1500px; }
 .pending-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.pending-count { margin: 0; font-size: 1.6rem; font-weight: 700; font-family: var(--font-display); }
-.pending-toolbar .kitchen-live { font-size: 1rem; }
-.pending-queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pending-count { margin: 0; font-size: 2.4rem; font-weight: 700; font-family: var(--font-display); }
+.pending-toolbar .kitchen-live { font-size: 1.3rem; }
+.pending-queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .pending-order {
   display: grid;
-  grid-template-columns: 72px 1fr auto;
+  grid-template-columns: 96px 1fr auto;
   align-items: center;
-  gap: 20px;
-  padding: 18px 28px;
+  gap: 26px;
+  padding: 24px 36px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 20px;
   box-shadow: var(--shadow);
 }
 .pending-order.next { border: 3px solid var(--accent); background: var(--accent-soft); }
 .pending-position {
   display: grid; place-items: center;
-  width: 56px; height: 56px; border-radius: 50%;
+  width: 76px; height: 76px; border-radius: 50%;
   background: var(--surface-2); color: var(--muted);
-  font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .pending-order.next .pending-position { background: var(--accent); color: #fff; }
-.pending-number { font-family: var(--font-display); font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-.pending-place { font-size: 1.6rem; font-weight: 600; color: var(--muted); text-align: right; }
+.pending-number { font-family: var(--font-display); font-size: 4.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.pending-place { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--muted); text-align: right; }
 .pending-order.next .pending-place { color: var(--accent); }
-.pending-empty { text-align: center; font-size: 2rem; font-weight: 600; padding: 64px 0; margin: 0; list-style: none; }
+.pending-empty { text-align: center; font-family: var(--font-display); font-size: 3rem; font-weight: 600; padding: 64px 0; margin: 0; list-style: none; }
 @media (max-width: 520px) {
-  .pending-order { grid-template-columns: 48px 1fr auto; gap: 12px; padding: 14px 16px; }
-  .pending-position { width: 40px; height: 40px; font-size: 1.2rem; }
-  .pending-number { font-size: 2.2rem; }
-  .pending-place { font-size: 1.2rem; }
+  .pending-order { grid-template-columns: 56px 1fr auto; gap: 14px; padding: 18px 16px; }
+  .pending-position { width: 48px; height: 48px; font-size: 1.4rem; }
+  .pending-number { font-size: 3rem; }
+  .pending-place { font-size: 1.4rem; }
 }
 
 /* Order details and ready flag (SCRUM-165) */
-.pending-details { display: grid; gap: 6px; min-width: 0; }
-.pending-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 1.25rem; color: var(--muted); }
+.pending-details { display: grid; gap: 8px; min-width: 0; }
+.pending-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-family: var(--font-body); font-size: 1.7rem; font-weight: 500; line-height: 1.25; color: var(--text); }
 .pending-order.ready { border: 3px solid var(--success); background: #e6f2ec; }
 .pending-order.ready .pending-position { background: var(--success); color: #fff; }
 .pending-order.ready .pending-place { color: var(--success); }
-@media (max-width: 520px) { .pending-items { font-size: 1rem; } }
+/* Waiting too long (not the next-up order): yellow, then red, using the Kitchen Display's
+   thresholds. The tag text means the state never depends on color alone. */
+.pending-order.aging-warn { border: 3px solid var(--warn); background: #fff3c4; }
+.pending-order.aging-warn .pending-position { background: var(--warn); color: var(--text); }
+.pending-order.aging-warn .pending-place { color: var(--text); }
+.pending-order.aging-late { border: 3px solid var(--error); background: #fbdcd8; }
+.pending-order.aging-late .pending-position { background: var(--error); color: #fff; }
+.pending-order.aging-late .pending-place { color: var(--error); }
+.pending-wait { display: block; font-size: 1.3rem; font-weight: 700; }
+@media (max-width: 520px) { .pending-items { font-size: 1.25rem; } .pending-wait { font-size: 1.1rem; } }
 
 /* Keep the page title and Portal link on screen while the queue auto-scrolls (SCRUM-185). */
 .pending-page header { position: sticky; top: 0; z-index: 10; }

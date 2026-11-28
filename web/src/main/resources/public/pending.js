@@ -7,6 +7,10 @@
 // Backup refresh in case the live connection silently stops delivering.
 const FALLBACK_REFRESH_MS = 30 * 1000;
 
+// Wait-timer thresholds in seconds, the same as the Kitchen Display (AGING in kitchen.js):
+// past WARN a waiting order turns yellow, past LATE red. The next-up order is never colored.
+const AGING = { warnAfter: 5 * 60, lateAfter: 10 * 60 };
+
 const state = {
   orders: [],           // open orders, next-up first
   loaded: false,        // true once the first load succeeded
@@ -31,6 +35,7 @@ async function loadOrders() {
     const now = Date.now();
     for (const order of orders) {
       order.hideAt = order.readySecondsLeft == null ? null : now + order.readySecondsLeft * 1000;
+      order.placedAt = now - order.ageSeconds * 1000; // the server measured the age, not this clock
     }
     state.loaded = true;
     state.error = '';
@@ -113,10 +118,36 @@ function renderItems(order) {
   return items;
 }
 
+function agingLevel(seconds) {
+  if (seconds >= AGING.lateAfter) return 'late';
+  if (seconds >= AGING.warnAfter) return 'warn';
+  return 'fresh';
+}
+
+// Colors a waiting order yellow or red by how long it has waited, and adds a text tag.
+// The next-up order is skipped: it is already being made.
+function updateAging(row) {
+  const place = row.querySelector('.pending-place');
+  const level = row.classList.contains('next') ? 'fresh' : agingLevel((Date.now() - Number(row.dataset.placedAt)) / 1000);
+  row.classList.toggle('aging-warn', level === 'warn');
+  row.classList.toggle('aging-late', level === 'late');
+  let tag = place.querySelector('.pending-wait');
+  if (level === 'fresh') {
+    if (tag) tag.remove();
+    return;
+  }
+  if (!tag) {
+    tag = element('span', 'pending-wait');
+    place.append(tag);
+  }
+  tag.textContent = level === 'late' ? 'Running late' : 'Delayed';
+}
+
 // A pending order: place in line, ticket number, and what's in it.
 function renderPending(order, index) {
   const position = index + 1;
   const row = element('li', `pending-order${position === 1 ? ' next' : ''}`);
+  row.dataset.placedAt = String(order.placedAt);
   const details = element('div', 'pending-details');
   details.append(element('span', 'pending-number', `#${order.number}`), renderItems(order));
   row.append(
@@ -124,6 +155,7 @@ function renderPending(order, index) {
     details,
     element('span', 'pending-place', placeText(position)),
   );
+  updateAging(row);
   return row;
 }
 
@@ -173,6 +205,7 @@ function render() {
 // Drops ready orders the moment their time is up, without waiting for the next reload.
 function expireReady() {
   if (state.error || !state.loaded) return;
+  document.querySelectorAll('#queue .pending-order:not(.ready)').forEach(updateAging); // colors change as time passes
   const now = Date.now();
   const stillReady = state.orders
     .filter((order) => order.hideAt != null && order.hideAt > now)
