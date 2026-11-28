@@ -118,10 +118,11 @@ return 401. Reload Cashier to see current menu values; checkout uses current
 server prices. Separate manager roles and concurrent-edit conflict detection
 are not implemented; the latest successful update wins.
 
-## Weather endpoint (SCRUM-100)
+## Weather endpoint (SCRUM-100, SCRUM-188)
 
-`GET /weather` calls [Open-Meteo](https://open-meteo.com/en/docs) for current
-conditions at the restaurant location configured by `WEATHER_LATITUDE` and
+`GET /weather` uses the latest station observation from the
+[National Weather Service](https://www.weather.gov/documentation/services-web-api).
+The service looks up a nearby station for the U.S. restaurant location configured by `WEATHER_LATITUDE` and
 `WEATHER_LONGITUDE` (SCRUM-103). Set both in your local `web/.env` or the deployed
 service's environment settings on Render, then restart/redeploy the service.
 The example values `30.6214971, -96.3401547` preserve the previous College Station
@@ -137,33 +138,34 @@ Example response (values are illustrative):
 {"temperature":78.2,"unit":"°F","condition":"Partly cloudy","weatherCode":2,"icon":"partly-cloudy-day"}
 ```
 
-`weatherCode` is the provider's WMO code. `icon` is a semantic identifier for
-the future weather UI, not an image URL. Identifiers are `sun`, `moon`,
+`weatherCode` maps the NWS description to a WMO-style code (`-1` for unrecognized
+conditions). The kiosk uses the `icon` identifier to select its symbol.
+Identifiers are `sun`, `moon`,
 `partly-cloudy-day`, `partly-cloudy-night`, `cloud`, `fog`, `rain`, `snow`,
-`thunderstorm`, and `unknown`. Unrecognized codes return condition `Unknown`
-and icon `unknown`. A UI displaying these results should credit
-[Weather data by Open-Meteo.com](https://open-meteo.com/).
+`thunderstorm`, and `unknown`. The `condition` field contains the NWS description.
 
-Provider connection timeout is 5 seconds and request timeout is 10 seconds.
+Each provider request has a 4-second timeout. Initial station discovery can take
+two requests before the observation request.
 Failed requests or invalid provider data return HTTP 502 with
 `{"error":"Weather temporarily unavailable"}`; interrupted requests return
-503. No database access is performed by this endpoint. Each request fetches
-fresh provider data; caching belongs to SCRUM-128. UI work belongs to SCRUM-101.
+503. This endpoint does not access the database. See SCRUM-128 below for cache behavior.
 
 SCRUM-102 uses the existing nonblocking kiosk request and 15-second browser timeout.
 Provider errors (including rate limiting), request timeouts, malformed data, and
 invalid location configuration show "Weather temporarily unavailable." while the
 rest of the kiosk remains usable. The server logs the failure reason for diagnosis;
-the public response contains only the generic message. No automatic retries or
-caching are added here.
+the public response contains only the generic message.
 
 Manual verification:
 
 1. Run `mvn package` and start the app using the existing local configuration.
 2. While signed out, open `http://localhost:7070/weather`. Verify HTTP 200,
    a numeric temperature, unit `°F`, condition, weather code, and icon identifier.
-3. Compare the result with Open-Meteo's current response for the coordinates
-   above; weather values change over time.
+3. Compare the result with the latest NWS observation for the nearby station.
+   For the example College Station coordinates, use
+   [KCLL's latest observation](https://api.weather.gov/stations/KCLL/observations/latest)
+   and convert its temperature from Celsius to Fahrenheit. After deploying to
+   Render, repeat the check against the hosted `/weather` endpoint and open the kiosk.
 4. With outbound access to the weather provider blocked in a local test
    environment, verify a JSON 502 response rather than a Google sign-in error.
 5. Remove either location setting, or try a blank value, `abc`, `NaN`, latitude
@@ -419,8 +421,9 @@ Manual verification (read-only; no database writes):
 
 ### Weather caching (SCRUM-128)
 
-`GET /weather` reuses successful Open-Meteo results for 10 minutes in server
-memory. Concurrent requests share one refresh. After a provider or response
+`GET /weather` reuses successful NWS observations for 10 minutes in server
+memory. The station lookup is cached for 24 hours per configured location.
+Concurrent requests share one refresh. After a provider or response
 validation failure, requests receive the existing weather-unavailable response
 for a 30-second cooldown before another provider call is allowed. Expired data
 is not shown as current weather. Interrupted requests retain the existing 503
