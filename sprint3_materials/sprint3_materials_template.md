@@ -190,6 +190,7 @@ N/A, first meeting of Sprint 3.
 - Shift-Tab Navigation and Zoom/Text Enlargement built (SCRUM-150, SCRUM-152)
 - Audio Description of Text built (SCRUM-153); the Zoom feature already tested (SCRUM-156)
 - Meeting 2 materials written up (SCRUM-172)
+- Elisa also got the Loyalty Program PR Review done (SCRUM-167), which wasn't assigned for this cycle, but Denise's whole Loyalty epic was already done so there was nothing blocking it
 
 **Tasks Completed:**
 
@@ -197,6 +198,7 @@ N/A, first meeting of Sprint 3.
 | --- | --- | --- |
 | SCRUM-145 — Chatbot Endpoint / AI API Integration | Elisa | Yes |
 | SCRUM-172 — Meeting 2 Materials | Elisa | Yes |
+| SCRUM-167 — Loyalty Program PR Review | Elisa | Yes |
 | SCRUM-159 — Connect with Google OAuth | Denise | Yes |
 | SCRUM-160 — Loyalty Points System Design | Denise | Yes |
 | SCRUM-161 — Loyalty Points Redemption | Denise | Yes |
@@ -218,6 +220,7 @@ N/A, first meeting of Sprint 3.
 - Andy and Alan finish the remaining accessibility cross-testing (high contrast, audio description, shift-tab) now that all four underlying features exist, and Andy runs the automated accessibility checker
 - Will continues the Pending Orders Display styling task
 - Denise has no new Chatbot/Loyalty work ready to start — her AI Chatbot PR review is blocked until the rest of the Chatbot epic is done
+- Two bugs surfaced and are assigned for a fix before Meeting 3: Andy fixes the Weather API, and Alan fixes the Restock feature
 
 **Task Assignments:**
 
@@ -230,7 +233,9 @@ N/A, first meeting of Sprint 3.
 | SCRUM-155 — Test High Contrast Mode | Andy |
 | SCRUM-157 — Test Audio Description of Text | Andy |
 | SCRUM-158 — Run Accessibility Checker | Andy |
+| SCRUM-188 — Fix Weather API | Andy |
 | SCRUM-154 — Test Shift-Tab Navigation | Alan |
+| SCRUM-189 — Fix Restock Feature | Alan |
 | SCRUM-166 — Pending Orders Display Styling | Will |
 
 #### Minutes from Previous Meeting
@@ -275,7 +280,7 @@ Meeting 1 confirmed the Sprint 2 carryover tasks (AI API credentials, Pending Or
 **Plans:**
 
 - This is the final work window of Sprint 3 — every remaining backlog item across all five people must be complete by Meeting 4, including all written materials, PR reviews, and E2E testing
-- Elisa finishes Chatbot drink-recommendation testing, the Loyalty Program PR review, the Burndown Charts, and Meeting 4 materials
+- Elisa finishes Chatbot drink-recommendation testing, the Burndown Charts, and Meeting 4 materials
 - Denise does the AI Chatbot PR review and writes up the Product Backlog and Sprint Backlog
 - Will does the Accessibility PR review and writes up the Sprint Test Plan
 - Andy does the Pending Orders Display PR review, tests the AI Chatbot, and tests the full ordering flow end-to-end
@@ -286,7 +291,6 @@ Meeting 1 confirmed the Sprint 2 carryover tasks (AI API credentials, Pending Or
 | Task Description | Assigned to |
 | --- | --- |
 | SCRUM-148 — Drink Recommendation Testing | Elisa |
-| SCRUM-167 — Loyalty Program PR Review | Elisa |
 | SCRUM-177 — Burndown Charts | Elisa |
 | SCRUM-179 — Meeting 4 Materials | Elisa |
 | SCRUM-168 — AI Chatbot PR Review | Denise |
@@ -322,7 +326,7 @@ Meeting 2 confirmed the Chatbot Endpoint, the full Loyalty Program, the rest of 
 #### Meeting Agenda Items
 
 - Confirm all remaining backlog items are done
-- Confirm all PR reviews (SCRUM-167, SCRUM-168, SCRUM-169, SCRUM-170), AI Chatbot testing (SCRUM-186), and E2E testing (SCRUM-183) are done
+- Confirm all remaining PR reviews (SCRUM-168, SCRUM-169, SCRUM-170), AI Chatbot testing (SCRUM-186), and E2E testing (SCRUM-183) are done
 - Finalize all written materials: Retrospective Summary (SCRUM-174), Product Backlog (SCRUM-175), Sprint Backlog (SCRUM-176), Burndown Charts (SCRUM-177), Sprint Test Plan (SCRUM-178)
 - Document Meeting 4 materials (SCRUM-179)
 - Close out Sprint 3 and the project

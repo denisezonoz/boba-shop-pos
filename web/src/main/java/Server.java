@@ -265,7 +265,7 @@ public final class Server {
     }
 
     /** Public chatbot endpoint; Gemini failures must not use the OAuth error handler. */
-    private static void chatbotReply(Context ctx) {
+    private static void chatbotReply(Context ctx) throws SQLException {
         ChatbotRequest request = ctx.bodyAsClass(ChatbotRequest.class);
         if (request == null || request.message() == null || request.message().isBlank()
                 || request.message().length() > MAX_CHATBOT_MESSAGE_LENGTH) {
@@ -285,8 +285,13 @@ public final class Server {
             return;
         }
 
+        List<menu_items> menuItems;
+        try (database db = new database(credentials)) {
+            menuItems = db.getMenuItems();
+        }
+
         try {
-            String reply = GeminiService.generateReply(apiKey, request.message().trim());
+            String reply = GeminiService.generateReply(apiKey, request.message().trim(), formatMenuForChatbot(menuItems));
             ctx.json(Map.of("reply", reply));
         } catch (GeminiService.GeminiAuthException exception) {
             ctx.status(503).json(Map.of("error", "Gemini rejected the API key. Check GEMINI_API_KEY on the server."));
@@ -300,6 +305,25 @@ public final class Server {
             System.err.println("Chatbot request failed: " + exception.getMessage());
             ctx.status(502).json(Map.of("error", "The chatbot is temporarily unavailable. Please try again."));
         }
+    }
+
+    /**
+     * Formats the current menu as plain-text chatbot context (SCRUM-147), one drink per
+     * line, so Gemini answers from the real menu instead of inventing drinks or prices.
+     */
+    private static String formatMenuForChatbot(List<menu_items> menuItems) {
+        StringBuilder menuContext = new StringBuilder();
+        for (menu_items item : menuItems) {
+            menuContext.append("- ").append(item.getName())
+                    .append(" (").append(item.getCategory()).append("): $").append(item.getPrice());
+            if (item.isSoldOut()) {
+                menuContext.append(" [currently sold out]");
+            } else if (!item.getDescription().isEmpty()) {
+                menuContext.append(" — contains ").append(item.getDescription());
+            }
+            menuContext.append('\n');
+        }
+        return menuContext.toString();
     }
 
     /** Rejects unauthenticated requests to manager endpoints with a JSON error. */

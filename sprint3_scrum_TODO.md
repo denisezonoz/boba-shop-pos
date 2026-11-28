@@ -11,9 +11,9 @@ Due: Nov 30, 2026
 | Elisa | 20 |
 | Denise | 16 |
 | Will | 14 |
-| Andy | 11 |
-| Alan | 6 |
-| **Total** | **67** |
+| Andy | 13 |
+| Alan | 9 |
+| **Total** | **72** |
 
 ---
 
@@ -22,16 +22,6 @@ Due: Nov 30, 2026
 ### Backlog
 
 **SCRUM-21 — API: AI Chatbot**
-
-- **SCRUM-147 — Menu / Shop Info Integration**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-145
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Chatbot has access to current menu data and basic shop info (hours, location) so it can answer boba-related questions accurately
-    - Chatbot doesn't hallucinate menu items that don't exist
 
 - **SCRUM-148 — Drink Recommendation Testing**
   - Status: [ ] To Do
@@ -42,28 +32,6 @@ Due: Nov 30, 2026
   - Acceptance criteria:
     - Tested that asking the chatbot for a drink recommendation (e.g. "something sweet and cold") returns a relevant, real menu item
     - Any bugs found are filed as GitHub issues
-
-- **SCRUM-149 — Customer Help via Chatbot**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-145
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Chatbot can answer general customer-help questions (e.g. order status, how to redeem loyalty points, allergen info) in addition to menu questions
-    - Falls back gracefully (clear message, no crash) when it doesn't know the answer
-
-**SCRUM-141 — PR Reviews**
-
-- **SCRUM-167 — Loyalty Program PR Review**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-159, SCRUM-160, SCRUM-161, SCRUM-162, SCRUM-163
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - PR reviewed against the Loyalty Program subtasks' acceptance criteria
-    - Comments/change requests left, or PR approved and merged
 
 **SCRUM-142 — Written Materials**
 
@@ -142,6 +110,18 @@ Due: Nov 30, 2026
     - API key stored in `.env` (not committed) and documented in `.env.example`
     - Chatbot UI is reachable from the kiosk/site and sends/receives messages from the route
 
+**SCRUM-141 — PR Reviews**
+
+- **SCRUM-167 — Loyalty Program PR Review**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-159, SCRUM-160, SCRUM-161, SCRUM-162, SCRUM-163
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - PR reviewed against the Loyalty Program subtasks' acceptance criteria
+    - Comments/change requests left, or PR approved and merged
+
 **SCRUM-142 — Written Materials**
 
 - **SCRUM-172 — Meeting 2 Materials**
@@ -166,6 +146,26 @@ Due: Nov 30, 2026
   - Acceptance criteria:
     - `POST /chatbot` is rate-limited per user/session to stay under the external API's usage limits
     - A clear message is shown to the customer if they're rate-limited, without crashing the page
+
+- **SCRUM-147 — Menu / Shop Info Integration**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-145
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Chatbot has access to current menu data and basic shop info (hours, location) so it can answer boba-related questions accurately
+    - Chatbot doesn't hallucinate menu items that don't exist
+
+- **SCRUM-149 — Customer Help via Chatbot**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-145
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Chatbot can answer general customer-help questions (e.g. order status, how to redeem loyalty points, allergen info) in addition to menu questions
+    - Falls back gracefully (clear message, no crash) when it doesn't know the answer
 
 ### Done by Meeting 4
 
@@ -397,39 +397,6 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-22 — Accessibility Features**
-
-- **SCRUM-155 — Test High Contrast Mode**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-151
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - High contrast toggle verified across the main ordering flow, including contrast ratio spot-checks
-    - Any bugs found are filed as GitHub issues
-
-- **SCRUM-157 — Test Audio Description of Text**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-153
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Audio description verified across the main ordering flow (menu items, prices, buttons)
-    - Any bugs found are filed as GitHub issues
-
-- **SCRUM-158 — Run Accessibility Checker**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-150, SCRUM-151, SCRUM-152, SCRUM-153
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - An automated accessibility checker/audit tool (e.g. Lighthouse, axe) is run against the main ordering screens
-    - Flagged issues are reviewed and filed as GitHub issues or fixed directly
-  - Note: Andy owns the Accessibility epic overall; Alan is picking up a subset of the subtasks. Andy and Alan test each other's features (fresh eyes), rather than their own.
-
 **SCRUM-21 — API: AI Chatbot**
 
 - **SCRUM-186 — AI Chatbot Testing**
@@ -441,6 +408,19 @@ _None yet._
   - Acceptance criteria:
     - Chatbot tested end-to-end from the kiosk (menu questions, recommendations, rate limiting) with no crashes
     - Any bugs found are filed as GitHub issues
+
+**SCRUM-187 — Bug Fixes**
+
+- **SCRUM-188 — Fix Weather API**
+  - Status: [ ] To Do
+  - Priority: High
+  - Dependencies: None
+  - Story points: 2
+  - Est. time / Actual time: 1h / TBD
+  - Acceptance criteria:
+    - Weather display calls the real Open-Meteo provider again instead of the hardcoded placeholder value currently in `WeatherService.fetchCurrent()`
+    - Falls back gracefully (clear message, no crash) if the provider call fails
+  - Note: must be completed by Meeting 3.
 
 **SCRUM-141 — PR Reviews**
 
@@ -494,7 +474,38 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-22 — Accessibility Features**
+
+- **SCRUM-155 — Test High Contrast Mode**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-151
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - High contrast toggle verified across the main ordering flow, including contrast ratio spot-checks
+    - Any bugs found are filed as GitHub issues
+
+- **SCRUM-157 — Test Audio Description of Text**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-153
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Audio description verified across the main ordering flow (menu items, prices, buttons)
+    - Any bugs found are filed as GitHub issues
+
+- **SCRUM-158 — Run Accessibility Checker**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-150, SCRUM-151, SCRUM-152, SCRUM-153
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - An automated accessibility checker/audit tool (e.g. Lighthouse, axe) is run against the main ordering screens
+    - Flagged issues are reviewed and filed as GitHub issues or fixed directly
+  - Note: Andy owns the Accessibility epic overall; Alan is picking up a subset of the subtasks. Andy and Alan test each other's features (fresh eyes), rather than their own.
 
 ### Done by Meeting 4
 
@@ -506,18 +517,18 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-22 — Accessibility Features**
+**SCRUM-187 — Bug Fixes**
 
-- **SCRUM-154 — Test Shift-Tab Navigation**
+- **SCRUM-189 — Fix Restock Feature**
   - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-150
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
+  - Priority: High
+  - Dependencies: None
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
   - Acceptance criteria:
-    - Shift-Tab reverse focus order verified across the main ordering flow
-    - Any bugs found are filed as GitHub issues
-  - Note: Andy and Alan test each other's features (fresh eyes), rather than their own.
+    - Manager Dashboard's Restock report accurately reflects which inventory items are below their minimum stock and by how much
+    - Any bugs found in the restock report/UI are fixed and verified against real inventory data
+  - Note: must be completed by Meeting 3.
 
 **SCRUM-142 — Written Materials**
 
@@ -562,7 +573,18 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-22 — Accessibility Features**
+
+- **SCRUM-154 — Test Shift-Tab Navigation**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-150
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / TBD
+  - Acceptance criteria:
+    - Shift-Tab reverse focus order verified across the main ordering flow
+    - Any bugs found are filed as GitHub issues
+  - Note: Andy and Alan test each other's features (fresh eyes), rather than their own.
 
 ### Done by Meeting 4
 
