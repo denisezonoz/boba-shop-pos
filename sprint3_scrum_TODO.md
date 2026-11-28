@@ -320,19 +320,6 @@ _None yet._
     - PR reviewed against the Accessibility subtasks' acceptance criteria
     - Comments/change requests left, or PR approved and merged
 
-**SCRUM-142 — Written Materials**
-
-- **SCRUM-178 — Sprint Test Plan**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: None
-  - Story points: 1
-  - Est. time / Actual time: 0.5h / TBD
-  - Acceptance criteria:
-    - Testing approach and acceptance criteria for each Sprint 3 backlog item are written up
-    - Pasted into `sprint3_materials_template.md`'s Sprint Test Plan section
-  - Note: held for the final meeting of the sprint.
-
 ### Done by Meeting 1
 
 **SCRUM-140 — Pending Orders Display**
@@ -389,7 +376,18 @@ _None yet._
 
 ### Done by Meeting 4
 
-_None yet._
+**SCRUM-142 — Written Materials**
+
+- **SCRUM-178 — Sprint Test Plan**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: None
+  - Story points: 1
+  - Est. time / Actual time: 0.5h / 0.5h
+  - Acceptance criteria:
+    - Testing approach and acceptance criteria for each Sprint 3 backlog item are written up
+    - Pasted into `sprint3_materials_template.md`'s Sprint Test Plan section
+  - Note: held for the final meeting of the sprint.
 
 ---
 
