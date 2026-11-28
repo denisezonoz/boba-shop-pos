@@ -300,18 +300,6 @@ _None yet._
 
 ### Backlog
 
-**SCRUM-140 — Pending Orders Display**
-
-- **SCRUM-166 — Pending Orders Display Styling**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-164
-  - Story points: 2
-  - Est. time / Actual time: 1h / TBD
-  - Acceptance criteria:
-    - Display is legible at a glance from a distance (public-facing, not handheld)
-    - Visual style is consistent with the rest of the site
-
 **SCRUM-141 — PR Reviews**
 
 - **SCRUM-169 — Accessibility PR Review**
@@ -377,7 +365,17 @@ _None yet._
 
 ### Done by Meeting 3
 
-_None yet._
+**SCRUM-140 — Pending Orders Display**
+
+- **SCRUM-166 — Pending Orders Display Styling**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-164
+  - Story points: 2
+  - Est. time / Actual time: 1h / 1h
+  - Acceptance criteria:
+    - Display is legible at a glance from a distance (public-facing, not handheld)
+    - Visual style is consistent with the rest of the site
 
 ### Done by Meeting 4
 
