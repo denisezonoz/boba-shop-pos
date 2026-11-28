@@ -23,16 +23,6 @@ Due: Nov 30, 2026
 
 **SCRUM-21 — API: AI Chatbot**
 
-- **SCRUM-147 — Menu / Shop Info Integration**
-  - Status: [ ] To Do
-  - Priority: Medium
-  - Dependencies: SCRUM-145
-  - Story points: 3
-  - Est. time / Actual time: 1.5h / TBD
-  - Acceptance criteria:
-    - Chatbot has access to current menu data and basic shop info (hours, location) so it can answer boba-related questions accurately
-    - Chatbot doesn't hallucinate menu items that don't exist
-
 - **SCRUM-148 — Drink Recommendation Testing**
   - Status: [ ] To Do
   - Priority: Medium
@@ -166,6 +156,16 @@ Due: Nov 30, 2026
   - Acceptance criteria:
     - `POST /chatbot` is rate-limited per user/session to stay under the external API's usage limits
     - A clear message is shown to the customer if they're rate-limited, without crashing the page
+
+- **SCRUM-147 — Menu / Shop Info Integration**
+  - Status: [x] Done
+  - Priority: Medium
+  - Dependencies: SCRUM-145
+  - Story points: 3
+  - Est. time / Actual time: 1.5h / TBD
+  - Acceptance criteria:
+    - Chatbot has access to current menu data and basic shop info (hours, location) so it can answer boba-related questions accurately
+    - Chatbot doesn't hallucinate menu items that don't exist
 
 ### Done by Meeting 4
 
