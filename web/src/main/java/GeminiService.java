@@ -14,9 +14,10 @@ import java.util.Map;
 
 /**
  * Calls the Gemini API to answer customer questions (SCRUM-145), grounded in the
- * shop's current menu and basic shop info (SCRUM-147) so it doesn't hallucinate
- * drinks, prices, or hours that don't exist. Rate limiting is handled by the caller
- * (SCRUM-146).
+ * shop's current menu, basic shop info (SCRUM-147), and general customer-help
+ * processes like order status, loyalty, and allergens (SCRUM-149) — so it doesn't
+ * hallucinate drinks, prices, hours, or policies that don't exist. Rate limiting is
+ * handled by the caller (SCRUM-146).
  */
 final class GeminiService {
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -30,6 +31,28 @@ final class GeminiService {
     private static final String SHOP_LOCATION = "301 George Bush Dr, College Station, TX 77840";
     private static final String SHOP_HOURS = "Monday-Saturday 9:00 AM-9:00 PM, Sunday 11:00 AM-7:00 PM";
 
+    // General customer-help facts the chatbot can explain (SCRUM-149). Mirrors the real
+    // mechanics in Loyalty.java and the public Pending Orders screen (SCRUM-164) — keep
+    // these in sync if those rules change, so the bot never describes a process that isn't real.
+    private static final String ORDER_STATUS_HELP =
+            "Checking an order's status: every order gets an order number at checkout. "
+            + "Customers can watch the Pending Orders screen near the counter, which lists "
+            + "every open order's place in line and clearly flags an order as ready once the "
+            + "kitchen completes it.";
+    private static final String LOYALTY_HELP =
+            "The loyalty program: a customer joins by signing in with Google at the kiosk, "
+            + "which links their existing Google identity to a loyalty account (no separate "
+            + "signup). They earn points on each order (roughly 10 points per dollar spent, "
+            + "more at higher tiers), and once they've built up " + Loyalty.REWARD_COST
+            + " points they can redeem them at kiosk checkout for a free drink (the most "
+            + "expensive drink's base price is waived; toppings are still charged, and only "
+            + "one reward per order).";
+    private static final String ALLERGEN_HELP =
+            "Allergen questions: answer using only the ingredients listed for each drink in "
+            + "the menu above (e.g. a drink listing milk contains dairy). That list is the "
+            + "drink's recipe on file, not a guarantee against cross-contact, so for a serious "
+            + "allergy tell the customer to confirm with a team member at the counter.";
+
     private static final String BLOCKED_REPLY =
             "I can't help with that one. Try asking me something else about boba tea or the shop!";
 
@@ -37,8 +60,9 @@ final class GeminiService {
     }
 
     /**
-     * Builds the system prompt grounding the chatbot in the shop's real menu and basic
-     * info, so it answers accurately instead of inventing drinks, prices, or hours.
+     * Builds the system prompt grounding the chatbot in the shop's real menu, basic info,
+     * and general customer-help processes, so it answers accurately instead of inventing
+     * drinks, prices, hours, or policies.
      *
      * @param menuContext current menu, formatted one drink per line; empty if none on file
      */
@@ -53,10 +77,15 @@ final class GeminiService {
                 + menuSection + "\n"
                 + "Only ever mention drinks, prices, or ingredients that appear in that menu — "
                 + "never invent one that isn't listed. If a drink is marked sold out, say so "
-                + "rather than recommending it. For anything else not covered by the menu, "
-                + "hours, or location above (order status, loyalty points, allergen details "
-                + "not in the ingredient list, etc.), say you're not sure and suggest asking "
-                + "a team member at the counter.";
+                + "rather than recommending it.\n"
+                + "You can also help with these general customer-help topics:\n"
+                + "- " + ORDER_STATUS_HELP + "\n"
+                + "- " + LOYALTY_HELP + "\n"
+                + "- " + ALLERGEN_HELP + "\n"
+                + "You do not know any specific customer's actual order status, loyalty point "
+                + "balance, or account details — explain the process above instead of guessing "
+                + "one. For anything else you're genuinely unsure about, say so clearly and "
+                + "suggest asking a team member at the counter, rather than guessing.";
     }
 
     /** Gemini rejected the API key (HTTP 401/403). */

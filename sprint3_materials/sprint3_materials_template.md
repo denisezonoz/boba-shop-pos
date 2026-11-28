@@ -218,6 +218,7 @@ N/A, first meeting of Sprint 3.
 - Andy and Alan finish the remaining accessibility cross-testing (high contrast, audio description, shift-tab) now that all four underlying features exist, and Andy runs the automated accessibility checker
 - Will continues the Pending Orders Display styling task
 - Denise has no new Chatbot/Loyalty work ready to start — her AI Chatbot PR review is blocked until the rest of the Chatbot epic is done
+- Two bugs surfaced and are assigned for a fix before Meeting 3: Andy fixes the Weather API, and Alan fixes the Restock feature
 
 **Task Assignments:**
 
@@ -230,7 +231,9 @@ N/A, first meeting of Sprint 3.
 | SCRUM-155 — Test High Contrast Mode | Andy |
 | SCRUM-157 — Test Audio Description of Text | Andy |
 | SCRUM-158 — Run Accessibility Checker | Andy |
+| SCRUM-188 — Fix Weather API | Andy |
 | SCRUM-154 — Test Shift-Tab Navigation | Alan |
+| SCRUM-189 — Fix Restock Feature | Alan |
 | SCRUM-166 — Pending Orders Display Styling | Will |
 
 #### Minutes from Previous Meeting
