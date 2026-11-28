@@ -70,7 +70,72 @@
 
 ## Sprint Test Plan
 
-> Include the testing approach for the sprint. The sprint test plan also defines the acceptance criteria for each backlog item and is used to evaluate the readiness of a product backlog item for testing.
+### Testing Approach
+
+- **Manual, end-to-end, on the deployed Render app** (plus local for failure simulation). Each feature is tested through the real UI against the real database; the only mocked pieces are a deliberately failed/rate-limited external API (Gemini, National Weather Service).
+- **Scope:** the main user-facing flows only: AI Chatbot, Loyalty Program, Pending Orders Display, Accessibility features, and the two bug fixes (Weather API, Restock). Visual polish is spot-checked, not exhaustively tested.
+- **Order:** each backlog item is tested on its own once it is built, then a single cross-feature pass runs (kiosk order → Kitchen Display → Pending Orders Display → loyalty points → manager reports/inventory). SCRUM-186, SCRUM-183, and the accessibility test tasks (SCRUM-154, 155, 156, 157, 158) are those passes.
+- **Fresh eyes:** Andy and Alan test each other's accessibility features rather than their own, and PR reviews are done by someone other than the author.
+- **Devices:** touch input at kiosk/tablet width first (kiosk and pending display are touch/public-screen first), then keyboard and mouse. Accessibility items are additionally tested keyboard-only and with text enlargement on.
+- **Regression:** after any fix, re-run that feature's tests plus the earlier sprints' core flows (sign-in/allowlist, kiosk order, Kitchen Display, translation, manager reports).
+- **Bugs:** any failure is filed as a GitHub issue. An item is ready for testing once its PR is merged and its acceptance criteria below are observable in the UI.
+- **Pass rule:** an item passes when every row in its criteria is demonstrated. Items that fail are reopened and retested after the fix.
+
+### Acceptance Criteria by SCRUM Item
+
+**AI Chatbot** (SCRUM-143, 144, 145, 146, 147, 148, 149; testing in SCRUM-186)
+
+| ID | Acceptance criteria (pass = observable behavior) |
+| --- | --- |
+| 143, 144 | The AI API key is in `.env`/Render and not in the repo, documented in `.env.example`; the production deployment successfully calls the AI API |
+| 145 | The chatbot UI is reachable from the kiosk/site; sending a message calls `POST /chatbot` and the real AI response is shown |
+| 146 | Sending too many messages too quickly (or too many in one session) returns **429** and shows a clear message; the page does not crash and ordering still works |
+| 147 | Menu, hours, and location answers match `GET /api/menu` and the configured shop info; asking about a drink that doesn't exist does not make the chatbot invent it |
+| 148 | Asking for a recommendation (e.g. "something sweet and cold") returns a relevant, real menu item |
+| 149 | General help questions (order status, redeeming loyalty points, allergen info) get a useful answer; an unknown question gets a clear fallback with no crash |
+| 186 | **Full flow:** from the kiosk, menu questions, a recommendation, and a rate-limit trigger all behave correctly with no crashes; bugs found are filed as GitHub issues |
+
+**Loyalty Program** (SCRUM-159, 160, 161, 162, 163)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 159 | Signing in with Google loads that customer's existing loyalty account (no separate loyalty login); signing out clears it |
+| 160 | Submitting an order awards points per the documented earning rule; the signed-in customer's balance is visible and matches the order |
+| 161 | Points can be redeemed for a reward at checkout; the reward is applied to the total and points are deducted; the same points cannot be redeemed twice; redeeming more than the balance is rejected with a clear message |
+| 162 | A gamified element (tier/badge/streak) is shown on top of raw points, updates after an order, and is clearly explained to the customer |
+| 163 | Loyalty screens match the site's styling; points balance and redemption are easy to find |
+
+**Pending Orders Display** (SCRUM-164, 165, 166, 185)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 164 | The customer-facing page lists all pending orders and their place in the queue; a new Cashier or Kiosk order appears without a manual refresh |
+| 165 | Each pending order shows its order number and item description; completing it on the Kitchen Display flags it as ready here |
+| 185 | With a queue longer than the screen, the list scrolls through every order on its own; the page title and Portal link stay visible |
+| 166 | Display is legible at a glance from a distance; styling matches the rest of the site |
+
+**Accessibility Features** (SCRUM-150, 151, 152, 153; testing in SCRUM-154, 155, 156, 157, 158)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 150, 154 | Shift-Tab moves focus backward the same way Tab moves forward; focus order is logical on the kiosk and cashier ordering screens, with a visible focus indicator |
+| 151, 155 | A high-contrast toggle is available on the ordering screens; text and controls meet WCAG AA contrast in spot-checks; layout is not broken |
+| 152, 156 | Text and ordering controls can be enlarged without breaking the layout; the enlarged state persists across ordering screens |
+| 153, 157 | Menu items, prices, and buttons can be read aloud from the ordering screen itself, with no separate app or device |
+| 158 | An automated checker (Lighthouse/axe) is run on the main ordering screens; flagged issues are fixed or filed as GitHub issues |
+
+**Bug Fixes** (SCRUM-188, 189)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 188 | `GET /weather` returns real temperature, condition, and icon from the provider (not a hardcoded placeholder); repeated requests inside the cache TTL are served from cache; if the provider fails, the page still loads and shows a fallback |
+| 189 | The Manager Dashboard Restock report lists exactly the items below minimum stock and by how much, verified against real inventory data; a restocked item drops off the report |
+
+**End-to-End** (SCRUM-183)
+
+| ID | Acceptance criteria |
+| --- | --- |
+| 183 | **Full flow:** kiosk menu → customize → cart → loyalty sign-in → checkout/payment (points redeemed) → confirmation → order appears on the Kitchen Display and Pending Orders Display → completed and flagged ready → order appears in manager reports and inventory, with no errors |
 
 ---
 
